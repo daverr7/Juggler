@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#059669">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Juggler Home">
     <title>Juggler - Home Maintenance</title>
-    <!-- Tab Favicon: Emerald Juggler & Warm Accents -->
+    <!-- Tab & Home Screen Favicon: Emerald Juggler & Warm Accents -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='10' cy='32' r='5' fill='%236ee7b7'/%3E%3Ccircle cx='20' cy='16' r='5.5' fill='%2334d399'/%3E%3Ccircle cx='32' cy='9' r='6' fill='%23f59e0b'/%3E%3Ccircle cx='44' cy='16' r='5.5' fill='%2310b981'/%3E%3Ccircle cx='54' cy='32' r='5' fill='%23059669'/%3E%3Ccircle cx='32' cy='28' r='8' fill='%23059669'/%3E%3Cpath d='M16 58 C16 42 48 42 48 58 Z' fill='%23047857'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -13,6 +17,7 @@
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f3f4f6;
+            overscroll-behavior-y: contain;
         }
         /* Custom Scrollbars */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -21,16 +26,17 @@
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         
         /* Fade Transitions */
-        .fade-in { animation: fadeIn 0.22s ease-in-out; }
+        .fade-in { animation: fadeIn 0.2s ease-in-out; }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
+            from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
         
         /* Drag and Drop Styling */
         .todo-column, .repair-column, .maint-column { min-height: 200px; }
-        .todo-card[draggable="true"], .repair-card, .maint-card, .lt-tag-pill { cursor: grab; touch-action: manipulation; }
-        .todo-card[draggable="true"]:active, .repair-card:active, .maint-card:active, .lt-tag-pill:active { cursor: grabbing; }
+        .todo-card[draggable="true"], .repair-card, .maint-card, .lt-tag-pill[draggable="true"] { cursor: grab; }
+        .todo-card[draggable="true"]:active, .repair-card:active, .maint-card:active, .lt-tag-pill[draggable="true"]:active { cursor: grabbing; }
+        .todo-card { touch-action: pan-y; }
         .dragging { opacity: 0.45; border: 2px dashed #059669 !important; transform: scale(0.98); }
         .tag-drop-target { box-shadow: 0 0 0 2px #10b981 !important; background-color: #ecfdf5 !important; }
 
@@ -43,12 +49,12 @@
         }
     </style>
 </head>
-<body class="text-gray-800 antialiased h-screen flex flex-col overflow-hidden">
+<body class="text-gray-800 antialiased h-screen supports-[height:100dvh]:h-[100dvh] flex flex-col overflow-hidden">
 
     <!-- Toast Notification -->
-    <div id="toastNotification" class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-5 py-2.5 rounded-full shadow-lg transition-all duration-300 -translate-y-20 opacity-0 z-[100] font-medium text-sm flex items-center gap-2.5">
-        <i class="fa-solid fa-circle-check text-emerald-400"></i>
-        <span id="toastMessage">Notification</span>
+    <div id="toastNotification" class="fixed top-4 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-4 sm:px-5 py-2.5 rounded-full shadow-lg transition-all duration-300 -translate-y-20 opacity-0 z-[100] font-medium text-xs sm:text-sm flex items-center gap-2.5 max-w-[92vw]">
+        <i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
+        <span id="toastMessage" class="truncate">Notification</span>
     </div>
 
     <!-- Login Screen -->
@@ -76,34 +82,34 @@
     <!-- Main Application Container -->
     <div id="appScreen" class="hidden h-full flex-col">
         <!-- Header & Cross-Nav -->
-        <header class="bg-white border-b border-gray-200 px-4 sm:px-6 py-3 flex flex-wrap md:flex-nowrap justify-between items-center gap-2.5 shrink-0 shadow-sm z-10 relative">
-            <div class="flex items-center gap-3.5">
-                <div id="headerBrandSvg" class="w-10 h-10 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 rounded-xl flex items-center justify-center shadow-sm p-1 shrink-0"></div>
+        <header class="bg-white border-b border-gray-200 px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap md:flex-nowrap justify-between items-center gap-2 shrink-0 shadow-sm z-10 relative">
+            <div class="flex items-center gap-2.5 sm:gap-3.5">
+                <div id="headerBrandSvg" class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 rounded-xl flex items-center justify-center shadow-sm p-1 shrink-0"></div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-xl font-extrabold tracking-tight text-gray-900 leading-tight">Juggler <span class="text-emerald-600 font-bold">Home</span></h1>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-gray-900 leading-tight">Juggler <span class="text-emerald-600 font-bold">Home</span></h1>
                         <span class="hidden sm:inline-block text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Residential</span>
                     </div>
-                    <p class="text-[11px] text-gray-500 font-semibold tracking-wider" id="workspaceTitle">Workspace: Default</p>
+                    <p class="text-[11px] text-gray-500 font-semibold tracking-wider truncate max-w-[165px] sm:max-w-none" id="workspaceTitle">Workspace: Default</p>
                 </div>
             </div>
             
             <!-- Module Switcher -->
-            <nav class="order-3 md:order-none w-full md:w-auto grid grid-cols-3 md:flex md:space-x-1.5 gap-1 md:gap-0 bg-slate-100 p-1.5 rounded-xl border border-slate-200/80 shadow-inner">
-                <button onclick="window.switchSection('todos')" id="navTodos" class="px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20 transition-all text-center">
-                    <i class="fa-solid fa-list-check mr-1.5"></i> To Do
+            <nav class="order-3 md:order-none w-full md:w-auto grid grid-cols-3 md:flex md:space-x-1.5 gap-1 md:gap-0 bg-slate-100 p-1 sm:p-1.5 rounded-xl border border-slate-200/80 shadow-inner">
+                <button onclick="window.switchSection('todos')" id="navTodos" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20 transition-all text-center">
+                    <i class="fa-solid fa-list-check mr-1"></i> To Do
                 </button>
-                <button onclick="window.switchSection('repairs')" id="navRepairs" class="px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/80 transition-all text-center">
-                    <i class="fa-solid fa-wrench mr-1.5"></i> Repairs
+                <button onclick="window.switchSection('repairs')" id="navRepairs" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/80 transition-all text-center">
+                    <i class="fa-solid fa-wrench mr-1"></i> Repairs
                 </button>
-                <button onclick="window.switchSection('maintenance')" id="navMaintenance" class="px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/80 transition-all text-center">
-                    <i class="fa-solid fa-arrows-rotate mr-1.5"></i> Maintenance
+                <button onclick="window.switchSection('maintenance')" id="navMaintenance" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/80 transition-all text-center">
+                    <i class="fa-solid fa-arrows-rotate mr-1"></i> Maint<span class="hidden sm:inline">enance</span>
                 </button>
             </nav>
 
             <!-- Quick Switch to Work Mode + Utilities -->
-            <div class="flex items-center gap-2">
-                <a href="index.html" class="flex items-center gap-2 px-3 sm:px-3.5 py-2 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100/80 border border-blue-200 rounded-xl transition-all shadow-sm" title="Switch to Professional Workspace">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <a href="index.html" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100/80 border border-blue-200 rounded-xl transition-all shadow-sm" title="Switch to Professional Workspace">
                     <i class="fa-solid fa-briefcase text-blue-600"></i> <span class="hidden sm:inline">Work Mode</span><span class="sm:hidden">Work</span>
                 </a>
 
@@ -126,9 +132,9 @@
                     </div>
                 </div>
 
-                <div class="w-px h-6 bg-gray-200 mx-1"></div>
+                <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
 
-                <button id="logoutBtn" class="text-gray-500 hover:text-red-600 transition-colors p-2 rounded-xl hover:bg-red-50 text-sm font-medium flex items-center gap-1.5">
+                <button id="logoutBtn" class="text-gray-500 hover:text-red-600 transition-colors p-2 rounded-xl hover:bg-red-50 text-sm font-medium flex items-center gap-1.5" title="Exit Workspace">
                     <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Exit</span>
                 </button>
             </div>
@@ -137,36 +143,45 @@
         <!-- Main Workspace Content -->
         <main class="flex-1 overflow-hidden relative">
             
-            <!-- SECTION 1: HOME TO-DO (4 Columns: High, Medium, Low, Long-Term) -->
-            <div id="section-todos" class="absolute inset-0 p-4 sm:p-5 overflow-y-auto fade-in flex flex-col">
-                <div class="flex justify-between items-center mb-4">
+            <!-- SECTION 1: HOME TO-DO (4 Columns on Desktop | Tab + Swipe Single Column on Mobile) -->
+            <div id="section-todos" class="absolute inset-0 p-3.5 sm:p-5 overflow-y-auto fade-in flex flex-col">
+                <div class="flex justify-between items-center mb-3 sm:mb-4">
                     <div>
-                        <h2 class="text-xl font-bold text-gray-800">Home Tasks & Lists</h2>
-                        <p class="text-gray-500 text-xs">Double-click any task to edit inline. Drag tags onto items to label them, or click Long-Term tags to filter.</p>
+                        <h2 class="text-lg sm:text-xl font-bold text-gray-800">Home Tasks & Lists</h2>
+                        <p class="hidden md:block text-gray-500 text-xs">Double-click any task to edit inline. Drag tags onto items to label them, or click Long-Term tags to filter.</p>
+                        <p class="md:hidden text-gray-500 text-[11px]">Tap or swipe columns below. Tap <strong>&#8942;</strong> on any item to edit, move, or tag.</p>
                     </div>
                 </div>
 
-                <form id="formTodo" class="mb-5 flex flex-wrap items-center gap-2.5 bg-white p-2 rounded-xl shadow-sm border border-gray-200 w-full max-w-4xl">
-                    <input type="text" id="newTodoText" placeholder="What needs to get done around the house?" required
-                        class="flex-1 min-w-[200px] px-3 py-1.5 bg-transparent focus:outline-none text-gray-800 text-sm font-medium placeholder-gray-400">
-                    <select id="newTodoPriority" onchange="window.refreshTagDatalist()" class="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs font-semibold text-gray-700">
-                        <option value="high">High Priority</option>
-                        <option value="med" selected>Medium Priority</option>
-                        <option value="low">Low Priority</option>
-                        <option value="long">Long-Term</option>
-                    </select>
-                    <input type="text" id="newTodoTag" list="todoTagSuggestions" placeholder="Tag (opt)" class="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs w-36 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <datalist id="todoTagSuggestions"></datalist>
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-colors shadow-sm flex items-center gap-1.5">
-                        <i class="fa-solid fa-plus"></i> Add Task
+                <!-- Responsive Quick-Add Form (2-row thumb layout on mobile, 1-row inline bar on desktop) -->
+                <form id="formTodo" class="mb-3.5 sm:mb-5 flex flex-wrap items-center gap-2 sm:gap-2.5 bg-white p-2.5 sm:p-2 rounded-xl shadow-sm border border-gray-200 w-full max-w-4xl">
+                    <input type="text" id="newTodoText" placeholder="Add a task or someday idea..." required
+                        class="order-1 flex-1 min-w-0 sm:min-w-[200px] px-2.5 sm:px-3 py-1.5 bg-transparent focus:outline-none text-gray-800 text-base sm:text-sm font-medium placeholder-gray-400">
+                    
+                    <button type="submit" class="order-2 sm:order-4 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-plus"></i> <span>Add</span><span class="hidden sm:inline"> Task</span>
                     </button>
+
+                    <div class="order-3 sm:order-2 w-full sm:w-auto flex items-center gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                        <select id="newTodoPriority" onchange="window.handlePrioritySelectChange(this.value)" class="flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base sm:text-xs font-semibold text-gray-700">
+                            <option value="high">High Priority</option>
+                            <option value="med" selected>Medium Priority</option>
+                            <option value="low">Low Priority</option>
+                            <option value="long">Long-Term</option>
+                        </select>
+                        <input type="text" id="newTodoTag" list="todoTagSuggestions" placeholder="Tag (opt)" class="flex-1 sm:flex-none sm:w-36 min-w-0 px-2.5 sm:px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <datalist id="todoTagSuggestions"></datalist>
                 </form>
 
-                <!-- 4-Column Priority & Long-Term Kanban -->
-                <div id="todoActiveBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 min-h-[260px]"></div>
+                <!-- Mobile-Only 4-Tab Column Switcher (Synced with Swipe & Quick-Add) -->
+                <div id="todoMobileTabs" class="md:hidden grid grid-cols-4 gap-1 bg-slate-200/75 p-1 rounded-xl border border-slate-200/90 mb-3 shrink-0"></div>
+
+                <!-- 4-Column Priority & Long-Term Kanban (Single active column on mobile, 4-column grid on desktop) -->
+                <div id="todoActiveBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 md:min-h-[260px]"></div>
 
                 <!-- Archived Items -->
-                <div class="mt-2 pt-4 border-t-2 border-gray-200 border-dashed relative">
+                <div class="mt-2 pt-4 pb-6 border-t-2 border-gray-200 border-dashed relative">
                     <div class="flex justify-between items-center mb-2.5">
                         <div class="bg-gray-100 px-2.5 py-1 rounded text-[11px] font-bold text-gray-500 uppercase tracking-wider">Completed / Archived Tasks</div>
                         <button id="btnDeleteAllArchived" onclick="window.deleteAllArchivedTodos()" class="text-xs font-semibold text-red-600 hover:text-red-800 hover:bg-red-50 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1.5 hidden border border-red-200">
@@ -178,16 +193,16 @@
             </div>
 
             <!-- SECTION 2: REPAIRS TRACKER (Upcoming, In Progress, Complete) -->
-            <div id="section-repairs" class="absolute inset-0 p-5 overflow-x-auto fade-in hidden bg-gray-100/50 flex flex-col">
+            <div id="section-repairs" class="absolute inset-0 p-3.5 sm:p-5 overflow-x-auto fade-in hidden bg-gray-100/50 flex flex-col">
                 <div class="flex justify-between items-center mb-4 shrink-0 flex-wrap gap-2">
                     <div>
-                        <div class="flex items-center gap-3">
-                            <h2 class="text-xl font-bold text-gray-800">Repairs & Projects</h2>
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <h2 class="text-lg sm:text-xl font-bold text-gray-800">Repairs & Projects</h2>
                             <div class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold px-2.5 py-0.5 rounded-md shadow-sm" id="repairEstimatedCostBadge">Est. Cost: $0</div>
                         </div>
                         <p class="text-gray-500 text-xs mt-0.5">Track active home fixes, contractor work, DIY quotes, and completed repairs.</p>
                     </div>
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2">
                         <select id="repairCategoryFilter" onchange="window.updateRepairFilter()" class="bg-white border border-gray-300 text-gray-700 text-xs rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block px-3 py-2 font-semibold shadow-sm">
                             <option value="All">All Categories</option>
                         </select>
@@ -197,33 +212,33 @@
                     </div>
                 </div>
 
-                <div class="flex gap-5 flex-1 pb-3 w-full" id="repairsBoard"></div>
+                <div class="flex gap-5 flex-1 pb-3 w-full overflow-x-auto" id="repairsBoard"></div>
             </div>
 
             <!-- SECTION 3: RECURRING MAINTENANCE TRACKER -->
-            <div id="section-maintenance" class="absolute inset-0 p-5 overflow-x-auto fade-in hidden bg-gray-100/50 flex flex-col">
+            <div id="section-maintenance" class="absolute inset-0 p-3.5 sm:p-5 overflow-x-auto fade-in hidden bg-gray-100/50 flex flex-col">
                 <div class="flex justify-between items-center mb-4 shrink-0 flex-wrap gap-3">
                     <div>
-                        <div class="flex items-center gap-2.5">
-                            <h2 class="text-xl font-bold text-gray-800">Recurring Maintenance</h2>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h2 class="text-lg sm:text-xl font-bold text-gray-800">Recurring Maintenance</h2>
                             <span class="bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold px-2.5 py-0.5 rounded-md shadow-sm" id="maintCurrentWindowBadge"></span>
                         </div>
                         <p class="text-gray-500 text-xs mt-0.5">Tasks anchored to the current or next month automatically flow into <strong>Due Soon</strong> until marked complete.</p>
                     </div>
-                    <div class="flex items-center gap-2.5 flex-wrap">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <!-- Filter by Area/Category -->
                         <select id="maintCategoryFilter" onchange="window.updateMaintFilter()" class="bg-white border border-gray-200 text-gray-700 text-xs font-bold rounded-lg px-3 py-2 shadow-sm focus:outline-none">
                             <option value="All">All Areas</option>
                         </select>
 
                         <!-- Completion History Log Button -->
-                        <button onclick="window.openModal('maintLogModal')" class="bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 px-3.5 py-2 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
-                            <i class="fa-solid fa-clock-rotate-left text-teal-600"></i> Maintenance Log
+                        <button onclick="window.openModal('maintLogModal')" class="bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 px-3 py-2 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-clock-rotate-left text-teal-600"></i> Maint Log
                             <span id="maintLogCountBadge" class="bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
                         </button>
 
                         <button onclick="window.openModal('maintModal')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> New Recurring Task
+                            <i class="fa-solid fa-plus"></i> New Task
                         </button>
                     </div>
                 </div>
@@ -245,12 +260,12 @@
                 <input type="hidden" id="repairId">
                 <div>
                     <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Repair Title</label>
-                    <input type="text" id="repairTitle" placeholder="e.g., Fix Leaking Kitchen Sink Valve" class="w-full px-3.5 py-2 border rounded-xl text-sm focus:ring-emerald-500 focus:border-emerald-500" required>
+                    <input type="text" id="repairTitle" placeholder="e.g., Fix Leaking Kitchen Sink Valve" class="w-full px-3.5 py-2 border rounded-xl text-base sm:text-sm focus:ring-emerald-500 focus:border-emerald-500" required>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Status</label>
-                        <select id="repairStatus" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-emerald-500 focus:border-emerald-500" onchange="document.getElementById('repairDateContainer').classList.toggle('hidden', this.value !== 'Complete')">
+                        <select id="repairStatus" class="w-full px-3 py-2 border rounded-xl text-base sm:text-sm focus:ring-emerald-500 focus:border-emerald-500" onchange="document.getElementById('repairDateContainer').classList.toggle('hidden', this.value !== 'Complete')">
                             <option value="Upcoming">Upcoming</option>
                             <option value="In Progress">In Progress</option>
                             <option value="Complete">Complete</option>
@@ -258,7 +273,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Category / Trade</label>
-                        <input type="text" id="repairCategory" list="repairCategoryList" placeholder="e.g., Plumbing" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                        <input type="text" id="repairCategory" list="repairCategoryList" placeholder="e.g., Plumbing" class="w-full px-3 py-2 border rounded-xl text-base sm:text-sm focus:ring-emerald-500 focus:border-emerald-500">
                         <datalist id="repairCategoryList">
                             <option value="Plumbing">
                             <option value="HVAC">
@@ -272,11 +287,11 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Est. Cost ($)</label>
-                        <input type="number" id="repairCost" placeholder="0" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                        <input type="number" id="repairCost" placeholder="0" class="w-full px-3 py-2 border rounded-xl text-base sm:text-sm focus:ring-emerald-500 focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Who's Doing It?</label>
-                        <select id="repairType" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        <select id="repairType" class="w-full px-3 py-2 border rounded-xl text-base sm:text-sm">
                             <option value="DIY">DIY</option>
                             <option value="Contractor / Pro">Contractor / Pro</option>
                         </select>
@@ -284,11 +299,11 @@
                 </div>
                 <div id="repairDateContainer" class="hidden">
                     <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Date Finished</label>
-                    <input type="date" id="repairCompletedDate" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <input type="date" id="repairCompletedDate" class="w-full px-3 py-2 border rounded-xl text-base sm:text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Notes / Parts / Contractor</label>
-                    <textarea id="repairNotes" rows="2" placeholder="e.g., Part #1234, Call plumber John @ 555-0192" class="w-full px-3 py-2 border rounded-xl text-xs"></textarea>
+                    <textarea id="repairNotes" rows="2" placeholder="e.g., Part #1234, Call plumber John @ 555-0192" class="w-full px-3 py-2 border rounded-xl text-base sm:text-xs"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" id="btnDeleteRepair" onclick="window.deleteRepair()" class="hidden px-4 py-2 text-red-600 hover:bg-red-50 rounded-xl text-sm font-medium">Delete</button>
@@ -307,12 +322,12 @@
                 <input type="hidden" id="maintId">
                 <div>
                     <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Task Name</label>
-                    <input type="text" id="maintName" placeholder="e.g., Replace Furnace Filter (16x25x1)" class="w-full px-3.5 py-2 border rounded-xl text-sm focus:ring-emerald-500 focus:border-emerald-500" required>
+                    <input type="text" id="maintName" placeholder="e.g., Replace Furnace Filter (16x25x1)" class="w-full px-3.5 py-2 border rounded-xl text-base sm:text-sm focus:ring-emerald-500 focus:border-emerald-500" required>
                 </div>
 
                 <!-- Interactive Typical Months Selector -->
                 <div>
-                    <div class="flex justify-between items-center mb-1.5">
+                    <div class="flex justify-between items-center mb-1.5 flex-wrap gap-1">
                         <label class="block text-xs font-bold text-gray-600 uppercase">Typical Months Due <span class="text-gray-400 font-normal">(Anchor Rhythm)</span></label>
                         <div class="flex gap-1">
                             <button type="button" onclick="window.applyMonthPreset([1,4,7,10])" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-100 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 transition-colors">Quarterly</button>
@@ -327,7 +342,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Area / System <span class="text-gray-400 font-normal">(Opt)</span></label>
-                        <input type="text" id="maintCategory" list="maintCategoryList" placeholder="e.g., HVAC, Exterior" class="w-full px-3 py-1.5 border rounded-xl text-sm">
+                        <input type="text" id="maintCategory" list="maintCategoryList" placeholder="e.g., HVAC, Exterior" class="w-full px-3 py-1.5 border rounded-xl text-base sm:text-sm">
                         <datalist id="maintCategoryList">
                             <option value="HVAC">
                             <option value="Plumbing">
@@ -339,13 +354,13 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Last Completed <span class="text-gray-400 font-normal">(Opt)</span></label>
-                        <input type="date" id="maintLastDone" class="w-full px-3 py-1.5 border rounded-xl text-sm">
+                        <input type="date" id="maintLastDone" class="w-full px-3 py-1.5 border rounded-xl text-base sm:text-sm">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Specs / Filter Size / Notes <span class="text-gray-400 font-normal">(Opt)</span></label>
-                    <input type="text" id="maintNotes" placeholder="e.g., 16x25x1 MERV 11, shutoff valve behind panel" class="w-full px-3 py-1.5 border rounded-xl text-xs">
+                    <input type="text" id="maintNotes" placeholder="e.g., 16x25x1 MERV 11, shutoff valve behind panel" class="w-full px-3 py-1.5 border rounded-xl text-base sm:text-xs">
                 </div>
 
                 <input type="hidden" id="maintManualStatus" value="Auto">
@@ -368,9 +383,9 @@
 
             <!-- Quick manual log entry -->
             <form id="formAddManualLog" class="flex flex-wrap items-center gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 mb-4">
-                <select id="logTaskSelect" required class="flex-1 min-w-[160px] px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700"></select>
-                <input type="date" id="logDateInput" required class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700">
-                <input type="text" id="logNoteInput" placeholder="Optional note (e.g., Replaced anode rod)" class="flex-1 min-w-[150px] px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs">
+                <select id="logTaskSelect" required class="flex-1 min-w-[160px] px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-base sm:text-xs font-semibold text-gray-700"></select>
+                <input type="date" id="logDateInput" required class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-base sm:text-xs font-medium text-gray-700">
+                <input type="text" id="logNoteInput" placeholder="Optional note (e.g., Replaced anode rod)" class="flex-1 min-w-[150px] px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-base sm:text-xs">
                 <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors shrink-0">
                     + Log Past Entry
                 </button>
@@ -415,6 +430,7 @@
         const db = getFirestore(app);
 
         const UNTAGGED_KEY = '__untagged__';
+        const TODO_COLUMN_ORDER = ['high', 'med', 'low', 'long'];
 
         // 12 Distinct Auto-Assigned Tag Color Themes
         const TAG_COLOR_PALETTE = [
@@ -441,6 +457,11 @@
             hiddenLongTermTags: [],
             tagColorIndices: {},
             isAddingLongTermTag: false,
+            // Mobile-only UI state
+            mobileTodoTab: 'high',
+            mobileTabInitialized: false,
+            expandedMobileTodoId: null,
+            // Workspace & section state
             currentPasscode: '',
             activeSection: 'todos',
             currentRepairFilter: 'All',
@@ -468,6 +489,10 @@
             </svg>
         `;
 
+        function isMobileViewport() {
+            return window.innerWidth < 768;
+        }
+
         function escapeHTML(str) {
             if (str == null) return '';
             return String(str).replace(/[&<>'"]/g, tag => ({
@@ -488,8 +513,43 @@
             setTimeout(() => {
                 t.classList.add('-translate-y-20', 'opacity-0');
                 t.classList.remove('translate-y-0', 'opacity-100');
-            }, 3000);
+            }, 2600);
         };
+
+        // --- Mobile Tab Switching & Quick-Add Sync ---
+        window.setMobileTodoTab = function(colId) {
+            if (!TODO_COLUMN_ORDER.includes(colId)) return;
+            state.mobileTodoTab = colId;
+            state.expandedMobileTodoId = null;
+            const prioSelect = document.getElementById('newTodoPriority');
+            if (prioSelect) prioSelect.value = colId;
+            window.refreshTagDatalist();
+            window.renderTodos();
+        };
+
+        window.handlePrioritySelectChange = function(val) {
+            window.refreshTagDatalist();
+            if (isMobileViewport() && TODO_COLUMN_ORDER.includes(val) && state.mobileTodoTab !== val) {
+                state.mobileTodoTab = val;
+                state.expandedMobileTodoId = null;
+                window.renderTodos();
+            }
+        };
+
+        function smartInitMobileTab() {
+            if (state.mobileTabInitialized) return;
+            state.mobileTabInitialized = true;
+            const unarchived = state.todos.filter(t => !t.isArchived);
+            if (unarchived.length === 0) return;
+            const firstWithItems = TODO_COLUMN_ORDER.find(c => unarchived.some(t => (t.priority || 'med') === c));
+            if (firstWithItems) {
+                state.mobileTodoTab = firstWithItems;
+                if (isMobileViewport()) {
+                    const prioSelect = document.getElementById('newTodoPriority');
+                    if (prioSelect) prioSelect.value = firstWithItems;
+                }
+            }
+        }
 
         // --- Auto Color Allocator for Tags (Guarantees distinct colors without collisions) ---
         function getTagColor(tagRaw) {
@@ -546,6 +606,23 @@
             });
 
             return { tags: [...map.values()], untaggedCount };
+        }
+
+        function getAllKnownTagsForDrawer(priority) {
+            const { tags: ltTags } = getLongTermTagMap();
+            const map = new Map();
+            ltTags.forEach(t => map.set(t.key, t.label));
+
+            if (priority !== 'long') {
+                state.todos.forEach(t => {
+                    if (t.isArchived || !t.tag) return;
+                    const clean = String(t.tag).trim();
+                    if (!clean) return;
+                    const key = clean.toLowerCase();
+                    if (!map.has(key)) map.set(key, clean);
+                });
+            }
+            return [...map.values()];
         }
 
         function isLongTermTagHidden(tagRaw) {
@@ -640,7 +717,114 @@
             window.renderTodos();
         };
 
-        // --- Dragging a Tag Pill onto a To-Do Card (and vice versa) ---
+        // --- Mobile Card Quick-Action Drawer (Edit, Move Column, Tap-to-Tag, Delete) ---
+        function syncPendingMobileText(todoId) {
+            const inp = document.getElementById('mobileEditInput_' + todoId);
+            const todo = state.todos.find(t => String(t.id) === String(todoId));
+            if (!inp || !todo) return false;
+            const trimmed = inp.value.trim();
+            if (trimmed && trimmed !== todo.text) {
+                todo.text = trimmed;
+                return true;
+            }
+            return false;
+        }
+
+        window.toggleMobileTodoDrawer = function(todoId, event) {
+            if (event) event.stopPropagation();
+            if (state.expandedMobileTodoId && state.expandedMobileTodoId !== todoId) {
+                if (syncPendingMobileText(state.expandedMobileTodoId)) {
+                    saveDataToFirebase();
+                }
+            }
+            if (state.expandedMobileTodoId === todoId) {
+                if (syncPendingMobileText(todoId)) {
+                    saveDataToFirebase();
+                }
+                state.expandedMobileTodoId = null;
+            } else {
+                state.expandedMobileTodoId = todoId;
+            }
+            window.renderTodos();
+        };
+
+        window.saveMobileTodoDrawer = function(e, todoId) {
+            if (e) e.preventDefault();
+            syncPendingMobileText(todoId);
+            state.expandedMobileTodoId = null;
+            saveDataToFirebase();
+            window.renderTodos();
+        };
+
+        window.moveTodoColumnMobile = function(todoId, newColId) {
+            const todo = state.todos.find(t => String(t.id) === String(todoId));
+            if (!todo || !TODO_COLUMN_ORDER.includes(newColId)) return;
+
+            syncPendingMobileText(todoId);
+
+            if ((todo.priority || 'med') === newColId) return;
+
+            todo.priority = newColId;
+            todo.order = state.todos.filter(t => t.priority === newColId && !t.isArchived && String(t.id) !== String(todoId)).length;
+            if (newColId === 'long') {
+                ensureLongTermTagRegisteredAndVisible(todo.tag);
+            }
+
+            state.expandedMobileTodoId = null;
+            saveDataToFirebase();
+            window.renderTodos();
+
+            const colNames = { high: 'High Priority', med: 'Medium Priority', low: 'Low Priority', long: 'Long-Term' };
+            window.showToast(`Moved to ${colNames[newColId]}`);
+        };
+
+        window.toggleTagFromMobileDrawer = function(todoId, tagLabel) {
+            const todo = state.todos.find(t => String(t.id) === String(todoId));
+            if (!todo) return;
+
+            syncPendingMobileText(todoId);
+
+            const currentClean = String(todo.tag || '').trim().toLowerCase();
+            const targetClean = String(tagLabel || '').trim();
+
+            if (!targetClean || currentClean === targetClean.toLowerCase()) {
+                todo.tag = '';
+            } else {
+                todo.tag = targetClean;
+                if (todo.priority === 'long') {
+                    ensureLongTermTagRegisteredAndVisible(targetClean);
+                } else {
+                    getTagColor(targetClean);
+                }
+            }
+
+            saveDataToFirebase();
+            window.renderTodos();
+        };
+
+        window.applyNewCustomTagMobile = function(e, todoId) {
+            e.preventDefault();
+            const todo = state.todos.find(t => String(t.id) === String(todoId));
+            const inp = document.getElementById('mobileNewTagInput_' + todoId);
+            if (!todo || !inp) return;
+
+            syncPendingMobileText(todoId);
+
+            const newTag = inp.value.trim();
+            if (!newTag) return;
+
+            todo.tag = newTag;
+            if (todo.priority === 'long') {
+                ensureLongTermTagRegisteredAndVisible(newTag);
+            } else {
+                getTagColor(newTag);
+            }
+
+            saveDataToFirebase();
+            window.renderTodos();
+        };
+
+        // --- Dragging a Tag Pill onto a To-Do Card (Desktop) ---
         window.handleTagDragStart = function(e, tagLabel) {
             activeDragContext = { type: 'tag', tag: tagLabel };
             e.dataTransfer.setData('text/plain', tagLabel);
@@ -672,7 +856,6 @@
         window.handleTodoCardDrop = function(e, todoId) {
             e.currentTarget.classList.remove('tag-drop-target');
             if (!activeDragContext || activeDragContext.type !== 'tag') {
-                // Let card-reordering drops bubble naturally to .todo-column
                 return;
             }
             e.preventDefault();
@@ -731,16 +914,21 @@
             datalist.innerHTML = suggestions.map(s => `<option value="${escapeHTML(s)}">`).join('');
         };
 
-        // --- Direct Inline Double-Click Editing Inside To-Do Box (Like Work index.html) ---
+        // --- Direct Inline Double-Click Editing Inside To-Do Box (Desktop) ---
         window.editTodoInline = function(e, id) {
-            if (e && (e.target.closest('button') || e.target.closest('.todo-tag-badge'))) return;
+            if (e && (e.target.closest('button') || e.target.closest('.todo-tag-badge') || e.target.closest('.mobile-todo-drawer'))) return;
+
+            if (isMobileViewport()) {
+                window.toggleMobileTodoDrawer(id, e);
+                return;
+            }
 
             const card = document.getElementById('htodo_' + id);
             const todo = state.todos.find(t => String(t.id) === String(id));
             if (!card || !todo) return;
 
             const span = card.querySelector('.todo-text-span');
-            if (!span) return; // Already in inline edit mode
+            if (!span) return;
 
             card.setAttribute('draggable', 'false');
 
@@ -771,7 +959,9 @@
                 if (input.parentNode) {
                     input.replaceWith(span);
                 }
-                card.setAttribute('draggable', 'true');
+                if (!isMobileViewport()) {
+                    card.setAttribute('draggable', 'true');
+                }
             };
 
             input.addEventListener('mousedown', (ev) => ev.stopPropagation());
@@ -789,16 +979,58 @@
         };
 
         window.handleTodoTouchEnd = function(e, id) {
-            if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.todo-tag-badge')) return;
+            if (e.target.closest('button') || e.target.closest('input') || e.target.closest('form') || e.target.closest('.todo-tag-badge') || e.target.closest('.mobile-todo-drawer')) return;
             const now = Date.now();
-            if (lastTodoTap.id === id && (now - lastTodoTap.time) < 350) {
+            if (lastTodoTap.id === id && (now - lastTodoTap.time) < 340) {
                 e.preventDefault();
                 lastTodoTap = { id: null, time: 0 };
-                window.editTodoInline(e, id);
+                window.toggleMobileTodoDrawer(id, e);
             } else {
                 lastTodoTap = { id, time: now };
             }
         };
+
+        // Attach Horizontal Swipe Navigation on Mobile To-Do Board
+        function initMobileSwipeNavigation() {
+            const board = document.getElementById('todoActiveBoard');
+            if (!board) return;
+
+            let startX = 0;
+            let startY = 0;
+            let startTime = 0;
+            let ignoreSwipe = false;
+
+            board.addEventListener('touchstart', (e) => {
+                if (!isMobileViewport() || e.touches.length !== 1) {
+                    ignoreSwipe = true;
+                    return;
+                }
+                if (e.target.closest('input, select, textarea, .lt-tag-subbar')) {
+                    ignoreSwipe = true;
+                    return;
+                }
+                ignoreSwipe = false;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                startTime = Date.now();
+            }, { passive: true });
+
+            board.addEventListener('touchend', (e) => {
+                if (ignoreSwipe || !isMobileViewport() || e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                const dy = e.changedTouches[0].clientY - startY;
+                const dt = Date.now() - startTime;
+
+                if (dt < 500 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+                    const currIdx = TODO_COLUMN_ORDER.indexOf(state.mobileTodoTab);
+                    if (dx < 0 && currIdx < TODO_COLUMN_ORDER.length - 1) {
+                        window.setMobileTodoTab(TODO_COLUMN_ORDER[currIdx + 1]);
+                    } else if (dx > 0 && currIdx > 0) {
+                        window.setMobileTodoTab(TODO_COLUMN_ORDER[currIdx - 1]);
+                    }
+                }
+            }, { passive: true });
+        }
 
         // Build Month Pill Checkboxes in the Maintenance Modal
         function initMonthPills() {
@@ -944,6 +1176,7 @@
 
         function deleteEntity(collection, id, extraCleanup = null) {
             state[collection] = state[collection].filter(item => item.id !== id);
+            if (state.expandedMobileTodoId === id) state.expandedMobileTodoId = null;
             if (typeof extraCleanup === 'function') extraCleanup(id);
             saveDataToFirebase();
             window.closeModals();
@@ -1010,11 +1243,14 @@
                 { id: 'log2', taskId: 'hm1', taskName: 'Replace Furnace Filters (16x25x1)', category: 'HVAC', completedDate: '2026-07-10', notes: 'Installed MERV 11' },
                 { id: 'log3', taskId: 'hm2', taskName: 'Clean & Flush Gutters / Downspouts', category: 'Exterior / Roof', completedDate: '2026-05-15', notes: 'Spring cleaning complete' }
             ];
+            smartInitMobileTab();
             window.switchSection(state.activeSection);
         }
 
         async function connectWorkspace(code) {
             state.currentPasscode = code;
+            state.mobileTabInitialized = false;
+            state.expandedMobileTodoId = null;
             try {
                 localStorage.setItem('juggler_workspace', code);
             } catch (e) {}
@@ -1052,6 +1288,7 @@
                         state.hiddenLongTermTags = [];
                         state.tagColorIndices = {};
                     }
+                    smartInitMobileTab();
                     refreshActiveView();
                 }, (err) => {
                     console.error("Snapshot error:", err);
@@ -1100,8 +1337,8 @@
 
         window.switchSection = function(sectionId) {
             state.activeSection = sectionId;
-            const inactiveClass = 'px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/80 transition-all text-center';
-            const activeClass = 'px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20 transition-all text-center';
+            const inactiveClass = 'px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white/80 transition-all text-center';
+            const activeClass = 'px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20 transition-all text-center';
 
             ['todos', 'repairs', 'maintenance'].forEach(id => {
                 const sec = document.getElementById(`section-${id}`);
@@ -1190,6 +1427,10 @@
                 order: state.todos.filter(t => t.priority === prio && !t.isArchived).length
             });
 
+            if (isMobileViewport()) {
+                state.mobileTodoTab = prio;
+            }
+
             textInput.value = '';
             tagInput.value = '';
             saveDataToFirebase();
@@ -1216,6 +1457,7 @@
             const todo = state.todos.find(t => t.id === id);
             if (todo) {
                 todo.isArchived = true;
+                if (state.expandedMobileTodoId === id) state.expandedMobileTodoId = null;
                 saveDataToFirebase();
                 window.renderTodos();
             }
@@ -1263,6 +1505,7 @@
 
         function buildLongTermTagsSubbarHtml() {
             const { tags, untaggedCount } = getLongTermTagMap();
+            const canDrag = !isMobileViewport();
             let pillsHtml = '';
 
             tags.forEach(t => {
@@ -1275,15 +1518,15 @@
                 const labelStyle = hidden ? 'line-through decoration-gray-300' : '';
 
                 pillsHtml += `
-                    <div draggable="true"
+                    <div draggable="${canDrag ? 'true' : 'false'}"
                          data-tag="${escapeHTML(t.label)}"
                          ondragstart="window.handleTagDragStart(event, this.dataset.tag)"
                          ondragend="window.handleTagDragEnd(event)"
                          onclick="window.toggleLongTermTag(this.dataset.tag)"
                          ondragover="window.handleDragOver(event)"
                          ondrop="window.dropTodoOnLongTermTag(event, this.dataset.tag)"
-                         class="lt-tag-pill inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border select-none transition-all ${pillStyle}"
-                         title="Drag onto any task to apply '${escapeHTML(t.label)}', or click to toggle view">
+                         class="lt-tag-pill inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
+                         title="Tap to toggle '${escapeHTML(t.label)}' view (on desktop, drag onto any task to tag)">
                         <span class="w-1.5 h-1.5 rounded-full ${theme.dot} ${hidden ? 'opacity-45' : ''} shrink-0"></span>
                         <span class="${labelStyle}">${escapeHTML(t.label)}</span>
                         <span class="text-[9px] opacity-70">${t.count}</span>
@@ -1302,15 +1545,15 @@
                     ? 'bg-white/85 text-gray-400 border-gray-200 hover:border-gray-300'
                     : 'bg-gray-200/80 text-gray-700 border-gray-300';
                 pillsHtml += `
-                    <div draggable="true"
+                    <div draggable="${canDrag ? 'true' : 'false'}"
                          data-tag="${UNTAGGED_KEY}"
                          ondragstart="window.handleTagDragStart(event, this.dataset.tag)"
                          ondragend="window.handleTagDragEnd(event)"
                          onclick="window.toggleLongTermTag(this.dataset.tag)"
                          ondragover="window.handleDragOver(event)"
                          ondrop="window.dropTodoOnLongTermTag(event, this.dataset.tag)"
-                         class="lt-tag-pill inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border select-none transition-all ${pillStyle}"
-                         title="Click to toggle untagged items (or drag onto a card to clear its tag)">
+                         class="lt-tag-pill inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
+                         title="Tap to toggle untagged items">
                         <span class="${hidden ? 'line-through' : ''}">Untagged</span>
                         <span class="text-[9px] opacity-70">${untaggedCount}</span>
                     </div>
@@ -1324,18 +1567,18 @@
             if (state.isAddingLongTermTag) {
                 controlsHtml = `
                     <form onsubmit="window.submitNewLongTermTag(event)" class="inline-flex items-center gap-1">
-                        <input id="inlineLongTermTagInput" type="text" placeholder="New tag..." class="w-24 px-2 py-0.5 text-[10px] font-semibold bg-white border border-indigo-300 rounded-full focus:outline-none focus:ring-1 focus:ring-indigo-500" onkeydown="if(event.key==='Escape'){window.cancelNewLongTermTag();}">
-                        <button type="submit" class="text-indigo-600 hover:text-indigo-800 text-[10px] px-1" title="Save Tag"><i class="fa-solid fa-check"></i></button>
-                        <button type="button" onclick="window.cancelNewLongTermTag()" class="text-gray-400 hover:text-gray-600 text-[10px] px-0.5" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+                        <input id="inlineLongTermTagInput" type="text" placeholder="New tag..." class="w-28 sm:w-24 px-2.5 py-0.5 text-base sm:text-[10px] font-semibold bg-white border border-indigo-300 rounded-full focus:outline-none focus:ring-1 focus:ring-indigo-500" onkeydown="if(event.key==='Escape'){window.cancelNewLongTermTag();}">
+                        <button type="submit" class="text-indigo-600 hover:text-indigo-800 text-xs sm:text-[10px] px-1.5 py-0.5" title="Save Tag"><i class="fa-solid fa-check"></i></button>
+                        <button type="button" onclick="window.cancelNewLongTermTag()" class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-1 py-0.5" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
                     </form>
                 `;
             } else {
                 controlsHtml = `
-                    <button type="button" onclick="window.showNewLongTermTagInput()" class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-dashed border-indigo-300 text-indigo-600 hover:bg-indigo-100/60 transition-colors" title="Create a new draggable Long-Term tag">
+                    <button type="button" onclick="window.showNewLongTermTagInput()" class="text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border border-dashed border-indigo-300 text-indigo-600 hover:bg-indigo-100/60 transition-colors" title="Create a new Long-Term tag">
                         + Tag
                     </button>
                     ${totalToggleGroups >= 2 ? `
-                        <button type="button" onclick="window.toggleAllLongTermTags(${anyVisible})" class="text-[10px] font-semibold text-indigo-500 hover:text-indigo-800 px-1 transition-colors">
+                        <button type="button" onclick="window.toggleAllLongTermTags(${anyVisible})" class="text-[11px] sm:text-[10px] font-semibold text-indigo-500 hover:text-indigo-800 px-1.5 py-0.5 transition-colors">
                             ${anyVisible ? 'Hide All' : 'Show All'}
                         </button>
                     ` : ''}
@@ -1343,9 +1586,101 @@
             }
 
             return `
-                <div class="px-2.5 py-2 border-b border-indigo-100/80 bg-indigo-50/25 flex flex-wrap items-center gap-1.5">
+                <div class="lt-tag-subbar px-2.5 py-2 border-b border-indigo-100/80 bg-indigo-50/25 flex flex-wrap items-center gap-1.5">
                     ${pillsHtml}
                     ${controlsHtml}
+                </div>
+            `;
+        }
+
+        function buildMobileCardDrawerHtml(t) {
+            const moveOptions = [
+                { id: 'high', label: 'High', activeCls: 'bg-red-600 text-white border-red-600', idleCls: 'bg-white text-red-700 border-red-200' },
+                { id: 'med',  label: 'Med',  activeCls: 'bg-amber-500 text-white border-amber-500', idleCls: 'bg-white text-amber-800 border-amber-200' },
+                { id: 'low',  label: 'Low',  activeCls: 'bg-blue-600 text-white border-blue-600', idleCls: 'bg-white text-blue-700 border-blue-200' },
+                { id: 'long', label: 'Long', activeCls: 'bg-indigo-600 text-white border-indigo-600', idleCls: 'bg-white text-indigo-700 border-indigo-200' }
+            ];
+
+            const currCol = t.priority || 'med';
+            const movePillsHtml = moveOptions.map(opt => {
+                const isCurr = currCol === opt.id;
+                return `
+                    <button type="button"
+                            data-todo-id="${escapeHTML(t.id)}"
+                            data-col="${opt.id}"
+                            onclick="window.moveTodoColumnMobile(this.dataset.todoId, this.dataset.col)"
+                            class="flex-1 py-1.5 rounded-lg border text-[11px] font-bold transition-all ${isCurr ? opt.activeCls + ' shadow-sm' : opt.idleCls}">
+                        ${opt.label}
+                    </button>
+                `;
+            }).join('');
+
+            const availableTags = getAllKnownTagsForDrawer(currCol);
+            const activeTagKey = String(t.tag || '').trim().toLowerCase();
+
+            const tagPillsHtml = availableTags.map(label => {
+                const theme = getTagColor(label);
+                const isSelected = activeTagKey === label.toLowerCase();
+                const ringCls = isSelected ? 'ring-2 ring-offset-1 ring-gray-800' : 'opacity-85';
+                return `
+                    <button type="button"
+                            data-todo-id="${escapeHTML(t.id)}"
+                            data-tag="${escapeHTML(label)}"
+                            onclick="window.toggleTagFromMobileDrawer(this.dataset.todoId, this.dataset.tag)"
+                            class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border ${theme.bg} ${theme.text} ${theme.border} ${ringCls} transition-all">
+                        <span class="w-1.5 h-1.5 rounded-full ${theme.dot}"></span>
+                        <span>${escapeHTML(label)}</span>
+                        ${isSelected ? '<i class="fa-solid fa-check text-[9px] ml-0.5"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="mobile-todo-drawer md:hidden mt-2.5 pt-2.5 border-t border-gray-100 space-y-2.5 fade-in">
+                    <!-- Inline Text Edit -->
+                    <form data-todo-id="${escapeHTML(t.id)}" onsubmit="window.saveMobileTodoDrawer(event, this.dataset.todoId)" class="flex items-center gap-1.5">
+                        <input id="mobileEditInput_${escapeHTML(t.id)}" type="text" value="${escapeHTML(t.text)}"
+                               class="flex-1 min-w-0 px-2.5 py-1.5 text-base font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-500">
+                        <button type="submit" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg shrink-0 shadow-sm">
+                            Save
+                        </button>
+                    </form>
+
+                    <!-- 1-Tap Move Column -->
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 w-10 shrink-0">Move</span>
+                        <div class="flex-1 flex items-center gap-1.5">${movePillsHtml}</div>
+                    </div>
+
+                    <!-- 1-Tap Tag Picker + Custom Tag Input -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Tag (tap to apply)</span>
+                            ${t.tag ? `
+                                <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.toggleTagFromMobileDrawer(this.dataset.todoId, '')" class="text-[10px] font-semibold text-gray-400 hover:text-red-500">
+                                    Clear tag
+                                </button>
+                            ` : ''}
+                        </div>
+                        ${availableTags.length > 0 ? `<div class="flex flex-wrap gap-1.5">${tagPillsHtml}</div>` : ''}
+                        <form data-todo-id="${escapeHTML(t.id)}" onsubmit="window.applyNewCustomTagMobile(event, this.dataset.todoId)" class="flex items-center gap-1.5 pt-0.5">
+                            <input id="mobileNewTagInput_${escapeHTML(t.id)}" type="text" placeholder="Or type a new tag..."
+                                   class="flex-1 min-w-0 px-2.5 py-1 text-base bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-400">
+                            <button type="submit" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold rounded-lg shrink-0">
+                                + Tag
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Delete & Close Row -->
+                    <div class="flex items-center justify-between pt-1 border-t border-gray-100">
+                        <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.deleteTodo(this.dataset.todoId)" class="px-2.5 py-1 text-xs font-semibold text-red-600 bg-red-50 rounded-lg flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can text-[11px]"></i> Delete
+                        </button>
+                        <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.toggleMobileTodoDrawer(this.dataset.todoId, event)" class="px-3 py-1 text-xs font-bold text-gray-600 bg-gray-100 rounded-lg">
+                            Done
+                        </button>
+                    </div>
                 </div>
             `;
         }
@@ -1353,6 +1688,7 @@
         window.renderTodos = function() {
             const activeBoard = document.getElementById('todoActiveBoard');
             const archiveList = document.getElementById('todoArchiveList');
+            const mobileTabs = document.getElementById('todoMobileTabs');
             if (!activeBoard || !archiveList) return;
             activeBoard.innerHTML = '';
             archiveList.innerHTML = '';
@@ -1361,14 +1697,33 @@
             getLongTermTagMap();
             window.refreshTagDatalist();
 
+            const isMobile = isMobileViewport();
+
             const columns = [
-                { id: 'high', name: 'High Priority', bg: 'bg-red-50/40', border: 'border-red-200', header: 'text-red-800 bg-red-100', accent: 'border-l-red-500' },
-                { id: 'med', name: 'Medium Priority', bg: 'bg-amber-50/40', border: 'border-amber-200', header: 'text-amber-800 bg-amber-100', accent: 'border-l-amber-500' },
-                { id: 'low', name: 'Low Priority', bg: 'bg-blue-50/40', border: 'border-blue-200', header: 'text-blue-800 bg-blue-100', accent: 'border-l-blue-500' },
-                { id: 'long', name: 'Long-Term', bg: 'bg-indigo-50/40', border: 'border-indigo-200', header: 'text-indigo-800 bg-indigo-100', accent: 'border-l-indigo-500' }
+                { id: 'high', shortName: 'High', name: 'High Priority', dot: 'bg-red-500', activeTab: 'bg-white text-red-800 shadow-sm ring-1 ring-red-200', bg: 'bg-red-50/40', border: 'border-red-200', header: 'text-red-800 bg-red-100', accent: 'border-l-red-500' },
+                { id: 'med',  shortName: 'Med',  name: 'Medium Priority', dot: 'bg-amber-500', activeTab: 'bg-white text-amber-900 shadow-sm ring-1 ring-amber-200', bg: 'bg-amber-50/40', border: 'border-amber-200', header: 'text-amber-800 bg-amber-100', accent: 'border-l-amber-500' },
+                { id: 'low',  shortName: 'Low',  name: 'Low Priority', dot: 'bg-blue-500', activeTab: 'bg-white text-blue-800 shadow-sm ring-1 ring-blue-200', bg: 'bg-blue-50/40', border: 'border-blue-200', header: 'text-blue-800 bg-blue-100', accent: 'border-l-blue-500' },
+                { id: 'long', shortName: 'Long', name: 'Long-Term', dot: 'bg-indigo-500', activeTab: 'bg-white text-indigo-800 shadow-sm ring-1 ring-indigo-200', bg: 'bg-indigo-50/40', border: 'border-indigo-200', header: 'text-indigo-800 bg-indigo-100', accent: 'border-l-indigo-500' }
             ];
 
             state.todos.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+            // Render Mobile 4-Tab Bar
+            if (mobileTabs) {
+                mobileTabs.innerHTML = columns.map(col => {
+                    const count = state.todos.filter(t => (t.priority || 'med') === col.id && !t.isArchived).length;
+                    const isActive = state.mobileTodoTab === col.id;
+                    return `
+                        <button type="button"
+                                onclick="window.setMobileTodoTab('${col.id}')"
+                                class="py-2 px-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${isActive ? col.activeTab : 'text-slate-600 hover:text-slate-900'}">
+                            <span class="w-1.5 h-1.5 rounded-full ${col.dot} shrink-0"></span>
+                            <span>${col.shortName}</span>
+                            <span class="text-[10px] ${isActive ? 'opacity-90 font-extrabold' : 'opacity-60'}">${count}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
 
             let colorMapDirty = false;
             const beforeCount = Object.keys(state.tagColorIndices || {}).length;
@@ -1402,40 +1757,50 @@
                         tagPillHtml = `
                             <span class="todo-tag-badge group/tag inline-flex items-center gap-1 text-[9px] font-bold ${theme.bg} ${theme.text} border ${theme.border} px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">
                                 <span>${escapeHTML(t.tag)}</span>
-                                <button type="button" onclick="window.clearTodoTag('${escapeHTML(t.id)}', event)" class="hidden group-hover/tag:inline-block opacity-60 hover:opacity-100 leading-none" title="Remove tag">&times;</button>
+                                <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.clearTodoTag(this.dataset.todoId, event)" class="hidden md:group-hover/tag:inline-block opacity-60 hover:opacity-100 leading-none" title="Remove tag">&times;</button>
                             </span>
                         `;
                     }
 
+                    const isDrawerOpen = isMobile && state.expandedMobileTodoId === t.id;
+
                     return `
                         <div id="htodo_${escapeHTML(t.id)}"
                              data-todo-id="${escapeHTML(t.id)}"
-                             draggable="true"
+                             draggable="${isMobile ? 'false' : 'true'}"
                              ondblclick="window.editTodoInline(event, this.dataset.todoId)"
                              ontouchend="window.handleTodoTouchEnd(event, this.dataset.todoId)"
-                             ondragstart="window.handleDragStart(event, 'todo', '${escapeHTML(t.id)}')"
+                             ondragstart="window.handleDragStart(event, 'todo', this.dataset.todoId)"
                              ondragend="window.handleDragEnd(event)"
                              ondragover="window.handleTodoCardDragOver(event)"
                              ondragleave="window.handleTodoCardDragLeave(event)"
                              ondrop="window.handleTodoCardDrop(event, this.dataset.todoId)"
                              title="Double-click to edit inline"
-                             class="todo-card group flex items-center gap-2 bg-white px-2.5 py-2 rounded-lg shadow-sm border border-gray-100 border-l-4 ${col.accent} hover:shadow transition-all duration-150 ${cardBg}">
-                            <button onclick="window.toggleTodoCycle('${escapeHTML(t.id)}')" class="transition-colors shrink-0" title="Cycle: To Do -> Waiting -> Completed">
-                                <i class="${iconClass} text-base"></i>
-                            </button>
-                            <span class="todo-text-span text-xs font-medium ${textClass} flex-1 leading-snug truncate select-none" title="${escapeHTML(t.text)}">${escapeHTML(t.text)}</span>
-                            ${tagPillHtml}
-                            ${badgeHtml}
-                            <div class="flex items-center gap-0.5 shrink-0">
-                                ${t.isCompleted ? `
-                                    <button onclick="window.archiveTodo('${escapeHTML(t.id)}')" class="text-gray-400 hover:text-emerald-600 transition-colors p-1 bg-gray-50 hover:bg-emerald-50 rounded" title="Archive">
-                                        <i class="fa-solid fa-box-archive text-[11px]"></i>
-                                    </button>
-                                ` : ''}
-                                <button onclick="window.deleteTodo('${escapeHTML(t.id)}')" class="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-opacity p-1 rounded" title="Delete">
-                                    <i class="fa-solid fa-xmark text-xs"></i>
+                             class="todo-card group bg-white px-2.5 py-2.5 md:py-2 rounded-xl md:rounded-lg shadow-sm border border-gray-100 border-l-4 ${col.accent} hover:shadow transition-all duration-150 ${cardBg}">
+                            <div class="flex items-start md:items-center gap-2">
+                                <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.toggleTodoCycle(this.dataset.todoId)" class="w-7 h-7 -ml-1 -my-0.5 md:w-auto md:h-auto md:ml-0 md:my-0 flex items-center justify-center rounded-full active:bg-gray-100 transition-colors shrink-0" title="Cycle: To Do -> Waiting -> Completed">
+                                    <i class="${iconClass} text-lg md:text-base"></i>
                                 </button>
+                                <span class="todo-text-span text-[13px] md:text-xs font-medium ${textClass} flex-1 leading-snug break-words md:truncate select-none pt-0.5 md:pt-0" title="${escapeHTML(t.text)}">${escapeHTML(t.text)}</span>
+                                ${tagPillHtml}
+                                ${badgeHtml}
+                                <div class="flex items-center gap-0.5 shrink-0">
+                                    ${t.isCompleted ? `
+                                        <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.archiveTodo(this.dataset.todoId)" class="text-emerald-600 md:text-gray-400 hover:text-emerald-600 transition-colors px-1.5 py-1 md:p-1 bg-emerald-50 md:bg-gray-50 hover:bg-emerald-50 rounded text-[11px]" title="Archive">
+                                            <i class="fa-solid fa-box-archive"></i>
+                                        </button>
+                                    ` : ''}
+                                    <!-- Mobile Drawer Toggle Button -->
+                                    <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.toggleMobileTodoDrawer(this.dataset.todoId, event)" class="md:hidden w-7 h-7 -mr-1 flex items-center justify-center rounded-lg ${isDrawerOpen ? 'bg-emerald-50 text-emerald-700' : 'text-gray-400 active:bg-gray-100'}" title="Edit, Move, or Tag">
+                                        <i class="fa-solid ${isDrawerOpen ? 'fa-chevron-up' : 'fa-ellipsis-vertical'} text-xs"></i>
+                                    </button>
+                                    <!-- Desktop Hover Delete Button -->
+                                    <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.deleteTodo(this.dataset.todoId)" class="hidden md:inline-flex opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-opacity p-1 rounded" title="Delete">
+                                        <i class="fa-solid fa-xmark text-xs"></i>
+                                    </button>
+                                </div>
                             </div>
+                            ${isDrawerOpen ? buildMobileCardDrawerHtml(t) : ''}
                         </div>
                     `;
                 }).join('');
@@ -1445,11 +1810,13 @@
                     : `${allInCol.length}`;
 
                 const emptyMsg = (col.id === 'long' && allInCol.length > 0 && visibleInCol.length === 0)
-                    ? 'Tags toggled off — click a tag above to view'
-                    : 'Drop tasks here';
+                    ? 'Tags toggled off — tap a tag above to view'
+                    : (isMobile ? 'No tasks in this column yet' : 'Drop tasks here');
+
+                const mobileVisibilityCls = (state.mobileTodoTab === col.id) ? 'flex' : 'hidden md:flex';
 
                 activeBoard.innerHTML += `
-                    <div class="min-w-0 flex flex-col bg-white rounded-2xl overflow-hidden border ${col.border} shadow-sm">
+                    <div class="min-w-0 ${mobileVisibilityCls} flex-col bg-white rounded-2xl overflow-hidden border ${col.border} shadow-sm">
                         <div class="px-3.5 py-2.5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
                             <h3 class="font-bold text-xs px-2.5 py-0.5 rounded-full ${col.header}">${col.name}</h3>
                             <span class="text-gray-400 text-xs font-bold">${countLabel}</span>
@@ -1475,13 +1842,13 @@
             archived.forEach(t => {
                 const theme = t.tag ? getTagColor(t.tag) : null;
                 archiveList.innerHTML += `
-                    <div class="flex items-center gap-2.5 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-200">
-                        <button onclick="window.unarchiveTodo('${escapeHTML(t.id)}')" class="text-emerald-500 hover:text-emerald-700 transition-colors shrink-0" title="Restore Task">
+                    <div class="flex items-center gap-2.5 bg-gray-50 px-3 py-2 sm:py-1.5 rounded-lg border border-gray-200">
+                        <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.unarchiveTodo(this.dataset.todoId)" class="text-emerald-500 hover:text-emerald-700 transition-colors shrink-0 p-1" title="Restore Task">
                             <i class="fa-solid fa-box-open text-xs"></i>
                         </button>
-                        <span class="text-xs text-gray-500 line-through flex-1">${escapeHTML(t.text)}</span>
-                        ${t.tag ? `<span class="text-[9px] font-bold ${theme.bg} ${theme.text} border ${theme.border} px-1.5 py-0.5 rounded uppercase">${escapeHTML(t.tag)}</span>` : ''}
-                        <button onclick="window.deleteTodo('${escapeHTML(t.id)}')" class="text-gray-400 hover:text-red-500 p-1" title="Delete Task">
+                        <span class="text-xs text-gray-500 line-through flex-1 break-words">${escapeHTML(t.text)}</span>
+                        ${t.tag ? `<span class="text-[9px] font-bold ${theme.bg} ${theme.text} border ${theme.border} px-1.5 py-0.5 rounded uppercase shrink-0">${escapeHTML(t.tag)}</span>` : ''}
+                        <button type="button" data-todo-id="${escapeHTML(t.id)}" onclick="window.deleteTodo(this.dataset.todoId)" class="text-gray-400 hover:text-red-500 p-1 shrink-0" title="Delete Task">
                             <i class="fa-solid fa-trash text-[11px]"></i>
                         </button>
                     </div>
@@ -1548,7 +1915,7 @@
                 const colCost = colItems.reduce((sum, r) => sum + (parseFloat(r.cost) || 0), 0);
 
                 let cardsHtml = colItems.map(r => `
-                    <div id="repair_${escapeHTML(r.id)}" draggable="true" ondragstart="window.handleDragStart(event, 'repair', '${escapeHTML(r.id)}')" ondragend="window.handleDragEnd(event)" class="repair-card bg-white px-3 py-2.5 rounded-xl shadow-sm border border-gray-200 hover:border-emerald-400 hover:shadow transition-all duration-150 group relative">
+                    <div id="repair_${escapeHTML(r.id)}" data-repair-id="${escapeHTML(r.id)}" draggable="true" ondragstart="window.handleDragStart(event, 'repair', this.dataset.repairId)" ondragend="window.handleDragEnd(event)" class="repair-card bg-white px-3 py-2.5 rounded-xl shadow-sm border border-gray-200 hover:border-emerald-400 hover:shadow transition-all duration-150 group relative">
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <div class="flex items-center gap-1.5 min-w-0">
                                 ${r.category ? `<span class="text-[9px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 shrink-0">${escapeHTML(r.category)}</span>` : ''}
@@ -1556,7 +1923,7 @@
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <span class="text-xs font-extrabold text-emerald-700">${formatCurrency(r.cost)}</span>
-                                <button onclick="window.openModal('repairModal', '${escapeHTML(r.id)}')" class="text-gray-300 hover:text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded" title="Edit Repair"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                <button data-repair-id="${escapeHTML(r.id)}" onclick="window.openModal('repairModal', this.dataset.repairId)" class="text-gray-400 md:text-gray-300 hover:text-emerald-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity p-1 rounded" title="Edit Repair"><i class="fa-solid fa-pen text-[10px]"></i></button>
                             </div>
                         </div>
 
@@ -1681,7 +2048,7 @@
                     <td class="py-2 px-3 text-gray-500">${l.category ? `<span class="bg-gray-100 px-1.5 py-0.5 rounded text-[10px] font-bold">${escapeHTML(l.category)}</span>` : '-'}</td>
                     <td class="py-2 px-3 text-gray-500 max-w-[200px] truncate" title="${escapeHTML(l.notes)}">${escapeHTML(l.notes || '-')}</td>
                     <td class="py-2 px-3 text-center">
-                        <button onclick="window.deleteMaintLog('${escapeHTML(l.id)}')" class="text-gray-300 hover:text-red-500 transition-colors p-1" title="Remove Log Entry">
+                        <button data-log-id="${escapeHTML(l.id)}" onclick="window.deleteMaintLog(this.dataset.logId)" class="text-gray-300 hover:text-red-500 transition-colors p-1" title="Remove Log Entry">
                             <i class="fa-solid fa-trash-can text-[11px]"></i>
                         </button>
                     </td>
@@ -1756,7 +2123,7 @@
                         : `<span class="text-[9px] italic text-gray-400">No months anchored</span>`;
 
                     return `
-                        <div id="maint_${escapeHTML(m.id)}" draggable="true" ondragstart="window.handleDragStart(event, 'maint', '${escapeHTML(m.id)}')" ondragend="window.handleDragEnd(event)" class="maint-card bg-white px-3 py-2.5 rounded-xl shadow-sm border border-gray-200 hover:border-teal-400 hover:shadow transition-all duration-150 group relative">
+                        <div id="maint_${escapeHTML(m.id)}" data-maint-id="${escapeHTML(m.id)}" draggable="true" ondragstart="window.handleDragStart(event, 'maint', this.dataset.maintId)" ondragend="window.handleDragEnd(event)" class="maint-card bg-white px-3 py-2.5 rounded-xl shadow-sm border border-gray-200 hover:border-teal-400 hover:shadow transition-all duration-150 group relative">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap mb-1">
@@ -1767,10 +2134,10 @@
                                 </div>
 
                                 <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="window.openModal('maintModal', '${escapeHTML(m.id)}')" class="text-gray-300 hover:text-teal-600 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded" title="Edit Rhythm / Months">
+                                    <button data-maint-id="${escapeHTML(m.id)}" onclick="window.openModal('maintModal', this.dataset.maintId)" class="text-gray-400 md:text-gray-300 hover:text-teal-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity p-1 rounded" title="Edit Rhythm / Months">
                                         <i class="fa-solid fa-pen text-[10px]"></i>
                                     </button>
-                                    <button onclick="window.markMaintDone('${escapeHTML(m.id)}', event)" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 font-bold rounded-lg text-[10px] transition-all flex items-center gap-1 shadow-sm" title="Log completion today">
+                                    <button data-maint-id="${escapeHTML(m.id)}" onclick="window.markMaintDone(this.dataset.maintId, event)" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 font-bold rounded-lg text-[10px] transition-all flex items-center gap-1 shadow-sm" title="Log completion today">
                                         <i class="fa-solid fa-check"></i> Done
                                     </button>
                                 </div>
@@ -1942,6 +2309,17 @@
             if (headerBox) headerBox.innerHTML = HOME_SVG;
 
             initMonthPills();
+            initMobileSwipeNavigation();
+
+            // Re-sync draggable attributes & drawer state cleanly if resized across mobile/desktop breakpoint
+            const mq = window.matchMedia('(min-width: 768px)');
+            if (mq.addEventListener) {
+                mq.addEventListener('change', () => {
+                    state.expandedMobileTodoId = null;
+                    if (state.activeSection === 'todos') window.renderTodos();
+                });
+            }
+
             window.renderTodos();
 
             // Seamless session pass-through: auto-login if passcode is stored
