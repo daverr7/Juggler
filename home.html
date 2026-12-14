@@ -33,9 +33,13 @@
         }
         
         /* Drag and Drop Styling */
-        .todo-column, .repair-column, .maint-column { min-height: 200px; }
-        .todo-card[draggable="true"], .repair-card, .maint-card, .lt-tag-pill[draggable="true"] { cursor: grab; }
-        .todo-card[draggable="true"]:active, .repair-card:active, .maint-card:active, .lt-tag-pill[draggable="true"]:active { cursor: grabbing; }
+        .repair-column, .maint-column { min-height: 200px; }
+        .todo-column { min-height: 120px; }
+        @media (min-width: 768px) {
+            .todo-column { min-height: 220px; }
+        }
+        .todo-card[draggable="true"], .repair-card, .maint-card, .todo-tag-pill[draggable="true"] { cursor: grab; }
+        .todo-card[draggable="true"]:active, .repair-card:active, .maint-card:active, .todo-tag-pill[draggable="true"]:active { cursor: grabbing; }
         .todo-card { touch-action: pan-y; }
         .dragging { opacity: 0.45; border: 2px dashed #059669 !important; transform: scale(0.98); }
         .tag-drop-target { box-shadow: 0 0 0 2px #10b981 !important; background-color: #ecfdf5 !important; }
@@ -119,8 +123,9 @@
                         <i class="fa-solid fa-gear"></i>
                     </button>
                     <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right scale-95 group-hover:scale-100 z-50 overflow-hidden">
-                        <div class="px-4 py-2 bg-gray-50 border-b border-gray-100">
+                        <div class="px-4 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
                             <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Home Backups</span>
+                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">v2.3</span>
                         </div>
                         <button onclick="window.exportData()" class="w-full text-left px-4 py-3 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center gap-3 transition-colors">
                             <i class="fa-solid fa-download text-gray-400"></i> Export Backup
@@ -143,18 +148,18 @@
         <!-- Main Workspace Content -->
         <main class="flex-1 overflow-hidden relative">
             
-            <!-- SECTION 1: HOME TO-DO (4 Columns on Desktop | Tab + Swipe Single Column on Mobile) -->
-            <div id="section-todos" class="absolute inset-0 p-3.5 sm:p-5 overflow-y-auto fade-in flex flex-col">
+            <!-- SECTION 1: HOME TO-DO (Block scroll container so columns never flex-squish) -->
+            <div id="section-todos" class="absolute inset-0 p-3.5 sm:p-5 overflow-y-auto fade-in block">
                 <div class="flex justify-between items-center mb-3 sm:mb-4">
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold text-gray-800">Home Tasks & Lists</h2>
-                        <p class="hidden md:block text-gray-500 text-xs">Double-click any task to edit inline. Drag tags onto items to label them, or click Long-Term tags to filter.</p>
-                        <p class="md:hidden text-gray-500 text-[11px]">Tap or swipe columns below. Tap <strong>&#8942;</strong> on any item to edit, move, or tag.</p>
+                        <p class="hidden md:block text-gray-500 text-xs">Double-click any task to edit inline. Click tags below to filter all columns, or drag tags onto tasks.</p>
+                        <p class="md:hidden text-gray-500 text-[11px]">Tap tags to filter all buckets. Tap or swipe columns, or tap <strong>&#8942;</strong> on a task to edit/tag.</p>
                     </div>
                 </div>
 
-                <!-- Responsive Quick-Add Form (2-row thumb layout on mobile, 1-row inline bar on desktop) -->
-                <form id="formTodo" class="mb-3.5 sm:mb-5 flex flex-wrap items-center gap-2 sm:gap-2.5 bg-white p-2.5 sm:p-2 rounded-xl shadow-sm border border-gray-200 w-full max-w-4xl">
+                <!-- Responsive Quick-Add Form -->
+                <form id="formTodo" class="mb-3 flex flex-wrap items-center gap-2 sm:gap-2.5 bg-white p-2.5 sm:p-2 rounded-xl shadow-sm border border-gray-200 w-full max-w-4xl">
                     <input type="text" id="newTodoText" placeholder="Add a task or someday idea..." required
                         class="order-1 flex-1 min-w-0 sm:min-w-[200px] px-2.5 sm:px-3 py-1.5 bg-transparent focus:outline-none text-gray-800 text-base sm:text-sm font-medium placeholder-gray-400">
                     
@@ -174,14 +179,17 @@
                     <datalist id="todoTagSuggestions"></datalist>
                 </form>
 
-                <!-- Mobile-Only 4-Tab Column Switcher (Synced with Swipe & Quick-Add) -->
-                <div id="todoMobileTabs" class="md:hidden grid grid-cols-4 gap-1 bg-slate-200/75 p-1 rounded-xl border border-slate-200/90 mb-3 shrink-0"></div>
+                <!-- Universal Tag Bar (Filters & Tags Across All 4 Columns on Desktop & Mobile) -->
+                <div id="todoGlobalTagBar" class="mb-3.5"></div>
 
-                <!-- 4-Column Priority & Long-Term Kanban (Single active column on mobile, 4-column grid on desktop) -->
-                <div id="todoActiveBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 md:min-h-[260px]"></div>
+                <!-- Mobile-Only 4-Tab Column Switcher (Synced with Swipe, Tag Filters, & Quick-Add) -->
+                <div id="todoMobileTabs" class="md:hidden grid grid-cols-4 gap-1 bg-slate-200/75 p-1 rounded-xl border border-slate-200/90 mb-3"></div>
+
+                <!-- 4-Column Priority & Long-Term Kanban -->
+                <div id="todoActiveBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 items-start"></div>
 
                 <!-- Archived Items -->
-                <div class="mt-2 pt-4 pb-6 border-t-2 border-gray-200 border-dashed relative">
+                <div class="mt-2 pt-4 pb-8 border-t-2 border-gray-200 border-dashed relative">
                     <div class="flex justify-between items-center mb-2.5">
                         <div class="bg-gray-100 px-2.5 py-1 rounded text-[11px] font-bold text-gray-500 uppercase tracking-wider">Completed / Archived Tasks</div>
                         <button id="btnDeleteAllArchived" onclick="window.deleteAllArchivedTodos()" class="text-xs font-semibold text-red-600 hover:text-red-800 hover:bg-red-50 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1.5 hidden border border-red-200">
@@ -453,10 +461,10 @@
             repairs: [],
             maintenance: [],
             maintenanceLogs: [],
-            longTermTags: [],
-            hiddenLongTermTags: [],
+            todoTags: [],
+            hiddenTodoTags: [],
             tagColorIndices: {},
-            isAddingLongTermTag: false,
+            isAddingTodoTag: false,
             // Mobile-only UI state
             mobileTodoTab: 'high',
             mobileTabInitialized: false,
@@ -490,7 +498,7 @@
         `;
 
         function isMobileViewport() {
-            return window.innerWidth < 768;
+            return window.matchMedia('(max-width: 767.98px)').matches;
         }
 
         function escapeHTML(str) {
@@ -498,6 +506,22 @@
             return String(str).replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
             }[tag]));
+        }
+
+        function mergeLegacyAndGlobalTags(data) {
+            const combined = [...(data.todoTags || []), ...(data.longTermTags || [])];
+            const seen = new Set();
+            const deduped = [];
+            combined.forEach(raw => {
+                const clean = String(raw || '').trim();
+                if (!clean) return;
+                const key = clean.toLowerCase();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    deduped.push(clean);
+                }
+            });
+            return deduped;
         }
 
         const formatCurrency = (num) => {
@@ -551,7 +575,7 @@
             }
         }
 
-        // --- Auto Color Allocator for Tags (Guarantees distinct colors without collisions) ---
+        // --- Auto Color Allocator for Tags ---
         function getTagColor(tagRaw) {
             const clean = String(tagRaw || '').trim();
             if (!clean) {
@@ -575,10 +599,10 @@
             return TAG_COLOR_PALETTE[state.tagColorIndices[key] % TAG_COLOR_PALETTE.length];
         }
 
-        // --- Long-Term Custom Toggleable & Draggable Tag Helpers ---
-        function getLongTermTagMap() {
+        // --- Universal Toggleable & Draggable Tag Helpers (All 4 Buckets) ---
+        function getTodoTagMap() {
             const map = new Map();
-            (state.longTermTags || []).forEach(raw => {
+            (state.todoTags || []).forEach(raw => {
                 const clean = String(raw || '').trim();
                 if (!clean) return;
                 const key = clean.toLowerCase();
@@ -590,7 +614,7 @@
 
             let untaggedCount = 0;
             state.todos.forEach(t => {
-                if (t.isArchived || t.priority !== 'long') return;
+                if (t.isArchived) return;
                 const clean = String(t.tag || '').trim();
                 if (!clean) {
                     untaggedCount++;
@@ -608,101 +632,84 @@
             return { tags: [...map.values()], untaggedCount };
         }
 
-        function getAllKnownTagsForDrawer(priority) {
-            const { tags: ltTags } = getLongTermTagMap();
-            const map = new Map();
-            ltTags.forEach(t => map.set(t.key, t.label));
-
-            if (priority !== 'long') {
-                state.todos.forEach(t => {
-                    if (t.isArchived || !t.tag) return;
-                    const clean = String(t.tag).trim();
-                    if (!clean) return;
-                    const key = clean.toLowerCase();
-                    if (!map.has(key)) map.set(key, clean);
-                });
-            }
-            return [...map.values()];
-        }
-
-        function isLongTermTagHidden(tagRaw) {
+        function isTodoTagHidden(tagRaw) {
             const clean = String(tagRaw || '').trim();
             const key = clean ? clean.toLowerCase() : UNTAGGED_KEY;
-            return (state.hiddenLongTermTags || []).some(h => String(h).toLowerCase() === key);
+            return (state.hiddenTodoTags || []).some(h => String(h).toLowerCase() === key);
         }
 
-        function ensureLongTermTagRegisteredAndVisible(tagRaw) {
+        function ensureTodoTagRegisteredAndVisible(tagRaw) {
             const clean = String(tagRaw || '').trim();
             const key = clean ? clean.toLowerCase() : UNTAGGED_KEY;
 
             if (clean) {
                 getTagColor(clean);
-                const exists = (state.longTermTags || []).some(t => String(t).trim().toLowerCase() === key);
+                const exists = (state.todoTags || []).some(t => String(t).trim().toLowerCase() === key);
                 if (!exists) {
-                    state.longTermTags = [...(state.longTermTags || []), clean];
+                    state.todoTags = [...(state.todoTags || []), clean];
                 }
             }
-            state.hiddenLongTermTags = (state.hiddenLongTermTags || []).filter(h => String(h).toLowerCase() !== key);
+            state.hiddenTodoTags = (state.hiddenTodoTags || []).filter(h => String(h).toLowerCase() !== key);
         }
 
-        window.toggleLongTermTag = function(tagKeyOrLabel) {
+        window.toggleTodoTag = function(tagKeyOrLabel) {
             const key = String(tagKeyOrLabel || '').trim().toLowerCase();
             if (!key) return;
-            const hidden = state.hiddenLongTermTags || [];
+            const hidden = state.hiddenTodoTags || [];
             const exists = hidden.some(h => String(h).toLowerCase() === key);
             if (exists) {
-                state.hiddenLongTermTags = hidden.filter(h => String(h).toLowerCase() !== key);
+                state.hiddenTodoTags = hidden.filter(h => String(h).toLowerCase() !== key);
             } else {
-                state.hiddenLongTermTags = [...hidden, key];
+                state.hiddenTodoTags = [...hidden, key];
             }
             saveDataToFirebase();
             window.renderTodos();
         };
 
-        window.toggleAllLongTermTags = function(hideAll) {
+        window.toggleAllTodoTags = function(hideAll) {
             if (hideAll) {
-                const { tags, untaggedCount } = getLongTermTagMap();
+                const { tags, untaggedCount } = getTodoTagMap();
                 const allKeys = tags.map(t => t.key);
                 if (untaggedCount > 0) allKeys.push(UNTAGGED_KEY);
-                state.hiddenLongTermTags = allKeys;
+                state.hiddenTodoTags = allKeys;
             } else {
-                state.hiddenLongTermTags = [];
+                state.hiddenTodoTags = [];
             }
             saveDataToFirebase();
             window.renderTodos();
         };
 
-        window.showNewLongTermTagInput = function() {
-            state.isAddingLongTermTag = true;
+        window.showNewTodoTagInput = function() {
+            state.isAddingTodoTag = true;
             window.renderTodos();
             setTimeout(() => {
-                const inp = document.getElementById('inlineLongTermTagInput');
+                const inp = document.getElementById('inlineTodoTagInput');
                 if (inp) inp.focus();
             }, 20);
         };
 
-        window.cancelNewLongTermTag = function() {
-            state.isAddingLongTermTag = false;
+        window.cancelNewTodoTag = function() {
+            state.isAddingTodoTag = false;
             window.renderTodos();
         };
 
-        window.submitNewLongTermTag = function(e) {
+        window.submitNewTodoTag = function(e) {
             e.preventDefault();
-            const inp = document.getElementById('inlineLongTermTagInput');
+            const inp = document.getElementById('inlineTodoTagInput');
             const val = inp ? inp.value.trim() : '';
-            state.isAddingLongTermTag = false;
+            state.isAddingTodoTag = false;
             if (val) {
-                ensureLongTermTagRegisteredAndVisible(val);
+                ensureTodoTagRegisteredAndVisible(val);
                 saveDataToFirebase();
             }
             window.renderTodos();
         };
 
-        window.removeLongTermTag = function(tagLabel, event) {
+        window.removeTodoTag = function(tagLabel, event) {
             if (event) event.stopPropagation();
             const key = String(tagLabel || '').trim().toLowerCase();
-            state.longTermTags = (state.longTermTags || []).filter(t => String(t).trim().toLowerCase() !== key);
-            state.hiddenLongTermTags = (state.hiddenLongTermTags || []).filter(h => String(h).toLowerCase() !== key);
+            state.todoTags = (state.todoTags || []).filter(t => String(t).trim().toLowerCase() !== key);
+            state.hiddenTodoTags = (state.hiddenTodoTags || []).filter(h => String(h).toLowerCase() !== key);
             if (state.tagColorIndices) delete state.tagColorIndices[key];
             saveDataToFirebase();
             window.renderTodos();
@@ -713,6 +720,7 @@
             const todo = state.todos.find(t => String(t.id) === String(todoId));
             if (!todo) return;
             todo.tag = '';
+            ensureTodoTagRegisteredAndVisible('');
             saveDataToFirebase();
             window.renderTodos();
         };
@@ -766,9 +774,7 @@
 
             todo.priority = newColId;
             todo.order = state.todos.filter(t => t.priority === newColId && !t.isArchived && String(t.id) !== String(todoId)).length;
-            if (newColId === 'long') {
-                ensureLongTermTagRegisteredAndVisible(todo.tag);
-            }
+            ensureTodoTagRegisteredAndVisible(todo.tag);
 
             state.expandedMobileTodoId = null;
             saveDataToFirebase();
@@ -789,13 +795,10 @@
 
             if (!targetClean || currentClean === targetClean.toLowerCase()) {
                 todo.tag = '';
+                ensureTodoTagRegisteredAndVisible('');
             } else {
                 todo.tag = targetClean;
-                if (todo.priority === 'long') {
-                    ensureLongTermTagRegisteredAndVisible(targetClean);
-                } else {
-                    getTagColor(targetClean);
-                }
+                ensureTodoTagRegisteredAndVisible(targetClean);
             }
 
             saveDataToFirebase();
@@ -814,17 +817,13 @@
             if (!newTag) return;
 
             todo.tag = newTag;
-            if (todo.priority === 'long') {
-                ensureLongTermTagRegisteredAndVisible(newTag);
-            } else {
-                getTagColor(newTag);
-            }
+            ensureTodoTagRegisteredAndVisible(newTag);
 
             saveDataToFirebase();
             window.renderTodos();
         };
 
-        // --- Dragging a Tag Pill onto a To-Do Card (Desktop) ---
+        // --- Dragging a Tag Pill onto Any To-Do Card (and vice versa) ---
         window.handleTagDragStart = function(e, tagLabel) {
             activeDragContext = { type: 'tag', tag: tagLabel };
             e.dataTransfer.setData('text/plain', tagLabel);
@@ -866,30 +865,22 @@
 
             const appliedTag = activeDragContext.tag === UNTAGGED_KEY ? '' : activeDragContext.tag;
             item.tag = appliedTag;
-            if (item.priority === 'long') {
-                ensureLongTermTagRegisteredAndVisible(appliedTag);
-            } else if (appliedTag) {
-                getTagColor(appliedTag);
-            }
+            ensureTodoTagRegisteredAndVisible(appliedTag);
 
             activeDragContext = null;
             saveDataToFirebase();
             window.renderTodos();
         };
 
-        window.dropTodoOnLongTermTag = function(e, tagLabel) {
+        window.dropTodoOnGlobalTag = function(e, tagLabel) {
             if (!activeDragContext || activeDragContext.type !== 'todo') return;
             e.preventDefault();
             e.stopPropagation();
             const item = state.todos.find(t => String(t.id) === String(activeDragContext.id));
             if (!item) return;
 
-            item.priority = 'long';
             item.tag = tagLabel === UNTAGGED_KEY ? '' : tagLabel;
-            ensureLongTermTagRegisteredAndVisible(item.tag);
-
-            const longItems = state.todos.filter(t => t.priority === 'long' && !t.isArchived && String(t.id) !== String(item.id));
-            item.order = longItems.length;
+            ensureTodoTagRegisteredAndVisible(item.tag);
 
             activeDragContext = null;
             saveDataToFirebase();
@@ -899,19 +890,8 @@
         window.refreshTagDatalist = function() {
             const datalist = document.getElementById('todoTagSuggestions');
             if (!datalist) return;
-            const prioSelect = document.getElementById('newTodoPriority');
-            const isLong = prioSelect && prioSelect.value === 'long';
-
-            const { tags: ltTags } = getLongTermTagMap();
-            let suggestions = ltTags.map(t => t.label);
-
-            if (!isLong) {
-                const otherTags = state.todos
-                    .filter(t => !t.isArchived && t.tag)
-                    .map(t => t.tag.trim());
-                suggestions = [...new Set([...otherTags, ...suggestions])];
-            }
-            datalist.innerHTML = suggestions.map(s => `<option value="${escapeHTML(s)}">`).join('');
+            const { tags } = getTodoTagMap();
+            datalist.innerHTML = tags.map(t => `<option value="${escapeHTML(t.label)}">`).join('');
         };
 
         // --- Direct Inline Double-Click Editing Inside To-Do Box (Desktop) ---
@@ -1005,7 +985,7 @@
                     ignoreSwipe = true;
                     return;
                 }
-                if (e.target.closest('input, select, textarea, .lt-tag-subbar')) {
+                if (e.target.closest('input, select, textarea, .global-tag-bar')) {
                     ignoreSwipe = true;
                     return;
                 }
@@ -1191,8 +1171,8 @@
                 repairs: state.repairs || [],
                 maintenance: state.maintenance || [],
                 maintenanceLogs: state.maintenanceLogs || [],
-                longTermTags: state.longTermTags || [],
-                hiddenLongTermTags: state.hiddenLongTermTags || [],
+                todoTags: state.todoTags || [],
+                hiddenTodoTags: state.hiddenTodoTags || [],
                 tagColorIndices: state.tagColorIndices || {}
             };
             
@@ -1212,20 +1192,20 @@
             const offM = ((currM + 4) % 12) + 1;
 
             state.tagColorIndices = {};
-            state.longTermTags = ['Vacation', 'Skills', 'Goals', 'Kids', 'Wife', 'Friends'];
-            state.longTermTags.forEach(t => getTagColor(t));
-            state.hiddenLongTermTags = [];
+            state.todoTags = ['Fun', 'To Check Out', 'To Learn', 'House'];
+            state.todoTags.forEach(t => getTagColor(t));
+            state.hiddenTodoTags = [];
 
             state.todos = [
-                { id: 'ht1', text: 'Replace weatherstripping on front door', priority: 'high', tag: 'Exterior', isCompleted: false, order: 0 },
-                { id: 'ht2', text: 'Schedule annual physical & dentist checkups', priority: 'high', tag: 'Medical', isCompleted: false, order: 1 },
-                { id: 'ht3', text: 'Clean dryer exhaust vent', priority: 'med', tag: 'Laundry', isCompleted: false, order: 0 },
-                { id: 'ht4', text: 'Review Q4 portfolio allocation', priority: 'med', tag: 'Finance', isCompleted: false, order: 1 },
-                { id: 'ht5', text: 'Organize garden shed tools', priority: 'low', tag: 'Yard', isCompleted: false, order: 0 },
-                { id: 'ht6', text: 'Try intro archery session at local range', priority: 'long', tag: 'Skills', isCompleted: false, order: 0 },
-                { id: 'ht7', text: 'Outline sabbatical ideas & timeline', priority: 'long', tag: 'Goals', isCompleted: false, order: 1 },
-                { id: 'ht8', text: 'Banff & Jasper family trip', priority: 'long', tag: 'Vacation', isCompleted: false, order: 2 },
-                { id: 'ht9', text: 'Backyard campout & stargazing night', priority: 'long', tag: 'Kids', isCompleted: false, order: 3 }
+                { id: 'ht1', text: 'Schedule annual physical & dentist checkups', priority: 'high', tag: '', isCompleted: false, order: 0 },
+                { id: 'ht2', text: 'Replace weatherstripping on side door', priority: 'high', tag: 'House', isCompleted: false, order: 1 },
+                { id: 'ht3', text: 'Review Q4 portfolio allocation', priority: 'med', tag: '', isCompleted: false, order: 0 },
+                { id: 'ht4', text: 'Plan weekend hike & lunch out', priority: 'med', tag: 'Fun', isCompleted: false, order: 1 },
+                { id: 'ht5', text: 'Look up local beginner archery range hours', priority: 'low', tag: 'To Check Out', isCompleted: false, order: 0 },
+                { id: 'ht6', text: 'Organize garage wall hooks', priority: 'low', tag: 'House', isCompleted: false, order: 1 },
+                { id: 'ht7', text: 'Take an intro archery clinic', priority: 'long', tag: 'To Learn', isCompleted: false, order: 0 },
+                { id: 'ht8', text: 'Outline sabbatical ideas & timeline', priority: 'long', tag: 'To Learn', isCompleted: false, order: 1 },
+                { id: 'ht9', text: 'Banff & Jasper family trip', priority: 'long', tag: 'Fun', isCompleted: false, order: 2 }
             ];
             state.repairs = [
                 { id: 'hr1', title: 'Re-grout master bath shower tile', status: 'Upcoming', category: 'Plumbing', cost: 180, type: 'DIY', notes: 'Get waterproof grout and silicone', order: 0 },
@@ -1276,16 +1256,16 @@
                         state.repairs = data.repairs || [];
                         state.maintenance = data.maintenance || [];
                         state.maintenanceLogs = data.maintenanceLogs || [];
-                        state.longTermTags = data.longTermTags || [];
-                        state.hiddenLongTermTags = data.hiddenLongTermTags || [];
+                        state.todoTags = mergeLegacyAndGlobalTags(data);
+                        state.hiddenTodoTags = data.hiddenTodoTags ?? data.hiddenLongTermTags ?? [];
                         state.tagColorIndices = data.tagColorIndices || {};
                     } else {
                         state.todos = [];
                         state.repairs = [];
                         state.maintenance = [];
                         state.maintenanceLogs = [];
-                        state.longTermTags = [];
-                        state.hiddenLongTermTags = [];
+                        state.todoTags = [];
+                        state.hiddenTodoTags = [];
                         state.tagColorIndices = {};
                     }
                     smartInitMobileTab();
@@ -1361,8 +1341,8 @@
                 repairs: state.repairs,
                 maintenance: state.maintenance,
                 maintenanceLogs: state.maintenanceLogs,
-                longTermTags: state.longTermTags,
-                hiddenLongTermTags: state.hiddenLongTermTags,
+                todoTags: state.todoTags,
+                hiddenTodoTags: state.hiddenTodoTags,
                 tagColorIndices: state.tagColorIndices
             }, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
@@ -1387,8 +1367,10 @@
                     if (data.repairs) state.repairs = data.repairs;
                     if (data.maintenance) state.maintenance = data.maintenance;
                     if (data.maintenanceLogs) state.maintenanceLogs = data.maintenanceLogs;
-                    if (data.longTermTags) state.longTermTags = data.longTermTags;
-                    if (data.hiddenLongTermTags) state.hiddenLongTermTags = data.hiddenLongTermTags;
+                    if (data.todoTags || data.longTermTags) state.todoTags = mergeLegacyAndGlobalTags(data);
+                    if (data.hiddenTodoTags || data.hiddenLongTermTags) {
+                        state.hiddenTodoTags = data.hiddenTodoTags ?? data.hiddenLongTermTags ?? [];
+                    }
                     if (data.tagColorIndices) state.tagColorIndices = data.tagColorIndices;
                     saveDataToFirebase();
                     refreshActiveView();
@@ -1410,11 +1392,7 @@
             const prio = priorityInput.value;
             const tagVal = tagInput.value.trim();
 
-            if (prio === 'long') {
-                ensureLongTermTagRegisteredAndVisible(tagVal);
-            } else if (tagVal) {
-                getTagColor(tagVal);
-            }
+            ensureTodoTagRegisteredAndVisible(tagVal);
 
             state.todos.push({
                 id: 'htodo_' + Date.now(),
@@ -1467,6 +1445,7 @@
             const todo = state.todos.find(t => t.id === id);
             if (todo) {
                 todo.isArchived = false;
+                ensureTodoTagRegisteredAndVisible(todo.tag);
                 saveDataToFirebase();
                 window.renderTodos();
             }
@@ -1495,25 +1474,23 @@
                 cardSelector: '.todo-card',
                 idPrefix: 'htodo_',
                 statusAttr: 'priority',
-                onUpdate: (item, newPriority) => {
-                    if (newPriority === 'long') {
-                        ensureLongTermTagRegisteredAndVisible(item.tag);
-                    }
+                onUpdate: (item) => {
+                    ensureTodoTagRegisteredAndVisible(item.tag);
                 }
             });
         };
 
-        function buildLongTermTagsSubbarHtml() {
-            const { tags, untaggedCount } = getLongTermTagMap();
+        function buildGlobalTodoTagsBarHtml() {
+            const { tags, untaggedCount } = getTodoTagMap();
             const canDrag = !isMobileViewport();
             let pillsHtml = '';
 
             tags.forEach(t => {
-                const hidden = isLongTermTagHidden(t.label);
+                const hidden = isTodoTagHidden(t.label);
                 const theme = getTagColor(t.label);
 
                 const pillStyle = hidden
-                    ? 'bg-white/85 text-gray-400 border-gray-200 hover:border-gray-300 hover:text-gray-600'
+                    ? 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300 hover:text-gray-600'
                     : `${theme.bg} ${theme.text} ${theme.border} shadow-sm`;
                 const labelStyle = hidden ? 'line-through decoration-gray-300' : '';
 
@@ -1522,16 +1499,16 @@
                          data-tag="${escapeHTML(t.label)}"
                          ondragstart="window.handleTagDragStart(event, this.dataset.tag)"
                          ondragend="window.handleTagDragEnd(event)"
-                         onclick="window.toggleLongTermTag(this.dataset.tag)"
+                         onclick="window.toggleTodoTag(this.dataset.tag)"
                          ondragover="window.handleDragOver(event)"
-                         ondrop="window.dropTodoOnLongTermTag(event, this.dataset.tag)"
-                         class="lt-tag-pill inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
-                         title="Tap to toggle '${escapeHTML(t.label)}' view (on desktop, drag onto any task to tag)">
+                         ondrop="window.dropTodoOnGlobalTag(event, this.dataset.tag)"
+                         class="todo-tag-pill inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
+                         title="Click to toggle '${escapeHTML(t.label)}' across all columns (on desktop, drag onto any task to apply)">
                         <span class="w-1.5 h-1.5 rounded-full ${theme.dot} ${hidden ? 'opacity-45' : ''} shrink-0"></span>
                         <span class="${labelStyle}">${escapeHTML(t.label)}</span>
                         <span class="text-[9px] opacity-70">${t.count}</span>
                         ${t.count === 0 ? `
-                            <button type="button" data-tag="${escapeHTML(t.label)}" onclick="window.removeLongTermTag(this.dataset.tag, event)" class="ml-0.5 text-current opacity-50 hover:opacity-100 hover:text-red-600 leading-none" title="Delete unused tag">
+                            <button type="button" data-tag="${escapeHTML(t.label)}" onclick="window.removeTodoTag(this.dataset.tag, event)" class="ml-0.5 text-current opacity-50 hover:opacity-100 hover:text-red-600 leading-none" title="Delete unused tag">
                                 <i class="fa-solid fa-xmark text-[9px]"></i>
                             </button>
                         ` : ''}
@@ -1540,20 +1517,20 @@
             });
 
             if (untaggedCount > 0 && tags.length > 0) {
-                const hidden = isLongTermTagHidden('');
+                const hidden = isTodoTagHidden('');
                 const pillStyle = hidden
-                    ? 'bg-white/85 text-gray-400 border-gray-200 hover:border-gray-300'
+                    ? 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300'
                     : 'bg-gray-200/80 text-gray-700 border-gray-300';
                 pillsHtml += `
                     <div draggable="${canDrag ? 'true' : 'false'}"
                          data-tag="${UNTAGGED_KEY}"
                          ondragstart="window.handleTagDragStart(event, this.dataset.tag)"
                          ondragend="window.handleTagDragEnd(event)"
-                         onclick="window.toggleLongTermTag(this.dataset.tag)"
+                         onclick="window.toggleTodoTag(this.dataset.tag)"
                          ondragover="window.handleDragOver(event)"
-                         ondrop="window.dropTodoOnLongTermTag(event, this.dataset.tag)"
-                         class="lt-tag-pill inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
-                         title="Tap to toggle untagged items">
+                         ondrop="window.dropTodoOnGlobalTag(event, this.dataset.tag)"
+                         class="todo-tag-pill inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
+                         title="Click to toggle untagged items across all columns (or drag onto a card to clear its tag)">
                         <span class="${hidden ? 'line-through' : ''}">Untagged</span>
                         <span class="text-[9px] opacity-70">${untaggedCount}</span>
                     </div>
@@ -1561,24 +1538,24 @@
             }
 
             const totalToggleGroups = tags.length + (untaggedCount > 0 && tags.length > 0 ? 1 : 0);
-            const anyVisible = tags.some(t => !isLongTermTagHidden(t.label)) || (untaggedCount > 0 && !isLongTermTagHidden(''));
+            const anyVisible = tags.some(t => !isTodoTagHidden(t.label)) || (untaggedCount > 0 && !isTodoTagHidden(''));
 
             let controlsHtml = '';
-            if (state.isAddingLongTermTag) {
+            if (state.isAddingTodoTag) {
                 controlsHtml = `
-                    <form onsubmit="window.submitNewLongTermTag(event)" class="inline-flex items-center gap-1">
-                        <input id="inlineLongTermTagInput" type="text" placeholder="New tag..." class="w-28 sm:w-24 px-2.5 py-0.5 text-base sm:text-[10px] font-semibold bg-white border border-indigo-300 rounded-full focus:outline-none focus:ring-1 focus:ring-indigo-500" onkeydown="if(event.key==='Escape'){window.cancelNewLongTermTag();}">
-                        <button type="submit" class="text-indigo-600 hover:text-indigo-800 text-xs sm:text-[10px] px-1.5 py-0.5" title="Save Tag"><i class="fa-solid fa-check"></i></button>
-                        <button type="button" onclick="window.cancelNewLongTermTag()" class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-1 py-0.5" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+                    <form onsubmit="window.submitNewTodoTag(event)" class="inline-flex items-center gap-1">
+                        <input id="inlineTodoTagInput" type="text" placeholder="New tag..." class="w-28 sm:w-24 px-2.5 py-0.5 text-base sm:text-[10px] font-semibold bg-white border border-emerald-400 rounded-full focus:outline-none focus:ring-1 focus:ring-emerald-500" onkeydown="if(event.key==='Escape'){window.cancelNewTodoTag();}">
+                        <button type="submit" class="text-emerald-600 hover:text-emerald-800 text-xs sm:text-[10px] px-1.5 py-0.5" title="Save Tag"><i class="fa-solid fa-check"></i></button>
+                        <button type="button" onclick="window.cancelNewTodoTag()" class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-1 py-0.5" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
                     </form>
                 `;
             } else {
                 controlsHtml = `
-                    <button type="button" onclick="window.showNewLongTermTagInput()" class="text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border border-dashed border-indigo-300 text-indigo-600 hover:bg-indigo-100/60 transition-colors" title="Create a new Long-Term tag">
+                    <button type="button" onclick="window.showNewTodoTagInput()" class="text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border border-dashed border-emerald-400 text-emerald-700 hover:bg-emerald-50 transition-colors" title="Create a new toggleable tag">
                         + Tag
                     </button>
                     ${totalToggleGroups >= 2 ? `
-                        <button type="button" onclick="window.toggleAllLongTermTags(${anyVisible})" class="text-[11px] sm:text-[10px] font-semibold text-indigo-500 hover:text-indigo-800 px-1.5 py-0.5 transition-colors">
+                        <button type="button" onclick="window.toggleAllTodoTags(${anyVisible})" class="text-[11px] sm:text-[10px] font-semibold text-emerald-700 hover:text-emerald-900 px-1.5 py-0.5 transition-colors">
                             ${anyVisible ? 'Hide All' : 'Show All'}
                         </button>
                     ` : ''}
@@ -1586,7 +1563,10 @@
             }
 
             return `
-                <div class="lt-tag-subbar px-2.5 py-2 border-b border-indigo-100/80 bg-indigo-50/25 flex flex-wrap items-center gap-1.5">
+                <div class="global-tag-bar bg-white px-3 py-2 rounded-xl border border-gray-200 shadow-sm w-full max-w-4xl flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mr-1 flex items-center gap-1 select-none">
+                        <i class="fa-solid fa-tags text-emerald-500"></i> Tags
+                    </span>
                     ${pillsHtml}
                     ${controlsHtml}
                 </div>
@@ -1615,7 +1595,7 @@
                 `;
             }).join('');
 
-            const availableTags = getAllKnownTagsForDrawer(currCol);
+            const availableTags = getTodoTagMap().tags.map(tagObj => tagObj.label);
             const activeTagKey = String(t.tag || '').trim().toLowerCase();
 
             const tagPillsHtml = availableTags.map(label => {
@@ -1665,7 +1645,7 @@
                         ${availableTags.length > 0 ? `<div class="flex flex-wrap gap-1.5">${tagPillsHtml}</div>` : ''}
                         <form data-todo-id="${escapeHTML(t.id)}" onsubmit="window.applyNewCustomTagMobile(event, this.dataset.todoId)" class="flex items-center gap-1.5 pt-0.5">
                             <input id="mobileNewTagInput_${escapeHTML(t.id)}" type="text" placeholder="Or type a new tag..."
-                                   class="flex-1 min-w-0 px-2.5 py-1 text-base bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-indigo-400">
+                                   class="flex-1 min-w-0 px-2.5 py-1 text-base bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-400">
                             <button type="submit" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold rounded-lg shrink-0">
                                 + Tag
                             </button>
@@ -1689,15 +1669,23 @@
             const activeBoard = document.getElementById('todoActiveBoard');
             const archiveList = document.getElementById('todoArchiveList');
             const mobileTabs = document.getElementById('todoMobileTabs');
+            const globalTagBar = document.getElementById('todoGlobalTagBar');
             if (!activeBoard || !archiveList) return;
             activeBoard.innerHTML = '';
             archiveList.innerHTML = '';
 
-            // Pre-register Long-Term tags in palette order before rendering cards
-            getLongTermTagMap();
+            let colorMapDirty = false;
+            const beforeCount = Object.keys(state.tagColorIndices || {}).length;
+
+            // Pre-register tags in palette order and render the universal Tag Bar
+            getTodoTagMap();
             window.refreshTagDatalist();
+            if (globalTagBar) {
+                globalTagBar.innerHTML = buildGlobalTodoTagsBarHtml();
+            }
 
             const isMobile = isMobileViewport();
+            const hasTagFilterActive = (state.hiddenTodoTags || []).length > 0;
 
             const columns = [
                 { id: 'high', shortName: 'High', name: 'High Priority', dot: 'bg-red-500', activeTab: 'bg-white text-red-800 shadow-sm ring-1 ring-red-200', bg: 'bg-red-50/40', border: 'border-red-200', header: 'text-red-800 bg-red-100', accent: 'border-l-red-500' },
@@ -1708,31 +1696,32 @@
 
             state.todos.sort((a, b) => (a.order || 0) - (b.order || 0));
 
-            // Render Mobile 4-Tab Bar
+            // Render Mobile 4-Tab Bar (Reflects filtered counts across all buckets)
             if (mobileTabs) {
                 mobileTabs.innerHTML = columns.map(col => {
-                    const count = state.todos.filter(t => (t.priority || 'med') === col.id && !t.isArchived).length;
+                    const allInCol = state.todos.filter(t => (t.priority || 'med') === col.id && !t.isArchived);
+                    const visInCol = allInCol.filter(t => !isTodoTagHidden(t.tag));
                     const isActive = state.mobileTodoTab === col.id;
+                    const tabCountText = (hasTagFilterActive && visInCol.length !== allInCol.length)
+                        ? `${visInCol.length}/${allInCol.length}`
+                        : `${visInCol.length}`;
+                    const zeroFilteredDim = (hasTagFilterActive && visInCol.length === 0 && !isActive) ? 'opacity-50' : '';
+
                     return `
                         <button type="button"
                                 onclick="window.setMobileTodoTab('${col.id}')"
-                                class="py-2 px-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${isActive ? col.activeTab : 'text-slate-600 hover:text-slate-900'}">
+                                class="py-2 px-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${isActive ? col.activeTab : 'text-slate-600 hover:text-slate-900'} ${zeroFilteredDim}">
                             <span class="w-1.5 h-1.5 rounded-full ${col.dot} shrink-0"></span>
                             <span>${col.shortName}</span>
-                            <span class="text-[10px] ${isActive ? 'opacity-90 font-extrabold' : 'opacity-60'}">${count}</span>
+                            <span class="text-[10px] ${isActive ? 'opacity-90 font-extrabold' : 'opacity-60'}">${tabCountText}</span>
                         </button>
                     `;
                 }).join('');
             }
 
-            let colorMapDirty = false;
-            const beforeCount = Object.keys(state.tagColorIndices || {}).length;
-
             columns.forEach(col => {
                 const allInCol = state.todos.filter(t => (t.priority || 'med') === col.id && !t.isArchived);
-                const visibleInCol = col.id === 'long'
-                    ? allInCol.filter(t => !isLongTermTagHidden(t.tag))
-                    : allInCol;
+                const visibleInCol = allInCol.filter(t => !isTodoTagHidden(t.tag));
                 
                 const cardsHtml = visibleInCol.map(t => {
                     let iconClass = 'fa-regular fa-circle text-gray-300 hover:text-emerald-500';
@@ -1805,24 +1794,23 @@
                     `;
                 }).join('');
 
-                const countLabel = (col.id === 'long' && visibleInCol.length !== allInCol.length)
+                const countLabel = (visibleInCol.length !== allInCol.length)
                     ? `${visibleInCol.length} / ${allInCol.length}`
                     : `${allInCol.length}`;
 
-                const emptyMsg = (col.id === 'long' && allInCol.length > 0 && visibleInCol.length === 0)
-                    ? 'Tags toggled off — tap a tag above to view'
+                const emptyMsg = (allInCol.length > 0 && visibleInCol.length === 0)
+                    ? 'Filtered out by active tags above'
                     : (isMobile ? 'No tasks in this column yet' : 'Drop tasks here');
 
                 const mobileVisibilityCls = (state.mobileTodoTab === col.id) ? 'flex' : 'hidden md:flex';
 
                 activeBoard.innerHTML += `
-                    <div class="min-w-0 ${mobileVisibilityCls} flex-col bg-white rounded-2xl overflow-hidden border ${col.border} shadow-sm">
-                        <div class="px-3.5 py-2.5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                    <div class="min-w-0 ${mobileVisibilityCls} flex-col bg-white rounded-2xl border ${col.border} shadow-sm">
+                        <div class="px-3.5 py-2.5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 rounded-t-2xl">
                             <h3 class="font-bold text-xs px-2.5 py-0.5 rounded-full ${col.header}">${col.name}</h3>
                             <span class="text-gray-400 text-xs font-bold">${countLabel}</span>
                         </div>
-                        ${col.id === 'long' ? buildLongTermTagsSubbarHtml() : ''}
-                        <div class="todo-column flex-1 overflow-y-auto p-2.5 flex flex-col gap-2 ${col.bg}" data-priority="${col.id}" ondragover="window.handleDragOver(event)" ondrop="window.dropTodoItem(event)">
+                        <div class="todo-column p-2.5 flex flex-col gap-2 ${col.bg} rounded-b-2xl" data-priority="${col.id}" ondragover="window.handleDragOver(event)" ondrop="window.dropTodoItem(event)">
                             ${cardsHtml}
                             ${visibleInCol.length === 0 ? `<div class="text-center text-xs text-gray-400 italic py-6">${emptyMsg}</div>` : ''}
                         </div>
@@ -2311,8 +2299,7 @@
             initMonthPills();
             initMobileSwipeNavigation();
 
-            // Re-sync draggable attributes & drawer state cleanly if resized across mobile/desktop breakpoint
-            const mq = window.matchMedia('(min-width: 768px)');
+            const mq = window.matchMedia('(max-width: 767.98px)');
             if (mq.addEventListener) {
                 mq.addEventListener('change', () => {
                     state.expandedMobileTodoId = null;
