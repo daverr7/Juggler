@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ea580c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Juggler Training">
+    <title>Juggler - Training</title>
+    <!-- Tab & Home Screen Favicon: Burnt Orange & Amber Juggler with Indigo Apex -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='10' cy='32' r='5' fill='%23fde68a'/%3E%3Ccircle cx='20' cy='16' r='5.5' fill='%23fbbf24'/%3E%3Ccircle cx='32' cy='9' r='6' fill='%234f46e5'/%3E%3Ccircle cx='44' cy='16' r='5.5' fill='%23fb923c'/%3E%3Ccircle cx='54' cy='32' r='5' fill='%23ea580c'/%3E%3Ccircle cx='32' cy='28' r='8' fill='%23f97316'/%3E%3Cpath d='M16 58 C16 42 48 42 48 58 Z' fill='%23ea580c'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            height: 100vh;
+            height: 100dvh;
+            overscroll-behavior-y: contain;
+        }
+        /* Custom Scrollbars matching index.html & home.html */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Smooth Fade Transitions */
+        .fade-in { animation: fadeIn 0.2s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Drag and Drop Styling */
+        .day-column { min-height: 210px; }
+        .exercise-card[draggable="true"], .training-tag-pill[draggable="true"] { cursor: grab; }
+        .exercise-card[draggable="true"]:active, .training-tag-pill[draggable="true"]:active { cursor: grabbing; }
+        .dragging { opacity: 0.45; border: 2px dashed #ea580c !important; transform: scale(0.98); }
+        .tag-drop-target { box-shadow: 0 0 0 2px #f97316 !important; background-color: #fff7ed !important; }
+        .day-drop-active { background-color: #ffedd5 !important; outline: 2px dashed #ea580c; outline-offset: -3px; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased flex flex-col overflow-hidden">
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed top-4 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-4 sm:px-5 py-2.5 rounded-full shadow-lg transition-all duration-300 -translate-y-20 opacity-0 z-[100] font-medium text-xs sm:text-sm flex items-center gap-2.5 max-w-[92vw] pointer-events-none">
+        <i class="fa-solid fa-circle-check text-orange-400 shrink-0"></i>
+        <span id="toastMessage" class="truncate">Notification</span>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="fixed inset-0 bg-gray-100 z-50 flex items-center justify-center fade-in">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full mx-4 border border-gray-100 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-orange-500 to-amber-500"></div>
+            <div id="loginBrandSvg" class="w-28 h-28 mx-auto mb-3 flex items-center justify-center"></div>
+
+            <h1 class="text-3xl font-extrabold mb-1 tracking-tight text-gray-900">Juggler Training</h1>
+            <p class="text-gray-500 mb-6 text-sm font-medium">Quarterly Periodization, Weekly Execution &amp; Baselines</p>
+
+            <form id="loginForm" class="space-y-4">
+                <input type="text" id="passcodeInput" required placeholder="e.g., example"
+                    class="w-full px-5 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all text-center font-medium bg-gray-50 focus:bg-white text-lg">
+                <button type="submit" id="loginBtn" class="w-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-semibold py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                    Open Training Workspace <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </form>
+            <p class="mt-4 text-xs text-gray-400">Type "example" for demo data, or reuse your work/home passcode to keep them paired.</p>
+        </div>
+    </div>
+
+    <!-- Main Application Container -->
+    <div id="appScreen" class="hidden h-full flex-col">
+        <!-- Header & Cross-Nav -->
+        <header class="bg-white border-b border-gray-200 px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap md:flex-nowrap justify-between items-center gap-2 shrink-0 shadow-sm z-20 relative">
+            <div class="flex items-center gap-2.5 sm:gap-3.5">
+                <div id="headerBrandSvg" class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 rounded-xl flex items-center justify-center shadow-sm p-1 shrink-0"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-gray-900 leading-tight">Juggler <span class="text-orange-600 font-bold">Training</span></h1>
+                        <span class="hidden sm:inline-block text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">Athletic</span>
+                    </div>
+                    <p class="text-[11px] text-gray-500 font-semibold tracking-wider truncate max-w-[165px] sm:max-w-none" id="workspaceTitle">Workspace: Default</p>
+                </div>
+            </div>
+
+            <!-- Centered View Switcher -->
+            <nav class="order-3 md:order-none w-full md:w-auto grid grid-cols-2 md:flex md:space-x-1.5 gap-1 md:gap-0 bg-slate-100 p-1 sm:p-1.5 rounded-xl border border-slate-200/80 shadow-inner">
+                <button type="button" onclick="window.switchSection('quarter')" id="navQuarter" class="px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-500/20 transition-all text-center">
+                    <i class="fa-solid fa-calendar-week mr-1.5"></i> Quarter Plan
+                </button>
+                <button type="button" onclick="window.switchSection('year')" id="navYear" class="px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-orange-700 hover:bg-white/80 transition-all text-center">
+                    <i class="fa-solid fa-table-columns mr-1.5"></i> Year Overview
+                </button>
+            </nav>
+
+            <!-- Sibling Workspace Links + Gear Dropdown + Exit -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <a href="index.html" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100/80 border border-blue-200 rounded-xl transition-all shadow-sm" title="Switch to Professional Workspace">
+                    <i class="fa-solid fa-briefcase text-blue-600"></i> <span class="hidden lg:inline">Work Mode</span><span class="lg:hidden">Work</span>
+                </a>
+                <a href="home.html" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 rounded-xl transition-all shadow-sm" title="Switch to Home Maintenance">
+                    <i class="fa-solid fa-house-chimney text-emerald-600"></i> <span class="hidden lg:inline">Home Mode</span><span class="lg:hidden">Home</span>
+                </a>
+
+                <!-- Data & Quarter Tools Dropdown -->
+                <div class="relative" id="gearMenuWrapper">
+                    <button type="button" onclick="window.toggleGearMenu(event)" class="text-gray-400 hover:text-orange-700 transition-colors p-2 rounded-xl hover:bg-orange-50" title="Workspace Data & Tools">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <div id="gearDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden fade-in">
+                        <div class="px-4 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Training Data</span>
+                            <span class="text-[10px] font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded">v1.0</span>
+                        </div>
+                        <button type="button" onclick="window.exportData()" class="w-full text-left px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-orange-50 hover:text-orange-800 flex items-center gap-3 transition-colors">
+                            <i class="fa-solid fa-download text-gray-400 w-4"></i> Export Backup
+                        </button>
+                        <label class="w-full text-left px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-orange-50 hover:text-orange-800 flex items-center gap-3 cursor-pointer transition-colors border-t border-gray-50">
+                            <i class="fa-solid fa-upload text-gray-400 w-4"></i> Import Backup
+                            <input type="file" id="importFile" class="hidden" accept=".json" onchange="window.importData(event)">
+                        </label>
+                        <button type="button" onclick="window.openClearQuarterModal()" class="w-full text-left px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 flex items-center gap-3 transition-colors border-t border-gray-100">
+                            <i class="fa-solid fa-eraser text-red-400 w-4"></i> Clear Current Quarter
+                        </button>
+                    </div>
+                </div>
+
+                <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
+
+                <button type="button" id="logoutBtn" class="text-gray-500 hover:text-red-600 transition-colors p-2 rounded-xl hover:bg-red-50 text-sm font-medium flex items-center gap-1.5" title="Exit Workspace">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Exit</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace Content -->
+        <main class="flex-1 overflow-hidden relative">
+
+            <!-- ================================================================= -->
+            <!-- SECTION 1: QUARTER PLAN                                           -->
+            <!-- ================================================================= -->
+            <div id="section-quarter" class="absolute inset-0 p-3.5 sm:p-5 overflow-y-auto fade-in block">
+                <div class="max-w-[1860px] mx-auto">
+
+                    <!-- Top Control Strip: Year Stepper + Quarter Selector + Clone & Blueprint Toggle -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <!-- Year Stepper -->
+                            <div class="inline-flex items-center bg-white rounded-xl border border-gray-200 shadow-sm p-1">
+                                <button type="button" onclick="window.stepYear(-1)" class="w-7 h-7 rounded-lg text-gray-500 hover:text-orange-600 hover:bg-orange-50 flex items-center justify-center transition-colors" title="Previous Year">
+                                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                                </button>
+                                <div class="px-3 flex items-center gap-1.5 select-none">
+                                    <span id="quarterYearDisplay" class="text-sm font-extrabold text-gray-900 tracking-tight">2026</span>
+                                    <span id="quarterYearDataDot" class="w-1.5 h-1.5 rounded-full bg-orange-500" title="Year contains logged training plans"></span>
+                                </div>
+                                <button type="button" onclick="window.stepYear(1)" class="w-7 h-7 rounded-lg text-gray-500 hover:text-orange-600 hover:bg-orange-50 flex items-center justify-center transition-colors" title="Next Year">
+                                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                                </button>
+                            </div>
+
+                            <!-- 4 Quarter Selector Pills -->
+                            <div id="quarterSelectorPills" class="inline-flex flex-wrap items-center bg-white p-1 rounded-xl border border-gray-200 shadow-sm gap-1"></div>
+                        </div>
+
+                        <!-- Right Actions: Clone From + Blueprint Collapse Toggle -->
+                        <div class="flex items-center gap-2">
+                            <!-- Clone From Dropdown -->
+                            <div class="relative" id="cloneMenuWrapper">
+                                <button type="button" onclick="window.toggleCloneMenu(event)" class="bg-white hover:bg-orange-50 text-gray-700 hover:text-orange-700 border border-gray-200 hover:border-orange-200 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                                    <i class="fa-regular fa-copy text-orange-500"></i>
+                                    <span>Clone From...</span>
+                                    <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 ml-0.5"></i>
+                                </button>
+                                <div id="cloneDropdown" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 z-40 overflow-hidden fade-in">
+                                    <div class="px-3.5 py-2 bg-gray-50 border-b border-gray-100">
+                                        <p class="text-[11px] font-bold text-gray-700">Copy into <span id="cloneTargetLabel" class="text-orange-600"></span></p>
+                                        <p class="text-[10px] text-gray-400">Copies blueprint &amp; Mon–Sun exercises</p>
+                                    </div>
+                                    <div id="cloneOptionsList" class="max-h-60 overflow-y-auto divide-y divide-gray-50"></div>
+                                </div>
+                            </div>
+
+                            <!-- Blueprint Collapse/Expand Button -->
+                            <button type="button" onclick="window.toggleBlueprintCollapsed()" id="btnToggleBlueprint" class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-compass-drafting text-orange-500"></i>
+                                <span>Blueprint</span>
+                                <i id="blueprintChevron" class="fa-solid fa-chevron-up text-[10px] text-gray-400"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ZONE A: QUARTERLY MACRO BLUEPRINT CARD (Double-Click Inline Editable) -->
+                    <div id="blueprintContainer" class="mb-4"></div>
+
+                    <!-- ZONE B: QUICK-ADD BAR + UNIVERSAL TAG BAR + 7-COLUMN DAY STACK -->
+                    <form id="formQuickExercise" class="mb-3 flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl shadow-sm border border-gray-200 w-full">
+                        <input type="text" id="quickExName" placeholder="Add exercise or complex (e.g., Barbell Back Squat)..." required
+                            class="flex-1 min-w-[190px] px-3 py-1.5 bg-transparent focus:outline-none text-gray-800 text-xs sm:text-sm font-medium placeholder-gray-400">
+
+                        <input type="text" id="quickExCue" placeholder="Cue / exception (opt, e.g., Cap M3 at 3x3 or <140 bpm)"
+                            class="flex-1 min-w-[180px] px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 text-xs text-gray-700 placeholder-gray-400">
+
+                        <select id="quickExDay" class="px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-xs font-bold text-gray-700">
+                            <option value="Mon">Monday</option>
+                            <option value="Tue">Tuesday</option>
+                            <option value="Wed">Wednesday</option>
+                            <option value="Thu">Thursday</option>
+                            <option value="Fri">Friday</option>
+                            <option value="Sat">Saturday</option>
+                            <option value="Sun">Sunday</option>
+                        </select>
+
+                        <select id="quickExModality" class="px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-xs font-bold text-gray-700">
+                            <option value="resistance">Resistance (R)</option>
+                            <option value="cardio">Cardio (C)</option>
+                            <option value="corrective">Corrective (M)</option>
+                        </select>
+
+                        <input type="text" id="quickExTag" list="trainingTagSuggestions" placeholder="Pattern Tag (opt)"
+                            class="w-32 sm:w-36 px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <datalist id="trainingTagSuggestions"></datalist>
+
+                        <button type="submit" class="bg-orange-600 hover:bg-orange-700 active:scale-95 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-plus"></i> <span>Add</span>
+                        </button>
+                    </form>
+
+                    <!-- Universal Movement Tag & Modality Filter Bar -->
+                    <div id="trainingGlobalTagBar" class="mb-3.5"></div>
+
+                    <!-- 7-Column Day Stack Kanban (Mon -> Sun) -->
+                    <div id="weeklyDayStackBoard" class="grid grid-cols-1 md:grid-cols-4 xl:grid-cols-7 gap-3 items-start"></div>
+
+                    <!-- ZONE C: ENDING BASELINES & QUARTER RETRO DOCK -->
+                    <div class="mt-6 pt-5 pb-8 border-t-2 border-gray-200 border-dashed grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+                        <!-- Left 2/3: Ending Baselines ("Where I Ended Up") -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-4 flex flex-col">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div>
+                                    <h3 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+                                        <i class="fa-solid fa-trophy text-orange-500"></i>
+                                        <span>Quarter Ending Baselines</span>
+                                        <span id="baselineQuarterLabel" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200"></span>
+                                    </h3>
+                                    <p class="text-[11px] text-gray-400">Stamp where key lifts or engine benchmarks ended up. Double-click any baseline to edit; click history badge to compare across quarters.</p>
+                                </div>
+                            </div>
+
+                            <!-- Compact Inline Baseline Add Form -->
+                            <form id="formAddBaseline" class="flex flex-wrap items-center gap-2 bg-gray-50 p-2 rounded-xl border border-gray-200 mb-3">
+                                <input type="text" id="baseNameInput" list="knownBaselinesDatalist" required placeholder="Exercise / Benchmark (e.g., Conventional Deadlift)"
+                                    class="flex-1 min-w-[170px] px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <datalist id="knownBaselinesDatalist"></datalist>
+
+                                <input type="text" id="baseMetricInput" placeholder="Metric (e.g., 2RM, Avg Watts)"
+                                    class="w-36 sm:w-40 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500">
+
+                                <input type="text" id="baseResultInput" required placeholder="Result (e.g., 225 lbs)"
+                                    class="w-36 sm:w-40 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500">
+
+                                <button type="submit" class="bg-orange-600 hover:bg-orange-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors shadow-sm shrink-0">
+                                    + Add
+                                </button>
+                            </form>
+
+                            <!-- Baselines Grid -->
+                            <div id="baselinesList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+                        </div>
+
+                        <!-- Right 1/3: Quarter Retro & Next-Quarter Tweaks -->
+                        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 flex flex-col">
+                            <div class="flex items-center justify-between mb-2">
+                                <div>
+                                    <h3 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+                                        <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                                        <span>Quarter Retro &amp; Tweaks</span>
+                                    </h3>
+                                    <p class="text-[11px] text-gray-400">Double-click below to log takeaways for future blocks.</p>
+                                </div>
+                            </div>
+                            <div id="retroCardBody" class="flex-1 flex flex-col"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- SECTION 2: YEAR OVERVIEW (4-QUARTER HOLISTIC COMPARISON MATRIX)   -->
+            <!-- ================================================================= -->
+            <div id="section-year" class="absolute inset-0 p-3.5 sm:p-5 overflow-y-auto fade-in hidden">
+                <div class="max-w-[1860px] mx-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="inline-flex items-center bg-white rounded-xl border border-gray-200 shadow-sm p-1">
+                                <button type="button" onclick="window.stepYear(-1)" class="w-7 h-7 rounded-lg text-gray-500 hover:text-orange-600 hover:bg-orange-50 flex items-center justify-center transition-colors">
+                                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                                </button>
+                                <span id="yearOverviewTitleYear" class="px-3 text-sm font-extrabold text-gray-900">2026</span>
+                                <button type="button" onclick="window.stepYear(1)" class="w-7 h-7 rounded-lg text-gray-500 hover:text-orange-600 hover:bg-orange-50 flex items-center justify-center transition-colors">
+                                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                                </button>
+                            </div>
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-bold text-gray-800">Annual Periodization Matrix</h2>
+                                <p class="text-xs text-gray-500">Compare seasonal focus pairings, movement pattern coverage, weekly selection, and ending baselines across all four quarters.</p>
+                            </div>
+                        </div>
+                        <div id="yearSelectorQuickPills" class="flex items-center gap-1.5 flex-wrap"></div>
+                    </div>
+
+                    <div id="yearOverviewGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pb-8"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Custom Modal Overlay (Confirmation & Longitudinal History Popover — Never uses alert/confirm) -->
+    <div id="modalOverlay" onclick="if(event.target===this) window.closeModals()" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center fade-in">
+        <!-- Clear Current Quarter Modal -->
+        <div id="clearQuarterModal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-sm w-full mx-4 relative">
+            <h3 class="text-lg font-bold text-gray-900 mb-1.5">Clear <span id="clearQuarterTargetLabel" class="text-orange-600"></span>?</h3>
+            <p class="text-xs text-gray-500 leading-relaxed mb-5">This resets the blueprint, Mon–Sun exercises, baselines, and retro notes for this quarter only. Other quarters and years remain untouched.</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="window.closeModals()" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="button" onclick="window.confirmClearCurrentQuarter()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition-colors shadow-sm">Clear Quarter</button>
+            </div>
+        </div>
+
+        <!-- Clone Overwrite Confirmation Modal (Shown only when target quarter already has data) -->
+        <div id="cloneConfirmModal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-sm w-full mx-4 relative">
+            <h3 class="text-lg font-bold text-gray-900 mb-1.5">Overwrite <span id="cloneConfirmTarget" class="text-orange-600"></span>?</h3>
+            <p class="text-xs text-gray-500 leading-relaxed mb-5">Replace the current blueprint and weekly cards in <strong id="cloneConfirmTarget2"></strong> with a copy of <strong id="cloneConfirmSource" class="text-gray-800"></strong>? (Existing baselines in this quarter are preserved.)</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="window.closeModals()" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button type="button" onclick="window.confirmPendingClone()" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-600 hover:bg-orange-700 text-white transition-colors shadow-sm">Copy Plan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. FIREBASE CONFIG, CONSTANTS & BRANDING
+        // =========================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyC8vFDcMsmD4frBnnR5OsC3clDXs5F39rU",
+            authDomain: "jugglingengineer-becd6.firebaseapp.com",
+            projectId: "jugglingengineer-becd6",
+            storageBucket: "jugglingengineer-becd6.firebasestorage.app",
+            messagingSenderId: "52260225231",
+            appId: "1:52260225231:web:afab29fe09f2b12603b7ba"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const UNTAGGED_KEY = '__untagged__';
+        const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
+        const QUARTER_MONTH_RANGES = { Q1: 'Jan–Mar', Q2: 'Apr–Jun', Q3: 'Jul–Sep', Q4: 'Oct–Dec' };
+        const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const DAY_FULL_NAMES = {
+            Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday',
+            Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday'
+        };
+
+        const DEFAULT_MOVEMENT_TAGS = [
+            'Squat', 'Hinge', 'Push', 'Pull', 'Lunge',
+            'Carry', 'Core', 'Zone 2', 'Intervals', 'Mobility'
+        ];
+        const CORE_AUDIT_TAGS = new Set(['squat', 'hinge', 'push', 'pull', 'lunge', 'carry', 'core']);
+
+        const MODALITY_META = {
+            resistance: {
+                key: 'resistance',
+                label: 'Resistance',
+                short: 'R',
+                next: 'cardio',
+                borderAccent: 'border-l-indigo-500',
+                badgeCls: 'bg-indigo-100 text-indigo-800 border-indigo-200 hover:bg-indigo-200',
+                dotCls: 'bg-indigo-500'
+            },
+            cardio: {
+                key: 'cardio',
+                label: 'Cardio',
+                short: 'C',
+                next: 'corrective',
+                borderAccent: 'border-l-orange-500',
+                badgeCls: 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-200',
+                dotCls: 'bg-orange-500'
+            },
+            corrective: {
+                key: 'corrective',
+                label: 'Corrective',
+                short: 'M',
+                next: 'resistance',
+                borderAccent: 'border-l-teal-500',
+                badgeCls: 'bg-teal-100 text-teal-800 border-teal-200 hover:bg-teal-200',
+                dotCls: 'bg-teal-500'
+            }
+        };
+
+        const TAG_COLOR_PALETTE = [
+            { bg: 'bg-indigo-100',  text: 'text-indigo-800',  border: 'border-indigo-300',  dot: 'bg-indigo-500' },
+            { bg: 'bg-rose-100',    text: 'text-rose-800',    border: 'border-rose-300',    dot: 'bg-rose-500' },
+            { bg: 'bg-sky-100',     text: 'text-sky-800',     border: 'border-sky-300',     dot: 'bg-sky-500' },
+            { bg: 'bg-violet-100',  text: 'text-violet-800',  border: 'border-violet-300',  dot: 'bg-violet-500' },
+            { bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-300', dot: 'bg-emerald-500' },
+            { bg: 'bg-amber-100',   text: 'text-amber-800',   border: 'border-amber-300',   dot: 'bg-amber-500' },
+            { bg: 'bg-cyan-100',    text: 'text-cyan-800',    border: 'border-cyan-300',    dot: 'bg-cyan-500' },
+            { bg: 'bg-orange-100',  text: 'text-orange-800',  border: 'border-orange-300',  dot: 'bg-orange-500' },
+            { bg: 'bg-fuchsia-100', text: 'text-fuchsia-800', border: 'border-fuchsia-300', dot: 'bg-fuchsia-500' },
+            { bg: 'bg-teal-100',    text: 'text-teal-800',    border: 'border-teal-300',    dot: 'bg-teal-500' },
+            { bg: 'bg-lime-100',    text: 'text-lime-800',    border: 'border-lime-300',    dot: 'bg-lime-600' },
+            { bg: 'bg-pink-100',    text: 'text-pink-800',    border: 'border-pink-300',    dot: 'bg-pink-500' }
+        ];
+
+        // Exact Juggler Silhouette SVG with Warm Burnt Orange/Amber + Indigo Apex Ball
+        const TRAINING_SVG = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="30" cy="95" r="14" fill="#FDE68A" />
+                <circle cx="55" cy="48" r="15" fill="#FBBF24" />
+                <circle cx="100" cy="26" r="16" fill="#4F46E5" />
+                <circle cx="145" cy="48" r="15" fill="#FB923C" />
+                <circle cx="170" cy="95" r="14" fill="#EA580C" />
+                <circle cx="100" cy="90" r="24" fill="#F97316" />
+                <path d="M100 66 A24 24 0 0 1 100 114 Z" fill="#EA580C" />
+                <path d="M100 122 L76 122 C66 122 58 130 50 138 L32 124 C27 120 20 123 18 128 C16 133 19 139 24 143 L48 160 C55 164 63 158 68 150 L68 192 L100 192 Z" fill="#F97316" />
+                <path d="M100 122 L124 122 C134 122 142 130 150 138 L168 124 C173 120 180 123 182 128 C184 133 181 139 176 143 L152 160 C145 164 137 158 132 150 L132 192 L100 192 Z" fill="#EA580C" />
+            </svg>
+        `;
+
+        function getDefaultYearAndQuarter() {
+            const now = new Date();
+            const yr = now.getFullYear();
+            const qIndex = Math.floor(now.getMonth() / 3) + 1;
+            return { year: yr, quarter: `Q${qIndex}` };
+        }
+
+        function createBlankQuarter() {
+            return {
+                shortLabel: '',
+                resistanceFocus: '',
+                cardioFocus: '',
+                pairingRationale: '',
+                month1: '',
+                month2: '',
+                month3: '',
+                dayThemes: { Mon: '', Tue: '', Wed: '', Thu: '', Fri: '', Sat: '', Sun: '' },
+                exercises: [],
+                baselines: [],
+                retro: ''
+            };
+        }
+
+        function createInitialState() {
+            const def = getDefaultYearAndQuarter();
+            const colorMap = {};
+            DEFAULT_MOVEMENT_TAGS.forEach(t => allocateTagColorIndex(t, colorMap));
+
+            return {
+                // Persisted fields
+                quarters: {},
+                tags: [...DEFAULT_MOVEMENT_TAGS],
+                hiddenTags: [],
+                tagColorIndices: colorMap,
+
+                // Transient UI state (never persisted to Firestore)
+                currentPasscode: '',
+                activeSection: 'quarter',
+                selectedYear: def.year,
+                selectedQuarter: def.quarter,
+                blueprintCollapsed: false,
+                modalityFilter: 'all', // 'all' | 'resistance' | 'cardio' | 'corrective'
+                isAddingTag: false,
+                editingTag: null,
+                editingBlueprintField: null, // 'shortLabel' | 'resistanceFocus' | 'cardioFocus' | 'pairingRationale' | 'month1' | 'month2' | 'month3'
+                editingDayTheme: null,       // 'Mon'..'Sun'
+                editingCardId: null,
+                inlineAddDay: null,          // 'Mon'..'Sun'
+                editingBaselineId: null,
+                openHistoryBaselineId: null,
+                editingRetro: false,
+                pendingCloneSourceKey: null
+            };
+        }
+
+        let state = createInitialState();
+        let unsubscribeSnapshot = null;
+        let activeDragContext = null;
+        let pendingTagPillClick = null;
+        let toastTimer = null;
+
+        // =========================================================================
+        // 2. UTILITIES & DATA SANITIZATION
+        // =========================================================================
+        function escapeHTML(str) {
+            if (str == null) return '';
+            return String(str).replace(/[&<>'"]/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[ch]));
+        }
+
+        function getLocalTodayStr(d = new Date()) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        window.showToast = function(msg) {
+            const t = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').innerText = msg;
+            t.classList.remove('-translate-y-20', 'opacity-0');
+            t.classList.add('translate-y-0', 'opacity-100');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.add('-translate-y-20', 'opacity-0');
+                t.classList.remove('translate-y-0', 'opacity-100');
+                toastTimer = null;
+            }, 2600);
+        };
+
+        function clearPendingTagClick() {
+            if (pendingTagPillClick) {
+                clearTimeout(pendingTagPillClick.timer);
+                pendingTagPillClick = null;
+            }
+        }
+
+        function allocateTagColorIndex(tagRaw, colorMap) {
+            const clean = String(tagRaw || '').trim();
+            if (!clean) return;
+            const key = clean.toLowerCase();
+            if (typeof colorMap[key] === 'number') return;
+
+            const used = new Set(Object.values(colorMap));
+            let chosen = 0;
+            while (used.has(chosen) && chosen < TAG_COLOR_PALETTE.length) chosen++;
+            if (chosen >= TAG_COLOR_PALETTE.length) {
+                chosen = Object.keys(colorMap).length % TAG_COLOR_PALETTE.length;
+            }
+            colorMap[key] = chosen;
+        }
+
+        function getTagColor(tagRaw) {
+            const clean = String(tagRaw || '').trim();
+            if (!clean) {
+                return { bg: 'bg-gray-100', text: 'text-gray-600', border: 'border-gray-300', dot: 'bg-gray-400' };
+            }
+            const key = clean.toLowerCase();
+            const idx = state.tagColorIndices[key];
+            if (typeof idx === 'number') {
+                return TAG_COLOR_PALETTE[idx % TAG_COLOR_PALETTE.length];
+            }
+            allocateTagColorIndex(clean, state.tagColorIndices);
+            return TAG_COLOR_PALETTE[state.tagColorIndices[key] % TAG_COLOR_PALETTE.length];
+        }
+
+        function activeQuarterKey() {
+            return `${state.selectedYear}_${state.selectedQuarter}`;
+        }
+
+        function ensureQuarterRecord(qKey) {
+            if (!state.quarters[qKey]) {
+                state.quarters[qKey] = createBlankQuarter();
+            }
+            return state.quarters[qKey];
+        }
+
+        function isQuarterPopulated(qObj) {
+            if (!qObj) return false;
+            if ((qObj.exercises && qObj.exercises.length > 0) || (qObj.baselines && qObj.baselines.length > 0)) return true;
+            if (qObj.resistanceFocus || qObj.cardioFocus || qObj.pairingRationale || qObj.month1 || qObj.month2 || qObj.month3 || qObj.retro || qObj.shortLabel) return true;
+            if (qObj.dayThemes && Object.values(qObj.dayThemes).some(Boolean)) return true;
+            return false;
+        }
+
+        function doesYearHaveData(yr) {
+            return QUARTERS.some(q => isQuarterPopulated(state.quarters[`${yr}_${q}`]));
+        }
+
+        function normalizeQuarterRecord(rawQ = {}) {
+            const dayThemes = { Mon: '', Tue: '', Wed: '', Thu: '', Fri: '', Sat: '', Sun: '' };
+            if (rawQ.dayThemes && typeof rawQ.dayThemes === 'object') {
+                DAYS.forEach(d => {
+                    dayThemes[d] = String(rawQ.dayThemes[d] || '').trim();
+                });
+            }
+
+            const exercises = (rawQ.exercises || []).map((ex, idx) => {
+                const modKey = MODALITY_META[ex.modality] ? ex.modality : 'resistance';
+                const dayKey = DAYS.includes(ex.day) ? ex.day : 'Mon';
+                return {
+                    id: String(ex.id || (`ex_${Date.now()}_${idx}`)),
+                    name: String(ex.name || '').trim(),
+                    cue: String(ex.cue || '').trim(),
+                    day: dayKey,
+                    modality: modKey,
+                    tag: String(ex.tag || '').trim(),
+                    order: typeof ex.order === 'number' ? ex.order : idx
+                };
+            }).filter(ex => ex.name);
+
+            const baselines = (rawQ.baselines || []).map((b, idx) => ({
+                id: String(b.id || (`base_${Date.now()}_${idx}`)),
+                name: String(b.name || '').trim(),
+                metric: String(b.metric || '').trim(),
+                result: String(b.result || '').trim()
+            })).filter(b => b.name && b.result);
+
+            return {
+                shortLabel: String(rawQ.shortLabel || '').trim(),
+                resistanceFocus: String(rawQ.resistanceFocus || '').trim(),
+                cardioFocus: String(rawQ.cardioFocus || '').trim(),
+                pairingRationale: String(rawQ.pairingRationale || '').trim(),
+                month1: String(rawQ.month1 || '').trim(),
+                month2: String(rawQ.month2 || '').trim(),
+                month3: String(rawQ.month3 || '').trim(),
+                dayThemes,
+                exercises,
+                baselines,
+                retro: String(rawQ.retro || '').trim()
+            };
+        }
+
+        function normalizeWorkspaceData(raw = {}) {
+            const colorMap = (raw.tagColorIndices && typeof raw.tagColorIndices === 'object')
+                ? { ...raw.tagColorIndices }
+                : {};
+
+            const seenTagKeys = new Set();
+            const tags = [];
+            const sourceTags = Array.isArray(raw.tags) ? raw.tags : DEFAULT_MOVEMENT_TAGS;
+
+            sourceTags.forEach(t => {
+                const clean = String(t || '').trim();
+                if (!clean) return;
+                const key = clean.toLowerCase();
+                if (!seenTagKeys.has(key)) {
+                    seenTagKeys.add(key);
+                    tags.push(clean);
+                    allocateTagColorIndex(clean, colorMap);
+                }
+            });
+
+            const quarters = {};
+            if (raw.quarters && typeof raw.quarters === 'object') {
+                Object.entries(raw.quarters).forEach(([k, val]) => {
+                    if (/^\d{4}_Q[1-4]$/.test(k) && val && typeof val === 'object') {
+                        const normQ = normalizeQuarterRecord(val);
+                        normQ.exercises.forEach(ex => {
+                            if (ex.tag) {
+                                const tKey = ex.tag.toLowerCase();
+                                allocateTagColorIndex(ex.tag, colorMap);
+                                if (!seenTagKeys.has(tKey)) {
+                                    seenTagKeys.add(tKey);
+                                    tags.push(ex.tag);
+                                }
+                            }
+                        });
+                        if (isQuarterPopulated(normQ)) {
+                            quarters[k] = normQ;
+                        }
+                    }
+                });
+            }
+
+            const hiddenTags = Array.isArray(raw.hiddenTags)
+                ? [...new Set(raw.hiddenTags.map(h => String(h || '').trim().toLowerCase()).filter(Boolean))]
+                : [];
+
+            return { quarters, tags, hiddenTags, tagColorIndices: colorMap };
+        }
+
+        function applyNormalizedDataToState(normalized) {
+            state.quarters = normalized.quarters;
+            state.tags = normalized.tags;
+            state.hiddenTags = normalized.hiddenTags;
+            state.tagColorIndices = normalized.tagColorIndices;
+        }
+
+        // =========================================================================
+        // 3. PRE-POPULATED DEMO DATA ("example" WORKSPACE ONLY)
+        // =========================================================================
+        function buildExampleDemoPayload() {
+            let seq = 1;
+            const ex = (day, modality, name, tag = '', cue = '') => ({
+                id: `demo_ex_${seq++}`,
+                day,
+                modality,
+                name,
+                tag,
+                cue,
+                order: seq
+            });
+
+            let bSeq = 1;
+            const base = (name, metric, result) => ({
+                id: `demo_base_${bSeq++}`,
+                name,
+                metric,
+                result
+            });
+
+            return {
+                tags: [...DEFAULT_MOVEMENT_TAGS],
+                quarters: {
+                    '2026_Q1': {
+                        shortLabel: 'Max Strength',
+                        resistanceFocus: 'Maximum Strength (3–5× 1–5 @ 85–95% 1RM)',
+                        cardioFocus: 'Zone 2 Maintenance + Alactic 8–10s Sprints',
+                        pairingRationale: 'Neural focus — Zone 2 aids recovery between heavy CNS sessions while 10s alactic sprints preserve peak speed without lactic burn.',
+                        month1: 'Capacity & Alactic Base: Lifts 4×6–8 @ RPE 7 (form & work capacity). Bike 6×10s sprints @ 85–90% max watts (90s rest). Wk 4 deload: cut sets in half.',
+                        month2: 'Strength & Peak Watts: Lifts 5×5 @ RPE 8 (significant load jump). Bike 6–8×10s @ 100% peak watts (2m easy spin). Wk 8 deload: 2–3 sets.',
+                        month3: 'Max Force & Alactic EMOM: Lifts 5×3 @ RPE 9 (cap Deadlift at 3×3). Bike 8→15m EMOM of 6–8s sprints @ >90% M2 peak watts.',
+                        dayThemes: {
+                            Mon: 'Max Strength A · 60m',
+                            Tue: 'Skill + Alactic + Z2 · 55m',
+                            Wed: 'Max Strength B · 60m',
+                            Thu: 'Active Recovery · 45m',
+                            Fri: 'Joint Armor Circuit · 40m',
+                            Sat: 'Play / Outdoors',
+                            Sun: 'Mobility · 45m'
+                        },
+                        exercises: [
+                            ex('Mon', 'resistance', 'Barbell Back Squat', 'Squat'),
+                            ex('Mon', 'resistance', 'Strict Overhead Barbell Press', 'Push'),
+                            ex('Mon', 'resistance', 'Pendlay Row', 'Pull'),
+                            ex('Mon', 'resistance', 'Heavy Farmer Carry', 'Carry', '3×30–40m heavy'),
+                            ex('Mon', 'resistance', 'DB Hammer Curls', 'Pull', 'Optional 12–15'),
+
+                            ex('Tue', 'corrective', 'Dead Hangs & Back/Calf PT', 'Mobility'),
+                            ex('Tue', 'corrective', 'Ring Support Practice', 'Core'),
+                            ex('Tue', 'cardio', 'Assault Bike Sprints', 'Intervals', '6–8×10s max / full rest'),
+                            ex('Tue', 'cardio', 'Zone 2 Bike Ride', 'Zone 2', '20–30m nasal recovery flush'),
+
+                            ex('Wed', 'resistance', 'Conventional Deadlift', 'Hinge', 'Cap M3 at 3×3'),
+                            ex('Wed', 'resistance', 'Underhand Lat Pulldown', 'Pull'),
+                            ex('Wed', 'resistance', 'Incline Barbell Bench', 'Push'),
+                            ex('Wed', 'corrective', 'Face Pulls', 'Mobility', '12–15 light'),
+                            ex('Wed', 'resistance', 'Cable Rope Pushdowns', 'Push'),
+
+                            ex('Thu', 'cardio', 'Weighted Ruck', 'Zone 2', '30–45m w/ 35–45 lb pack'),
+                            ex('Thu', 'corrective', 'Continuous Turkish Get-Ups', 'Core', '10m light movement flow'),
+
+                            ex('Fri', 'corrective', 'Ring Support Holds', 'Core'),
+                            ex('Fri', 'resistance', 'Ring Rows', 'Pull'),
+                            ex('Fri', 'resistance', 'KB Single-Leg RDL', 'Hinge'),
+                            ex('Fri', 'resistance', 'Spiderman Pushups', 'Push'),
+                            ex('Fri', 'resistance', 'KB Goblet Squat', 'Squat'),
+                            ex('Fri', 'corrective', 'Pallof Press', 'Core'),
+
+                            ex('Sat', 'cardio', 'Hike or Rest', 'Zone 2'),
+                            ex('Sun', 'corrective', 'Yoga & Foam Rolling', 'Mobility')
+                        ],
+                        baselines: [
+                            base('Conventional Deadlift', '2RM', '225 lbs'),
+                            base('Barbell Back Squat', '3RM', '205 lbs'),
+                            base('Strict Overhead Press', '3RM', '120 lbs'),
+                            base('Assault Bike 10s Peak', 'Peak Power', '845 W')
+                        ],
+                        retro: 'Capping Month 3 deadlifts at 3×3 saved lower back completely. Pairing max strength with 10s alactic sprints felt much fresher than 2025 Q1 VO2 intervals.'
+                    },
+
+                    '2026_Q2': {
+                        shortLabel: 'Power & VO2',
+                        resistanceFocus: 'Power & Speed (Jumps, Throws, 3–5× 1–3 @ 50–70% 1RM)',
+                        cardioFocus: 'VO₂ Max Intervals (4×4 min @ 90–95% HRmax) + Nasal Z2',
+                        pairingRationale: 'Freshness — low-volume explosive triples leave legs snappy rather than torn down, letting Tuesday 4×4 intervals reach true >90% HRmax ceilings.',
+                        month1: 'Snap Phase: Dynamic lifts 5–6×3 @ 50–55% 1RM (90s rest, pure bar speed). Bike 4×4m work / 3m easy spin to establish baseline wattage.',
+                        month2: 'Force Phase: Bump dynamic load to 60–65% 1RM without losing velocity. Bike 4×4m target +5–10% average watts. Wk 8 deload: 2×4m.',
+                        month3: 'Peak Velocity: 65–70% 1RM (drop to doubles if bar slows). Bike 4×4m w/ 2:00 recovery OR add 5th interval.',
+                        dayThemes: {
+                            Mon: 'Lower Power & Rotation · 50m',
+                            Tue: 'Upper Power + VO2 · 60m',
+                            Wed: 'Hinge & Odd Object · 45m',
+                            Thu: 'Zone 2 Outdoor · 45m',
+                            Fri: 'Slam Ball Flow · 40m',
+                            Sat: 'Rest',
+                            Sun: 'Mobility · 30m'
+                        },
+                        exercises: [
+                            ex('Mon', 'corrective', 'Pogo Hops', 'Mobility', '2×15s crisp ankle tendon primer'),
+                            ex('Mon', 'resistance', 'Box / Broad Jumps', 'Squat', '3×3 full reset'),
+                            ex('Mon', 'resistance', 'Speed Zercher Squat', 'Squat'),
+                            ex('Mon', 'resistance', 'Landmine Rotations', 'Core'),
+                            ex('Mon', 'resistance', 'Walking DB Lunges', 'Lunge'),
+
+                            ex('Tue', 'resistance', 'Push Press', 'Push'),
+                            ex('Tue', 'resistance', 'Scap-Focus Pull-ups', 'Pull'),
+                            ex('Tue', 'resistance', 'DB Hammer Curls', 'Pull'),
+                            ex('Tue', 'cardio', 'Assault Bike 4×4 Intervals', 'Intervals', '4m hard / 3m easy spin'),
+
+                            ex('Wed', 'resistance', 'Heavy DB Clean to Shoulder', 'Hinge', 'Goal 50–60 lb'),
+                            ex('Wed', 'resistance', 'Single-Leg RDL', 'Hinge'),
+                            ex('Wed', 'corrective', 'Pallof Press', 'Core', '10s holds'),
+                            ex('Wed', 'resistance', 'Rolling DB Tricep Extension', 'Push'),
+                            ex('Wed', 'cardio', 'Optional Zone 2 Bike', 'Zone 2', '20m flush'),
+
+                            ex('Thu', 'corrective', 'A & B Skips', 'Mobility'),
+                            ex('Thu', 'cardio', 'Nasal Zone 2 Road Run', 'Zone 2', 'Swap for Ruck if Achilles flares'),
+
+                            ex('Fri', 'resistance', 'Over-Shoulder Slam Ball Throws', 'Hinge', '25 lb ball'),
+                            ex('Fri', 'resistance', 'Wall Ball Rainbow Slams', 'Core', '8 lb ball'),
+                            ex('Fri', 'resistance', 'Rotational Wall Ball Toss', 'Core'),
+                            ex('Fri', 'resistance', 'Mixed Carries', 'Carry', 'Suitcase / Farmer / Overhead'),
+
+                            ex('Sun', 'corrective', 'Yoga & Deep Stretch', 'Mobility')
+                        ],
+                        baselines: [
+                            base('Heavy DB Clean', '5×3/side', '55 lbs'),
+                            base('Assault Bike 4x4 VO2', 'Avg Output', '235 W'),
+                            base('Speed Zercher Squat', '6×3', '135 lbs')
+                        ],
+                        retro: 'DB Clean to shoulder progressed smoothly from 35 to 55 lb. Friday backyard ball throws added noticeable rotational snap.'
+                    },
+
+                    '2026_Q3': {
+                        shortLabel: 'Endurance',
+                        resistanceFocus: 'Heavy Anchors (3×5 @ RPE 8) + Barbell Complexes & Endurance Loops',
+                        cardioFocus: 'Lactate Threshold Cruise (4×6m @ 85–88% HRmax) + Fasted Zone 2',
+                        pairingRationale: 'Lactate tolerance ("The Grind") paired with 2 weekly heavy neurological anchors so top-end strength does not regress during high-rep conditioning.',
+                        month1: 'Calibration: Squat & Incline Bench locked at 3×5 @ RPE 8. Complex 4×6 @ 55 lb (2m rest). Bike 4×6m @ ~185W; Thu Run 35m <140 bpm.',
+                        month2: 'Density: Micro-load anchors; Complex 5 rnds (90s rest). Bike 4×6m @ ~205W; Fasted Z2 Run extends toward 50m.',
+                        month3: 'Peak & Taper: Anchors 3×3 @ RPE 8.5; Complex 6 rnds (60s rest). Wk 4 cut all sets & intervals by 50% ahead of Q4.',
+                        dayThemes: {
+                            Mon: 'Lower Anchor + Complex · 60m',
+                            Tue: 'Threshold Engine · 60m',
+                            Wed: 'Upper Anchor + Loops · 60m',
+                            Thu: 'Aerobic Maintenance · 45m',
+                            Fri: 'Backyard Armor Circuit · 50m',
+                            Sat: 'Rest',
+                            Sun: 'Mobility · 45m'
+                        },
+                        exercises: [
+                            ex('Mon', 'resistance', 'Barbell Back Squat Anchor', 'Squat', '3×5 @ RPE 8 (3m rest)'),
+                            ex('Mon', 'resistance', '5-Move Barbell Complex', 'Hinge', 'Row → Hang Clean → OHP → Zercher → DL'),
+                            ex('Mon', 'resistance', 'DB Box Step-Ups', 'Lunge'),
+
+                            ex('Tue', 'corrective', 'Hanging Leg Raises', 'Core'),
+                            ex('Tue', 'corrective', 'Back Extensions', 'Mobility'),
+                            ex('Tue', 'corrective', 'Shoulder Y-Raises', 'Mobility'),
+                            ex('Tue', 'cardio', 'Air Bike Cruise Intervals', 'Intervals', '4×6m @ 85–88% HRmax'),
+
+                            ex('Wed', 'resistance', 'Incline Barbell Bench Anchor', 'Push', '3×5 @ RPE 8'),
+                            ex('Wed', 'resistance', 'Strict Pull-ups', 'Pull'),
+                            ex('Wed', 'resistance', 'DB Rotational Press', 'Core'),
+                            ex('Wed', 'resistance', 'Cable Chest Fly ↔ Seated Cable Row', 'Push', '15–20 reps'),
+                            ex('Wed', 'resistance', 'Hammer Curls ↔ Rope Pushdowns', 'Pull', '15–20 reps'),
+                            ex('Wed', 'corrective', 'Face Pulls', 'Mobility'),
+
+                            ex('Thu', 'cardio', 'Fasted Zone 2 Road Run', 'Zone 2', 'Strict 130–140 bpm cap'),
+
+                            ex('Fri', 'resistance', 'Rainbow Slams', 'Core', '20 lb'),
+                            ex('Fri', 'resistance', 'Kettlebell Swings', 'Hinge'),
+                            ex('Fri', 'resistance', 'Deficit Hex-DB Pushups', 'Push'),
+                            ex('Fri', 'resistance', 'Wall Ball Side Tosses', 'Core', '8 lb'),
+                            ex('Fri', 'corrective', 'Bear Crawls', 'Core', '45s hover'),
+
+                            ex('Sun', 'corrective', 'Yoga & Foam Rolling', 'Mobility')
+                        ],
+                        baselines: [
+                            base('Air Bike 4x6m Threshold', 'Sustained', '208 W @ 163 bpm'),
+                            base('5-Move Barbell Complex', '6 Rnds × 6', '65 lbs'),
+                            base('Fasted Z2 Run', 'Continuous', '55 mins <138 bpm'),
+                            base('Barbell Back Squat', '3RM', '205 lbs')
+                        ],
+                        retro: 'Keeping Squat & Incline Bench at 3×5 prevented the strength drop-off from 2025 Q3. Notice Carry tag is 0 this quarter—bring loaded carries back in Q1.'
+                    },
+
+                    '2026_Q4': {
+                        shortLabel: 'Hypertrophy',
+                        resistanceFocus: 'Hypertrophy Volume Cycling (3–5× 8–12 @ 60–75% 1RM)',
+                        cardioFocus: 'Zone 2 Aerobic Base (45–60m runs, rucks & rides)',
+                        pairingRationale: 'High structural tissue volume pairs with low-CNS aerobic base work to expand capillary density and give spine/joints a break from max loads.',
+                        month1: 'Double Progression: Keep load fixed until hitting 3×12 cleanly across all sets, then add weight. Steady 45m Z2 2×/wk.',
+                        month2: 'Volume Cycling 1: Bump load; ramp 3×10–12 → 4×10–12 → 5×10–12 across Wks 1–3, then Wk 4 deload (2×10).',
+                        month3: 'Volume Cycling 2: Heavier 8–10 rep zone (3 → 4 → 5 sets + Wk 3 drop set), followed by full active recovery week into Q1.',
+                        dayThemes: {
+                            Mon: 'Full Body Push · 60m',
+                            Tue: 'Zone 2 + Core/PT · 50m',
+                            Wed: 'Full Body Pull · 60m',
+                            Thu: 'Zone 2 Outdoor · 50m',
+                            Fri: 'Full Body AMRAP · 30m',
+                            Sat: 'Active Recovery',
+                            Sun: 'Mobility · 45m'
+                        },
+                        exercises: [
+                            ex('Mon', 'resistance', 'Zercher Squat', 'Squat'),
+                            ex('Mon', 'resistance', 'Flat DB Bench Press', 'Push'),
+                            ex('Mon', 'resistance', 'Barbell Hip Thrust', 'Hinge'),
+                            ex('Mon', 'resistance', 'Single-Arm Landmine Press', 'Push'),
+                            ex('Mon', 'resistance', 'Cable V-Bar Pushdown', 'Push'),
+                            ex('Mon', 'resistance', 'Lying Triceps Extension', 'Push'),
+
+                            ex('Tue', 'cardio', 'Stationary Bike Zone 2', 'Zone 2', '45m steady nasal breathing'),
+                            ex('Tue', 'corrective', 'Back Extensions & Leg Raises', 'Core'),
+                            ex('Tue', 'corrective', 'Kneeling Windmills', 'Mobility'),
+                            ex('Tue', 'corrective', 'Single-Leg RDLs & Calf Raises', 'Mobility'),
+
+                            ex('Wed', 'resistance', 'Barbell RDL', 'Hinge', 'Use straps to save grip'),
+                            ex('Wed', 'resistance', 'Bodyweight Pull-ups + Pulldown', 'Pull'),
+                            ex('Wed', 'resistance', 'Bulgarian Split Squat', 'Lunge'),
+                            ex('Wed', 'resistance', 'Single-Arm DB Row', 'Pull'),
+                            ex('Wed', 'corrective', 'Face Pulls', 'Mobility'),
+                            ex('Wed', 'resistance', 'Incline & Hammer DB Curls', 'Pull'),
+
+                            ex('Thu', 'cardio', 'Zone 2 Long Run or 40 lb Ruck', 'Zone 2'),
+
+                            ex('Fri', 'resistance', 'Goblet Squat', 'Squat'),
+                            ex('Fri', 'resistance', 'Single-Arm KB Swings', 'Hinge'),
+                            ex('Fri', 'resistance', 'Spiderman Pushups', 'Push'),
+                            ex('Fri', 'resistance', 'Chin-ups', 'Pull'),
+                            ex('Fri', 'resistance', 'DB Lateral Raises', 'Push'),
+                            ex('Fri', 'corrective', 'Hanging Knee Raises', 'Core'),
+
+                            ex('Sat', 'corrective', 'Walk & Pallof Press', 'Core'),
+                            ex('Sun', 'corrective', 'Yoga & Stretching', 'Mobility')
+                        ],
+                        baselines: [
+                            base('Zercher Squat', '3×10', '165 lbs'),
+                            base('Barbell RDL', '3×10', '195 lbs')
+                        ],
+                        retro: 'Swapping Back Squat & floor Deadlift out for Zercher Squat + RDL gave lower back a full structural reset heading into the new year.'
+                    },
+
+                    // 2025 Historical Quarters for Longitudinal Comparison
+                    '2025_Q1': {
+                        shortLabel: 'Strength 5x5',
+                        resistanceFocus: 'Linear 5×5 Barbell Compounds @ 80–90% 1RM',
+                        cardioFocus: '30m Split Zone 2 + VO₂ Max Bike Intervals',
+                        pairingRationale: '2025 initial template — learned pushing heavy 5×5 compounds and glycolytic VO₂ intervals simultaneously taxed CNS recovery by Month 3.',
+                        month1: '5×5 Base across Back Squat, Bench, Deadlift, and Strict OHP.',
+                        month2: 'Linear load additions (+5 lb/wk) + 5×3m hard bike intervals.',
+                        month3: '2–3RM testing; dropped bike intervals final 2 weeks to recover.',
+                        dayThemes: {
+                            Mon: 'Squat & Bench 5×5',
+                            Tue: 'Z2 + VO2 Bike',
+                            Wed: 'Deadlift & OHP 5×5',
+                            Thu: 'Rest / Walk',
+                            Fri: 'Core & Prehab',
+                            Sat: 'Light Full Body',
+                            Sun: 'Yoga'
+                        },
+                        exercises: [
+                            ex('Mon', 'resistance', 'Barbell Back Squat', 'Squat', '5×5 linear'),
+                            ex('Mon', 'resistance', 'Flat Barbell Bench', 'Push', '5×5'),
+                            ex('Mon', 'resistance', 'Barbell Row', 'Pull'),
+                            ex('Tue', 'cardio', '15m Treadmill + 15m Bike Z2', 'Zone 2'),
+                            ex('Tue', 'cardio', 'Assault Bike VO2 Intervals', 'Intervals', '5×3m hard'),
+                            ex('Wed', 'resistance', 'Conventional Deadlift', 'Hinge', '5×5 became too taxing by M3'),
+                            ex('Wed', 'resistance', 'Strict Overhead Barbell Press', 'Push'),
+                            ex('Fri', 'corrective', 'Planks & Band Pull-Aparts', 'Mobility'),
+                            ex('Sun', 'corrective', 'Sunday Yoga', 'Mobility')
+                        ],
+                        baselines: [
+                            base('Conventional Deadlift', '2RM', '205 lbs'),
+                            base('Barbell Back Squat', '3RM', '185 lbs'),
+                            base('Strict Overhead Press', '3RM', '110 lbs'),
+                            base('Assault Bike 10s Peak', 'Peak Power', '790 W')
+                        ],
+                        retro: '5×5 deadlifts + VO2 intervals cooked legs by Week 8. Switch 2026 Q1 cardio to short 10s alactic sprints and cap M3 deadlifts at 3×3.'
+                    },
+
+                    '2025_Q3': {
+                        shortLabel: 'Pure Endurance',
+                        resistanceFocus: '100% Light Muscular Endurance (40% Complexes & 20-Rep Supersets)',
+                        cardioFocus: '30m Continuous Tempo Bike (~88% HRmax) + Strides',
+                        pairingRationale: 'All-in stamina experiment without any heavy compound lifts.',
+                        month1: 'Light 4×6 barbell complexes + 15–20 rep full-body supersets.',
+                        month2: '5×6 complexes + 20–25 rep supersets + 30m tempo bike.',
+                        month3: '30m KB swing & burpee AMRAPs + road run strides.',
+                        dayThemes: {
+                            Mon: 'Light Complex + Strides',
+                            Tue: '30m Tempo Bike + PT',
+                            Wed: '20-Rep Supersets',
+                            Thu: 'Zone 2 Jog',
+                            Fri: '30m KB AMRAP',
+                            Sat: 'Rest',
+                            Sun: 'Mobility'
+                        },
+                        exercises: [
+                            ex('Mon', 'resistance', '5-Move Barbell Complex', 'Hinge', 'Light 55 lb only — zero heavy Squat'),
+                            ex('Tue', 'cardio', '30m Continuous Tempo Bike', 'Intervals', '~88% HRmax'),
+                            ex('Tue', 'corrective', 'Shoulder Y-Raises & Calf PT', 'Mobility'),
+                            ex('Wed', 'resistance', 'High-Rep Antagonist Supersets', 'Lunge', '15–25 reps'),
+                            ex('Thu', 'cardio', 'Zone 2 Road Jog', 'Zone 2', '40m'),
+                            ex('Fri', 'resistance', '30m KB Swing & Goblet AMRAP', 'Hinge'),
+                            ex('Sun', 'corrective', 'Yoga & Foam Rolling', 'Mobility')
+                        ],
+                        baselines: [
+                            base('Air Bike 30m Tempo', 'Sustained', '185 W'),
+                            base('5-Move Barbell Complex', '5 Rnds × 6', '55 lbs'),
+                            base('Barbell Back Squat', '3RM', '175 lbs')
+                        ],
+                        retro: "Don't go 100% endurance next year—keep 1–2 heavy compound lifts per week so max strength doesn't drop!"
+                    }
+                }
+            };
+        }
+
+        function loadExampleTrainingData() {
+            const normalized = normalizeWorkspaceData(buildExampleDemoPayload());
+            applyNormalizedDataToState(normalized);
+            state.selectedYear = 2026;
+            state.selectedQuarter = 'Q1';
+            refreshActiveView();
+        }
+
+        // =========================================================================
+        // 4. FIREBASE SYNC, AUTHENTICATION & JSON BACKUP
+        // =========================================================================
+        async function saveDataToFirebase() {
+            if (!state.currentPasscode || state.currentPasscode.toLowerCase() === 'example') return;
+
+            // Prune completely empty quarter shells so Firestore stays lean
+            const cleanQuarters = {};
+            Object.entries(state.quarters).forEach(([k, qObj]) => {
+                if (isQuarterPopulated(qObj)) {
+                    cleanQuarters[k] = qObj;
+                }
+            });
+
+            const payload = {
+                quarters: cleanQuarters,
+                tags: state.tags,
+                hiddenTags: state.hiddenTags,
+                tagColorIndices: state.tagColorIndices
+            };
+
+            try {
+                await setDoc(doc(db, "training_workspaces", state.currentPasscode), payload);
+            } catch (e) {
+                console.error("Error saving to Firebase:", e);
+                window.showToast("Network Error: Could not save training data.");
+            }
+        }
+
+        async function connectWorkspace(code) {
+            const prevSection = state.activeSection || 'quarter';
+            state = createInitialState();
+            state.currentPasscode = code;
+            state.activeSection = prevSection;
+
+            try {
+                localStorage.setItem('juggler_workspace', code);
+            } catch (e) {}
+
+            document.getElementById('workspaceTitle').innerText = 'Workspace: ' + code;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            document.getElementById('appScreen').classList.add('flex');
+
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+
+            if (code.toLowerCase() === 'example') {
+                loadExampleTrainingData();
+                window.switchSection(state.activeSection);
+            } else {
+                unsubscribeSnapshot = onSnapshot(doc(db, "training_workspaces", code), (docSnap) => {
+                    if (docSnap.metadata && docSnap.metadata.hasPendingWrites) return;
+                    // CRITICAL: If doc doesn't exist for real passcode, start completely blank (only default movement tags)
+                    const rawData = docSnap.exists() ? docSnap.data() : { tags: DEFAULT_MOVEMENT_TAGS, quarters: {} };
+                    const normalized = normalizeWorkspaceData(rawData);
+                    applyNormalizedDataToState(normalized);
+                    refreshActiveView();
+                }, (err) => {
+                    console.error("Snapshot error:", err);
+                    window.showToast("Error connecting to training workspace.");
+                });
+                window.switchSection(state.activeSection);
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Loading...';
+            btn.disabled = true;
+
+            const code = document.getElementById('passcodeInput').value.trim();
+            try {
+                await signInAnonymously(auth);
+                connectWorkspace(code);
+            } catch (err) {
+                console.error("Auth error:", err);
+                window.showToast("Failed to authenticate.");
+            } finally {
+                btn.innerHTML = orig;
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            clearPendingTagClick();
+            state = createInitialState();
+            try {
+                localStorage.removeItem('juggler_workspace');
+            } catch (e) {}
+            document.getElementById('gearDropdown').classList.add('hidden');
+            document.getElementById('appScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('flex');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('passcodeInput').value = '';
+        });
+
+        window.toggleGearMenu = function(event) {
+            if (event) event.stopPropagation();
+            document.getElementById('cloneDropdown')?.classList.add('hidden');
+            document.getElementById('gearDropdown').classList.toggle('hidden');
+        };
+
+        window.exportData = function() {
+            document.getElementById('gearDropdown').classList.add('hidden');
+            const cleanQuarters = {};
+            Object.entries(state.quarters).forEach(([k, qObj]) => {
+                if (isQuarterPopulated(qObj)) cleanQuarters[k] = qObj;
+            });
+            const dataStr = JSON.stringify({
+                quarters: cleanQuarters,
+                tags: state.tags,
+                hiddenTags: state.hiddenTags,
+                tagColorIndices: state.tagColorIndices
+            }, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `juggler-training-backup-${getLocalTodayStr()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+
+        window.importData = function(event) {
+            document.getElementById('gearDropdown').classList.add('hidden');
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const normalized = normalizeWorkspaceData(parsed);
+                    applyNormalizedDataToState(normalized);
+                    saveDataToFirebase();
+                    refreshActiveView();
+                    document.getElementById('importFile').value = '';
+                    window.showToast("Training backup imported!");
+                } catch (err) {
+                    window.showToast("Invalid JSON backup file.");
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        // =========================================================================
+        // 5. NAVIGATION, YEAR/QUARTER STEPPING & CLONE WORKFLOW
+        // =========================================================================
+        function clearTransientEditors() {
+            state.editingBlueprintField = null;
+            state.editingDayTheme = null;
+            state.editingCardId = null;
+            state.inlineAddDay = null;
+            state.editingBaselineId = null;
+            state.openHistoryBaselineId = null;
+            state.editingRetro = false;
+            state.isAddingTag = false;
+            state.editingTag = null;
+        }
+
+        window.switchSection = function(sectionId) {
+            clearPendingTagClick();
+            clearTransientEditors();
+            state.activeSection = sectionId;
+
+            const inactiveClass = 'px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-orange-700 hover:bg-white/80 transition-all text-center';
+            const activeClass = 'px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-500/20 transition-all text-center';
+
+            document.getElementById('section-quarter').classList.toggle('hidden', sectionId !== 'quarter');
+            document.getElementById('section-year').classList.toggle('hidden', sectionId !== 'year');
+            document.getElementById('navQuarter').className = sectionId === 'quarter' ? activeClass : inactiveClass;
+            document.getElementById('navYear').className = sectionId === 'year' ? activeClass : inactiveClass;
+
+            refreshActiveView();
+        };
+
+        function refreshActiveView() {
+            if (state.activeSection === 'year') {
+                renderYearOverview();
+            } else {
+                renderQuarterPlan();
+            }
+        }
+
+        window.stepYear = function(delta) {
+            const nextYr = state.selectedYear + delta;
+            if (nextYr < 2020 || nextYr > 2035) return;
+            clearTransientEditors();
+            state.selectedYear = nextYr;
+            refreshActiveView();
+        };
+
+        window.selectYear = function(yr) {
+            clearTransientEditors();
+            state.selectedYear = Number(yr);
+            refreshActiveView();
+        };
+
+        window.selectQuarter = function(q, jumpToQuarterSection = false) {
+            if (!QUARTERS.includes(q)) return;
+            clearTransientEditors();
+            state.selectedQuarter = q;
+            if (jumpToQuarterSection && state.activeSection !== 'quarter') {
+                window.switchSection('quarter');
+                return;
+            }
+            refreshActiveView();
+        };
+
+        window.toggleBlueprintCollapsed = function() {
+            state.blueprintCollapsed = !state.blueprintCollapsed;
+            state.editingBlueprintField = null;
+            renderQuarterPlan();
+        };
+
+        window.toggleCloneMenu = function(event) {
+            if (event) event.stopPropagation();
+            document.getElementById('gearDropdown')?.classList.add('hidden');
+            const menu = document.getElementById('cloneDropdown');
+            if (!menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+                return;
+            }
+
+            const targetKey = activeQuarterKey();
+            document.getElementById('cloneTargetLabel').textContent = `${state.selectedYear} ${state.selectedQuarter}`;
+
+            const populatedKeys = Object.keys(state.quarters)
+                .filter(k => k !== targetKey && isQuarterPopulated(state.quarters[k]))
+                .sort((a, b) => b.localeCompare(a));
+
+            const listEl = document.getElementById('cloneOptionsList');
+            if (populatedKeys.length === 0) {
+                listEl.innerHTML = `<div class="px-4 py-3 text-xs text-gray-400 italic">No other populated quarters available to clone yet.</div>`;
+            } else {
+                listEl.innerHTML = populatedKeys.map(k => {
+                    const [yr, q] = k.split('_');
+                    const qObj = state.quarters[k];
+                    const focusHint = qObj.shortLabel || qObj.resistanceFocus || 'Populated Plan';
+                    return `
+                        <button type="button" onclick="window.initiateCloneFrom('${k}')" class="w-full text-left px-3.5 py-2.5 hover:bg-orange-50 transition-colors flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-gray-800">${escapeHTML(yr)} ${escapeHTML(q)}</div>
+                                <div class="text-[11px] text-gray-500 truncate">${escapeHTML(focusHint)}</div>
+                            </div>
+                            <span class="text-[10px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded shrink-0">${qObj.exercises.length} cards</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+            menu.classList.remove('hidden');
+        };
+
+        window.initiateCloneFrom = function(sourceKey) {
+            document.getElementById('cloneDropdown').classList.add('hidden');
+            const targetKey = activeQuarterKey();
+            const targetObj = state.quarters[targetKey];
+            const hasExistingCardsOrBlueprint = targetObj && (
+                targetObj.exercises.length > 0 ||
+                targetObj.resistanceFocus || targetObj.cardioFocus ||
+                targetObj.month1 || targetObj.month2 || targetObj.month3
+            );
+
+            if (hasExistingCardsOrBlueprint) {
+                state.pendingCloneSourceKey = sourceKey;
+                const [sYr, sQ] = sourceKey.split('_');
+                document.getElementById('cloneConfirmTarget').textContent = `${state.selectedYear} ${state.selectedQuarter}`;
+                document.getElementById('cloneConfirmTarget2').textContent = `${state.selectedYear} ${state.selectedQuarter}`;
+                document.getElementById('cloneConfirmSource').textContent = `${sYr} ${sQ}`;
+                document.getElementById('modalOverlay').classList.remove('hidden');
+                document.getElementById('cloneConfirmModal').classList.remove('hidden');
+            } else {
+                executeCloneQuarter(sourceKey);
+            }
+        };
+
+        window.confirmPendingClone = function() {
+            const srcKey = state.pendingCloneSourceKey;
+            state.pendingCloneSourceKey = null;
+            window.closeModals();
+            if (srcKey) executeCloneQuarter(srcKey);
+        };
+
+        function executeCloneQuarter(sourceKey) {
+            const src = state.quarters[sourceKey];
+            if (!src) return;
+
+            const targetKey = activeQuarterKey();
+            const existingBaselines = state.quarters[targetKey]?.baselines || [];
+            const existingRetro = state.quarters[targetKey]?.retro || '';
+
+            const nowTs = Date.now();
+            state.quarters[targetKey] = {
+                shortLabel: src.shortLabel,
+                resistanceFocus: src.resistanceFocus,
+                cardioFocus: src.cardioFocus,
+                pairingRationale: src.pairingRationale,
+                month1: src.month1,
+                month2: src.month2,
+                month3: src.month3,
+                dayThemes: { ...src.dayThemes },
+                exercises: src.exercises.map((ex, i) => ({
+                    ...ex,
+                    id: `ex_${nowTs}_${i}`
+                })),
+                baselines: existingBaselines,
+                retro: existingRetro
+            };
+
+            saveDataToFirebase();
+            renderQuarterPlan();
+            const [sYr, sQ] = sourceKey.split('_');
+            window.showToast(`Cloned ${sYr} ${sQ} into ${state.selectedYear} ${state.selectedQuarter}`);
+        }
+
+        window.openClearQuarterModal = function() {
+            document.getElementById('gearDropdown').classList.add('hidden');
+            document.getElementById('clearQuarterTargetLabel').textContent = `${state.selectedYear} ${state.selectedQuarter}`;
+            document.getElementById('modalOverlay').classList.remove('hidden');
+            document.getElementById('clearQuarterModal').classList.remove('hidden');
+        };
+
+        window.confirmClearCurrentQuarter = function() {
+            const k = activeQuarterKey();
+            delete state.quarters[k];
+            clearTransientEditors();
+            window.closeModals();
+            saveDataToFirebase();
+            refreshActiveView();
+            window.showToast(`Cleared ${state.selectedYear} ${state.selectedQuarter}`);
+        };
+
+        window.closeModals = function() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('clearQuarterModal').classList.add('hidden');
+            document.getElementById('cloneConfirmModal').classList.add('hidden');
+        };
+
+        // =========================================================================
+        // 6. ZONE A: INLINE MACRO BLUEPRINT EDITING
+        // =========================================================================
+        window.startEditBlueprint = function(fieldKey, event) {
+            if (event) event.stopPropagation();
+            state.editingBlueprintField = fieldKey;
+            renderBlueprintSection();
+
+            setTimeout(() => {
+                const el = document.getElementById('inlineBlueprintEditor');
+                if (el) {
+                    el.focus();
+                    if (el.tagName === 'INPUT') el.select();
+                    else el.setSelectionRange(el.value.length, el.value.length);
+                }
+            }, 15);
+        };
+
+        window.saveBlueprintField = function(fieldKey) {
+            if (state.editingBlueprintField !== fieldKey) return;
+            const el = document.getElementById('inlineBlueprintEditor');
+            if (el) {
+                const qObj = ensureQuarterRecord(activeQuarterKey());
+                qObj[fieldKey] = el.value.trim();
+                saveDataToFirebase();
+            }
+            state.editingBlueprintField = null;
+            renderTopControlStrip();
+            renderBlueprintSection();
+        };
+
+        window.cancelBlueprintField = function() {
+            state.editingBlueprintField = null;
+            renderBlueprintSection();
+        };
+
+        function buildBlueprintBoxHtml({ fieldKey, badgeText, badgeCls, placeholder, multiline = false, currentValue }) {
+            const isEditing = state.editingBlueprintField === fieldKey;
+
+            if (isEditing) {
+                const editorControl = multiline
+                    ? `<textarea id="inlineBlueprintEditor" rows="3"
+                           onblur="window.saveBlueprintField('${fieldKey}')"
+                           onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelBlueprintField();}else if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();this.blur();}"
+                           placeholder="${escapeHTML(placeholder)}"
+                           class="w-full text-xs text-gray-800 bg-white border border-orange-400 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500/25 leading-relaxed resize-none">${escapeHTML(currentValue)}</textarea>
+                       <div class="flex items-center justify-between text-[10px] text-gray-400 mt-1">
+                           <span>Ctrl/Cmd + Enter or click outside to save · Esc to cancel</span>
+                       </div>`
+                    : `<input id="inlineBlueprintEditor" type="text" value="${escapeHTML(currentValue)}"
+                           onblur="window.saveBlueprintField('${fieldKey}')"
+                           onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}else if(event.key==='Escape'){event.preventDefault();window.cancelBlueprintField();}"
+                           placeholder="${escapeHTML(placeholder)}"
+                           class="w-full text-xs font-semibold text-gray-900 bg-white border border-orange-400 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500/25">`;
+
+                return `
+                    <div class="p-3 rounded-xl bg-orange-50/40 border border-orange-300 shadow-sm">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md border ${badgeCls}">${escapeHTML(badgeText)}</span>
+                        </div>
+                        ${editorControl}
+                    </div>
+                `;
+            }
+
+            const hasText = Boolean(currentValue && currentValue.trim());
+            return `
+                <div ondblclick="window.startEditBlueprint('${fieldKey}', event)"
+                     title="Double-click to edit"
+                     class="group p-3 rounded-xl bg-gray-50/70 hover:bg-orange-50/30 border border-gray-200/80 hover:border-orange-200 transition-all cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md border ${badgeCls}">${escapeHTML(badgeText)}</span>
+                            <button type="button" onclick="window.startEditBlueprint('${fieldKey}', event)" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-orange-600 transition-opacity text-[10px]" title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </div>
+                        ${hasText
+                            ? `<p class="text-xs ${multiline ? 'text-gray-700 font-medium leading-relaxed whitespace-pre-line' : 'text-gray-900 font-bold leading-snug'}">${escapeHTML(currentValue)}</p>`
+                            : `<p class="text-xs text-gray-400 italic">${escapeHTML(placeholder)}</p>`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBlueprintSection() {
+            const container = document.getElementById('blueprintContainer');
+            const chevron = document.getElementById('blueprintChevron');
+            if (!container) return;
+
+            const qObj = state.quarters[activeQuarterKey()] || createBlankQuarter();
+
+            if (chevron) {
+                chevron.className = `fa-solid ${state.blueprintCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'} text-[10px] text-gray-400`;
+            }
+
+            if (state.blueprintCollapsed) {
+                const summaryRes = qObj.resistanceFocus || 'No resistance focus set';
+                const summaryCardio = qObj.cardioFocus || 'No cardio focus set';
+                container.innerHTML = `
+                    <div onclick="window.toggleBlueprintCollapsed()" class="bg-white rounded-2xl border border-gray-200 shadow-sm px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:border-orange-300 transition-colors">
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <span class="font-extrabold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md">${state.selectedYear} ${state.selectedQuarter} Blueprint</span>
+                            <span class="font-semibold text-indigo-900"><i class="fa-solid fa-dumbbell text-indigo-500 mr-1"></i>${escapeHTML(summaryRes)}</span>
+                            <span class="text-gray-300">|</span>
+                            <span class="font-semibold text-orange-900"><i class="fa-solid fa-heart-pulse text-orange-500 mr-1"></i>${escapeHTML(summaryCardio)}</span>
+                        </div>
+                        <span class="text-[11px] font-bold text-orange-600">Expand Phases <i class="fa-solid fa-chevron-down ml-1"></i></span>
+                    </div>
+                `;
+                return;
+            }
+
+            const shortLabelEditorHtml = state.editingBlueprintField === 'shortLabel'
+                ? `<input id="inlineBlueprintEditor" type="text" value="${escapeHTML(qObj.shortLabel)}"
+                       maxlength="24"
+                       onblur="window.saveBlueprintField('shortLabel')"
+                       onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}else if(event.key==='Escape'){event.preventDefault();window.cancelBlueprintField();}"
+                       placeholder="Short tag (e.g., Max Strength)"
+                       class="w-40 text-xs font-bold text-orange-800 bg-orange-50 border border-orange-400 rounded-lg px-2 py-0.5 focus:outline-none">`
+                : `<span ondblclick="window.startEditBlueprint('shortLabel', event)"
+                       onclick="window.startEditBlueprint('shortLabel', event)"
+                       title="Click to set short quarter label shown in pill bar"
+                       class="cursor-pointer text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-colors ${qObj.shortLabel ? 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100' : 'bg-gray-50 text-gray-400 border-dashed border-gray-300 hover:text-orange-600 hover:border-orange-300'}">
+                       ${qObj.shortLabel ? escapeHTML(qObj.shortLabel) + ' <i class="fa-solid fa-pen text-[9px] ml-1 opacity-60"></i>' : '+ Quarter Theme Tag'}
+                   </span>`;
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="text-sm font-extrabold text-gray-800 tracking-tight">${state.selectedYear} ${state.selectedQuarter} Macro Blueprint &amp; Monthly Phase Rules</h2>
+                            ${shortLabelEditorHtml}
+                        </div>
+                        <span class="text-[11px] text-gray-400 hidden sm:inline">Double-click any focus or month card to edit inline</span>
+                    </div>
+
+                    <!-- Top Row: Resistance Focus | Cardio Focus | Pairing Rationale -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                        ${buildBlueprintBoxHtml({
+                            fieldKey: 'resistanceFocus',
+                            badgeText: 'Resistance Focus',
+                            badgeCls: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                            placeholder: 'Double-click to set resistance focus (e.g., Max Strength 3–5× 1–5)...',
+                            multiline: false,
+                            currentValue: qObj.resistanceFocus
+                        })}
+                        ${buildBlueprintBoxHtml({
+                            fieldKey: 'cardioFocus',
+                            badgeText: 'Cardio Focus',
+                            badgeCls: 'bg-orange-50 text-orange-700 border-orange-200',
+                            placeholder: 'Double-click to set cardio focus (e.g., Zone 2 + Alactic Sprints)...',
+                            multiline: false,
+                            currentValue: qObj.cardioFocus
+                        })}
+                        ${buildBlueprintBoxHtml({
+                            fieldKey: 'pairingRationale',
+                            badgeText: 'Why This Pairing Works',
+                            badgeCls: 'bg-amber-50 text-amber-800 border-amber-200',
+                            placeholder: 'Double-click to note how these systems complement each other...',
+                            multiline: true,
+                            currentValue: qObj.pairingRationale
+                        })}
+                    </div>
+
+                    <!-- Bottom Row: Month 1 -> Month 2 -> Month 3 Progression Rules -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        ${buildBlueprintBoxHtml({
+                            fieldKey: 'month1',
+                            badgeText: 'Month 1 · Calibration / Base',
+                            badgeCls: 'bg-slate-100 text-slate-700 border-slate-200',
+                            placeholder: 'Double-click to set Month 1 sets/reps, intervals & Week 4 deload...',
+                            multiline: true,
+                            currentValue: qObj.month1
+                        })}
+                        ${buildBlueprintBoxHtml({
+                            fieldKey: 'month2',
+                            badgeText: 'Month 2 · Overload / Build',
+                            badgeCls: 'bg-slate-100 text-slate-700 border-slate-200',
+                            placeholder: 'Double-click to set Month 2 progression & Week 8 deload...',
+                            multiline: true,
+                            currentValue: qObj.month2
+                        })}
+                        ${buildBlueprintBoxHtml({
+                            fieldKey: 'month3',
+                            badgeText: 'Month 3 · Peak & Deload',
+                            badgeCls: 'bg-slate-100 text-slate-700 border-slate-200',
+                            placeholder: 'Double-click to set Month 3 peak targets & end-of-quarter taper...',
+                            multiline: true,
+                            currentValue: qObj.month3
+                        })}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 7. UNIVERSAL TAGS, MODALITY FILTER & DRAG-AND-DROP
+        // =========================================================================
+        function getQuarterTagStats(qObj) {
+            const map = new Map();
+            state.tags.forEach(raw => {
+                const clean = String(raw || '').trim();
+                if (!clean) return;
+                const key = clean.toLowerCase();
+                if (!map.has(key)) map.set(key, { key, label: clean, count: 0 });
+            });
+
+            let untaggedCount = 0;
+            (qObj.exercises || []).forEach(ex => {
+                const clean = String(ex.tag || '').trim();
+                if (!clean) {
+                    untaggedCount++;
+                    return;
+                }
+                const key = clean.toLowerCase();
+                if (!map.has(key)) map.set(key, { key, label: clean, count: 1 });
+                else map.get(key).count++;
+            });
+
+            return { tags: [...map.values()], untaggedCount };
+        }
+
+        function isTagHidden(tagRaw) {
+            const clean = String(tagRaw || '').trim();
+            const key = clean ? clean.toLowerCase() : UNTAGGED_KEY;
+            return state.hiddenTags.includes(key);
+        }
+
+        function isExerciseVisible(ex) {
+            if (state.modalityFilter !== 'all' && ex.modality !== state.modalityFilter) return false;
+            if (isTagHidden(ex.tag)) return false;
+            return true;
+        }
+
+        function ensureTagRegisteredAndVisible(tagRaw) {
+            const clean = String(tagRaw || '').trim();
+            const key = clean ? clean.toLowerCase() : UNTAGGED_KEY;
+            if (clean) {
+                allocateTagColorIndex(clean, state.tagColorIndices);
+                const exists = state.tags.some(t => t.trim().toLowerCase() === key);
+                if (!exists) state.tags.push(clean);
+            }
+            state.hiddenTags = state.hiddenTags.filter(h => h !== key);
+        }
+
+        window.setModalityFilter = function(mod) {
+            state.modalityFilter = state.modalityFilter === mod && mod !== 'all' ? 'all' : mod;
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        window.handleTagPillClick = function(tagLabel, event) {
+            if (event) event.stopPropagation();
+            const clean = String(tagLabel || '').trim();
+            if (!clean || clean === UNTAGGED_KEY) {
+                window.toggleTagVisibility(UNTAGGED_KEY);
+                return;
+            }
+            const key = clean.toLowerCase();
+
+            if (pendingTagPillClick && pendingTagPillClick.key === key) {
+                clearPendingTagClick();
+                window.startEditingTag(clean);
+                return;
+            }
+            if (pendingTagPillClick) {
+                const prev = pendingTagPillClick.label;
+                clearPendingTagClick();
+                window.toggleTagVisibility(prev);
+            }
+            pendingTagPillClick = {
+                key,
+                label: clean,
+                timer: setTimeout(() => {
+                    pendingTagPillClick = null;
+                    window.toggleTagVisibility(clean);
+                }, 230)
+            };
+        };
+
+        window.handleTagPillDblClick = function(tagLabel, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const clean = String(tagLabel || '').trim();
+            if (!clean || clean === UNTAGGED_KEY) return;
+            clearPendingTagClick();
+            window.startEditingTag(clean);
+        };
+
+        window.toggleTagVisibility = function(tagKeyOrLabel) {
+            const key = String(tagKeyOrLabel || '').trim().toLowerCase();
+            if (!key) return;
+            if (state.hiddenTags.includes(key)) {
+                state.hiddenTags = state.hiddenTags.filter(h => h !== key);
+            } else {
+                state.hiddenTags.push(key);
+            }
+            saveDataToFirebase();
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        window.toggleAllTags = function(hideAll) {
+            const qObj = state.quarters[activeQuarterKey()] || createBlankQuarter();
+            if (hideAll) {
+                const { tags, untaggedCount } = getQuarterTagStats(qObj);
+                const allKeys = tags.map(t => t.key);
+                if (untaggedCount > 0) allKeys.push(UNTAGGED_KEY);
+                state.hiddenTags = allKeys;
+            } else {
+                state.hiddenTags = [];
+            }
+            saveDataToFirebase();
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        window.startEditingTag = function(tagLabel) {
+            const clean = String(tagLabel || '').trim();
+            if (!clean || clean === UNTAGGED_KEY || state.editingTag === clean) return;
+            clearPendingTagClick();
+            state.isAddingTag = false;
+            state.editingTag = clean;
+            renderTagBar();
+            setTimeout(() => {
+                const inp = document.getElementById('inlineEditTagInput');
+                if (inp) { inp.focus(); inp.select(); }
+            }, 20);
+        };
+
+        window.cancelEditTag = function() {
+            state.editingTag = null;
+            renderTagBar();
+        };
+
+        window.submitEditTag = function(e) {
+            if (e) e.preventDefault();
+            const oldLabel = state.editingTag;
+            if (!oldLabel) return;
+            const inp = document.getElementById('inlineEditTagInput');
+            const newLabel = inp ? inp.value.trim() : '';
+            state.editingTag = null;
+
+            if (newLabel && newLabel !== oldLabel) {
+                const oldKey = oldLabel.toLowerCase();
+                const newKey = newLabel.toLowerCase();
+                const targetAlreadyExists = oldKey !== newKey && state.tags.some(t => t.toLowerCase() === newKey);
+
+                if (targetAlreadyExists) {
+                    state.tags = state.tags
+                        .filter(t => t.toLowerCase() !== oldKey)
+                        .map(t => t.toLowerCase() === newKey ? newLabel : t);
+                } else {
+                    state.tags = state.tags.map(t => t.toLowerCase() === oldKey ? newLabel : t);
+                }
+
+                Object.values(state.quarters).forEach(qObj => {
+                    qObj.exercises.forEach(ex => {
+                        if (ex.tag.trim().toLowerCase() === oldKey) ex.tag = newLabel;
+                    });
+                });
+
+                if (oldKey !== newKey) {
+                    if (!targetAlreadyExists && typeof state.tagColorIndices[oldKey] === 'number') {
+                        state.tagColorIndices[newKey] = state.tagColorIndices[oldKey];
+                    }
+                    delete state.tagColorIndices[oldKey];
+                    const wasHidden = state.hiddenTags.includes(oldKey);
+                    state.hiddenTags = state.hiddenTags.filter(h => h !== oldKey);
+                    if (wasHidden && !targetAlreadyExists && !state.hiddenTags.includes(newKey)) {
+                        state.hiddenTags.push(newKey);
+                    }
+                }
+                saveDataToFirebase();
+            }
+            refreshTagDatalist();
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        window.deleteEditingTag = function(event) {
+            if (event) { event.preventDefault(); event.stopPropagation(); }
+            const targetLabel = state.editingTag;
+            if (!targetLabel) return;
+            const key = targetLabel.trim().toLowerCase();
+
+            state.editingTag = null;
+            state.tags = state.tags.filter(t => t.trim().toLowerCase() !== key);
+            state.hiddenTags = state.hiddenTags.filter(h => h !== key);
+            delete state.tagColorIndices[key];
+
+            let clearedCount = 0;
+            Object.values(state.quarters).forEach(qObj => {
+                qObj.exercises.forEach(ex => {
+                    if (ex.tag.trim().toLowerCase() === key) {
+                        ex.tag = '';
+                        clearedCount++;
+                    }
+                });
+            });
+
+            if (clearedCount > 0) ensureTagRegisteredAndVisible('');
+            saveDataToFirebase();
+            refreshTagDatalist();
+            renderTagBar();
+            renderDayStackBoard();
+            window.showToast(`Deleted tag "${targetLabel}"`);
+        };
+
+        window.showNewTagInput = function() {
+            clearPendingTagClick();
+            state.editingTag = null;
+            state.isAddingTag = true;
+            renderTagBar();
+            setTimeout(() => {
+                const inp = document.getElementById('inlineNewTagInput');
+                if (inp) inp.focus();
+            }, 20);
+        };
+
+        window.cancelNewTag = function() {
+            state.isAddingTag = false;
+            renderTagBar();
+        };
+
+        window.submitNewTag = function(e) {
+            if (e) e.preventDefault();
+            if (!state.isAddingTag) return;
+            const inp = document.getElementById('inlineNewTagInput');
+            const val = inp ? inp.value.trim() : '';
+            state.isAddingTag = false;
+            if (val) {
+                ensureTagRegisteredAndVisible(val);
+                saveDataToFirebase();
+            }
+            refreshTagDatalist();
+            renderTagBar();
+        };
+
+        function refreshTagDatalist() {
+            const dl = document.getElementById('trainingTagSuggestions');
+            if (!dl) return;
+            const qObj = state.quarters[activeQuarterKey()] || createBlankQuarter();
+            const { tags } = getQuarterTagStats(qObj);
+            dl.innerHTML = tags.map(t => `<option value="${escapeHTML(t.label)}">`).join('');
+        }
+
+        function renderTagBar() {
+            const container = document.getElementById('trainingGlobalTagBar');
+            if (!container) return;
+
+            const qObj = state.quarters[activeQuarterKey()] || createBlankQuarter();
+            const { tags, untaggedCount } = getQuarterTagStats(qObj);
+            const editingKey = state.editingTag ? state.editingTag.trim().toLowerCase() : null;
+            const hasAnyExercises = qObj.exercises.length > 0;
+
+            let pillsHtml = '';
+            tags.forEach(t => {
+                const theme = getTagColor(t.label);
+                if (editingKey && t.key === editingKey) {
+                    pillsHtml += `
+                        <form onsubmit="window.submitEditTag(event)"
+                              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-2 ${theme.border} bg-white shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full ${theme.dot} shrink-0"></span>
+                            <input id="inlineEditTagInput" type="text" value="${escapeHTML(t.label)}"
+                                   onblur="if(window._skipTagBlur){window._skipTagBlur=false;return;}window.submitEditTag(null)"
+                                   onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelEditTag();}"
+                                   class="w-24 px-1 py-0 text-[11px] font-bold text-gray-800 bg-transparent focus:outline-none">
+                            <button type="submit" onmousedown="event.preventDefault()" class="text-orange-600 hover:text-orange-800 text-[10px] px-1" title="Save">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button type="button" onmousedown="window._skipTagBlur=true;event.preventDefault()" onclick="window.deleteEditingTag(event)" class="text-red-500 hover:text-red-700 text-[10px] px-1" title="Delete tag">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                            <button type="button" onmousedown="window._skipTagBlur=true;event.preventDefault()" onclick="window.cancelEditTag()" class="text-gray-400 hover:text-gray-600 text-[10px] px-0.5" title="Cancel">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </form>
+                    `;
+                    return;
+                }
+
+                const hidden = isTagHidden(t.label);
+                const isZeroLagging = hasAnyExercises && t.count === 0;
+                const pillStyle = hidden
+                    ? 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300 hover:text-gray-600'
+                    : `${theme.bg} ${theme.text} ${theme.border} shadow-sm`;
+
+                const countBadgeHtml = isZeroLagging
+                    ? `<span class="text-[9px] font-extrabold px-1 rounded bg-amber-100 text-amber-800 ring-1 ring-amber-400/70" title="0 exercises tagged '${escapeHTML(t.label)}' in this quarter">0</span>`
+                    : `<span class="text-[9px] opacity-75">${t.count}</span>`;
+
+                pillsHtml += `
+                    <div draggable="true"
+                         data-tag="${escapeHTML(t.label)}"
+                         ondragstart="window.handleTagDragStart(event, this.dataset.tag)"
+                         ondragend="window.handleTagDragEnd(event)"
+                         onclick="window.handleTagPillClick(this.dataset.tag, event)"
+                         ondblclick="window.handleTagPillDblClick(this.dataset.tag, event)"
+                         ondragover="window.handleDragOver(event)"
+                         ondrop="window.dropExerciseOnGlobalTag(event, this.dataset.tag)"
+                         class="training-tag-pill inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
+                         title="Click to filter, double-click to rename/delete, or drag onto any exercise card">
+                        <span class="w-1.5 h-1.5 rounded-full ${theme.dot} ${hidden ? 'opacity-45' : ''} shrink-0"></span>
+                        <span class="${hidden ? 'line-through decoration-gray-300' : ''}">${escapeHTML(t.label)}</span>
+                        ${countBadgeHtml}
+                    </div>
+                `;
+            });
+
+            if (untaggedCount > 0 && tags.length > 0) {
+                const hidden = isTagHidden('');
+                const pillStyle = hidden
+                    ? 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300'
+                    : 'bg-gray-200/80 text-gray-700 border-gray-300';
+                pillsHtml += `
+                    <div draggable="true"
+                         data-tag="${UNTAGGED_KEY}"
+                         ondragstart="window.handleTagDragStart(event, this.dataset.tag)"
+                         ondragend="window.handleTagDragEnd(event)"
+                         onclick="window.toggleTagVisibility(this.dataset.tag)"
+                         ondragover="window.handleDragOver(event)"
+                         ondrop="window.dropExerciseOnGlobalTag(event, this.dataset.tag)"
+                         class="training-tag-pill inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
+                         title="Click to toggle untagged exercises (or drag onto a card to clear its tag)">
+                        <span class="${hidden ? 'line-through' : ''}">Untagged</span>
+                        <span class="text-[9px] opacity-70">${untaggedCount}</span>
+                    </div>
+                `;
+            }
+
+            const totalToggleGroups = tags.length + (untaggedCount > 0 && tags.length > 0 ? 1 : 0);
+            const anyVisible = tags.some(t => !isTagHidden(t.label)) || (untaggedCount > 0 && !isTagHidden(''));
+
+            const addTagControlHtml = state.isAddingTag
+                ? `<form onsubmit="window.submitNewTag(event)" class="inline-flex items-center gap-1">
+                       <input id="inlineNewTagInput" type="text" placeholder="New tag..."
+                              onblur="window.submitNewTag(null)"
+                              onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelNewTag();}"
+                              class="w-24 px-2.5 py-0.5 text-[10px] font-semibold bg-white border border-orange-400 rounded-full focus:outline-none focus:ring-1 focus:ring-orange-500">
+                       <button type="submit" onmousedown="event.preventDefault()" class="text-orange-600 hover:text-orange-800 text-[10px] px-1"><i class="fa-solid fa-check"></i></button>
+                       <button type="button" onmousedown="event.preventDefault()" onclick="window.cancelNewTag()" class="text-gray-400 hover:text-gray-600 text-[10px] px-0.5"><i class="fa-solid fa-xmark"></i></button>
+                   </form>`
+                : `<button type="button" onclick="window.showNewTagInput()" class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-dashed border-orange-400 text-orange-700 hover:bg-orange-50 transition-colors">
+                       + Tag
+                   </button>
+                   ${totalToggleGroups >= 2 ? `
+                       <button type="button" onclick="window.toggleAllTags(${anyVisible})" class="text-[10px] font-semibold text-orange-700 hover:text-orange-900 px-1.5 py-0.5 transition-colors">
+                           ${anyVisible ? 'Hide All' : 'Show All'}
+                       </button>
+                   ` : ''}`;
+
+            const modCounts = {
+                all: qObj.exercises.length,
+                resistance: qObj.exercises.filter(x => x.modality === 'resistance').length,
+                cardio: qObj.exercises.filter(x => x.modality === 'cardio').length,
+                corrective: qObj.exercises.filter(x => x.modality === 'corrective').length
+            };
+
+            const modPills = [
+                { id: 'all', label: 'All', activeCls: 'bg-gray-800 text-white border-gray-800', idleCls: 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100' },
+                { id: 'resistance', label: 'Resistance', dot: 'bg-indigo-500', activeCls: 'bg-indigo-600 text-white border-indigo-600', idleCls: 'bg-indigo-50/70 text-indigo-800 border-indigo-200 hover:bg-indigo-100' },
+                { id: 'cardio', label: 'Cardio', dot: 'bg-orange-500', activeCls: 'bg-orange-600 text-white border-orange-600', idleCls: 'bg-orange-50/70 text-orange-800 border-orange-200 hover:bg-orange-100' },
+                { id: 'corrective', label: 'Corrective', dot: 'bg-teal-500', activeCls: 'bg-teal-600 text-white border-teal-600', idleCls: 'bg-teal-50/70 text-teal-800 border-teal-200 hover:bg-teal-100' }
+            ].map(m => {
+                const isAct = state.modalityFilter === m.id;
+                return `
+                    <button type="button" onclick="window.setModalityFilter('${m.id}')"
+                            class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg border transition-all ${isAct ? m.activeCls + ' shadow-sm' : m.idleCls}">
+                        ${m.dot ? `<span class="w-1.5 h-1.5 rounded-full ${isAct ? 'bg-white' : m.dot}"></span>` : ''}
+                        <span>${m.label}</span>
+                        <span class="text-[9px] opacity-80">${modCounts[m.id]}</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="global-tag-bar bg-white px-3 py-2 rounded-xl border border-gray-200 shadow-sm w-full flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mr-1 flex items-center gap-1 select-none" title="Click tags to filter, double-click to rename/delete, or drag onto cards">
+                            <i class="fa-solid fa-tags text-orange-500"></i> Patterns
+                        </span>
+                        ${pillsHtml}
+                        ${addTagControlHtml}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1 pl-2 border-l border-gray-100">
+                        ${modPills}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Drag-and-Drop Handlers (Exercises & Tags)
+        window.handleDragOver = function(e) {
+            e.preventDefault();
+        };
+
+        window.handleExerciseDragStart = function(e, exId) {
+            activeDragContext = { type: 'exercise', id: String(exId) };
+            e.currentTarget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        };
+
+        window.handleExerciseDragEnd = function(e) {
+            e.currentTarget.classList.remove('dragging');
+            document.querySelectorAll('.day-drop-active').forEach(el => el.classList.remove('day-drop-active'));
+            document.querySelectorAll('.tag-drop-target').forEach(el => el.classList.remove('tag-drop-target'));
+            activeDragContext = null;
+        };
+
+        window.handleTagDragStart = function(e, tagLabel) {
+            clearPendingTagClick();
+            activeDragContext = { type: 'tag', tag: tagLabel };
+            e.dataTransfer.setData('text/plain', tagLabel);
+            e.dataTransfer.effectAllowed = 'copyMove';
+            e.currentTarget.classList.add('opacity-50', 'scale-95');
+        };
+
+        window.handleTagDragEnd = function(e) {
+            e.currentTarget.classList.remove('opacity-50', 'scale-95');
+            document.querySelectorAll('.tag-drop-target').forEach(el => el.classList.remove('tag-drop-target'));
+            activeDragContext = null;
+        };
+
+        window.handleCardTagDragOver = function(e) {
+            if (activeDragContext && activeDragContext.type === 'tag') {
+                e.preventDefault();
+                e.stopPropagation();
+                e.dataTransfer.dropEffect = 'copy';
+                e.currentTarget.classList.add('tag-drop-target');
+            }
+        };
+
+        window.handleCardTagDragLeave = function(e) {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+                e.currentTarget.classList.remove('tag-drop-target');
+            }
+        };
+
+        window.handleCardTagDrop = function(e, exId) {
+            e.currentTarget.classList.remove('tag-drop-target');
+            if (!activeDragContext || activeDragContext.type !== 'tag') return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            const item = qObj.exercises.find(x => String(x.id) === String(exId));
+            if (!item) return;
+
+            item.tag = activeDragContext.tag === UNTAGGED_KEY ? '' : activeDragContext.tag;
+            ensureTagRegisteredAndVisible(item.tag);
+
+            activeDragContext = null;
+            saveDataToFirebase();
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        window.dropExerciseOnGlobalTag = function(e, tagLabel) {
+            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            const item = qObj.exercises.find(x => String(x.id) === activeDragContext.id);
+            if (!item) return;
+
+            item.tag = tagLabel === UNTAGGED_KEY ? '' : tagLabel;
+            ensureTagRegisteredAndVisible(item.tag);
+
+            activeDragContext = null;
+            saveDataToFirebase();
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        function calculateDragDropTarget(container, mouseY, itemSelector) {
+            const draggableElements = [...container.querySelectorAll(`${itemSelector}:not(.dragging)`)];
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = mouseY - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset, element: child };
+                }
+                return closest;
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        window.handleDayColumnDragOver = function(e) {
+            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
+            e.preventDefault();
+            e.currentTarget.classList.add('day-drop-active');
+        };
+
+        window.handleDayColumnDragLeave = function(e) {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+                e.currentTarget.classList.remove('day-drop-active');
+            }
+        };
+
+        window.dropExerciseInDay = function(e) {
+            e.currentTarget.classList.remove('day-drop-active');
+            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
+            e.preventDefault();
+
+            const column = e.currentTarget;
+            const targetDay = column.dataset.day;
+            if (!DAYS.includes(targetDay)) return;
+
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            const item = qObj.exercises.find(x => String(x.id) === activeDragContext.id);
+            if (!item) return;
+
+            const afterElement = calculateDragDropTarget(column, e.clientY, '.exercise-card');
+            item.day = targetDay;
+
+            const dayItems = qObj.exercises
+                .filter(x => x.day === targetDay && String(x.id) !== activeDragContext.id)
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+            if (afterElement) {
+                const insertIndex = dayItems.findIndex(x => String(x.id) === String(afterElement.dataset.id));
+                if (insertIndex > -1) dayItems.splice(insertIndex, 0, item);
+                else dayItems.push(item);
+            } else {
+                dayItems.push(item);
+            }
+
+            dayItems.forEach((x, idx) => { x.order = idx; });
+
+            activeDragContext = null;
+            saveDataToFirebase();
+            renderDayStackBoard();
+        };
+
+        // =========================================================================
+        // 8. ZONE B: 7-COLUMN DAY STACK & EXERCISE CRUD
+        // =========================================================================
+        document.getElementById('formQuickExercise').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInp = document.getElementById('quickExName');
+            const cueInp = document.getElementById('quickExCue');
+            const dayInp = document.getElementById('quickExDay');
+            const modInp = document.getElementById('quickExModality');
+            const tagInp = document.getElementById('quickExTag');
+
+            const name = nameInp.value.trim();
+            if (!name) return;
+
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            const day = dayInp.value;
+            const modality = modInp.value;
+            const tag = tagInp.value.trim();
+            const cue = cueInp.value.trim();
+
+            ensureTagRegisteredAndVisible(tag);
+            if (state.modalityFilter !== 'all' && state.modalityFilter !== modality) {
+                state.modalityFilter = 'all';
+            }
+
+            qObj.exercises.push({
+                id: 'ex_' + Date.now(),
+                name,
+                cue,
+                day,
+                modality,
+                tag,
+                order: qObj.exercises.filter(x => x.day === day).length
+            });
+
+            nameInp.value = '';
+            cueInp.value = '';
+            tagInp.value = '';
+            saveDataToFirebase();
+            renderTopControlStrip();
+            refreshTagDatalist();
+            renderTagBar();
+            renderDayStackBoard();
+        });
+
+        window.openInlineColumnAdd = function(day) {
+            state.inlineAddDay = day;
+            state.editingCardId = null;
+            renderDayStackBoard();
+            setTimeout(() => {
+                const inp = document.getElementById(`colAddName_${day}`);
+                if (inp) inp.focus();
+            }, 15);
+        };
+
+        window.cancelInlineColumnAdd = function() {
+            state.inlineAddDay = null;
+            renderDayStackBoard();
+        };
+
+        window.submitInlineColumnAdd = function(e, day) {
+            e.preventDefault();
+            const nameInp = document.getElementById(`colAddName_${day}`);
+            const modInp = document.getElementById(`colAddMod_${day}`);
+            const cueInp = document.getElementById(`colAddCue_${day}`);
+            const name = nameInp ? nameInp.value.trim() : '';
+            if (!name) {
+                window.cancelInlineColumnAdd();
+                return;
+            }
+            const modality = modInp ? modInp.value : 'resistance';
+            const cue = cueInp ? cueInp.value.trim() : '';
+
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            ensureTagRegisteredAndVisible('');
+            if (state.modalityFilter !== 'all' && state.modalityFilter !== modality) {
+                state.modalityFilter = 'all';
+            }
+
+            qObj.exercises.push({
+                id: 'ex_' + Date.now(),
+                name,
+                cue,
+                day,
+                modality,
+                tag: '',
+                order: qObj.exercises.filter(x => x.day === day).length
+            });
+
+            state.inlineAddDay = day;
+            saveDataToFirebase();
+            renderTopControlStrip();
+            renderTagBar();
+            renderDayStackBoard();
+            setTimeout(() => {
+                const nextInp = document.getElementById(`colAddName_${day}`);
+                if (nextInp) nextInp.focus();
+            }, 15);
+        };
+
+        window.cycleExerciseModality = function(exId, event) {
+            if (event) event.stopPropagation();
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            const ex = qObj.exercises.find(x => String(x.id) === String(exId));
+            if (!ex) return;
+            ex.modality = MODALITY_META[ex.modality]?.next || 'resistance';
+            saveDataToFirebase();
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        window.clearExerciseTag = function(exId, event) {
+            if (event) event.stopPropagation();
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            const ex = qObj.exercises.find(x => String(x.id) === String(exId));
+            if (!ex) return;
+            ex.tag = '';
+            ensureTagRegisteredAndVisible('');
+            saveDataToFirebase();
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        window.deleteExerciseCard = function(exId, event) {
+            if (event) event.stopPropagation();
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            qObj.exercises = qObj.exercises.filter(x => String(x.id) !== String(exId));
+            if (state.editingCardId === exId) state.editingCardId = null;
+            saveDataToFirebase();
+            renderTopControlStrip();
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        window.startEditExerciseCard = function(exId, event) {
+            if (event && (event.target.closest('button') || event.target.closest('.ex-tag-badge'))) return;
+            state.editingCardId = exId;
+            state.inlineAddDay = null;
+            renderDayStackBoard();
+            setTimeout(() => {
+                const inp = document.getElementById(`editExName_${exId}`);
+                if (inp) { inp.focus(); inp.select(); }
+            }, 15);
+        };
+
+        window.cancelEditExerciseCard = function() {
+            state.editingCardId = null;
+            renderDayStackBoard();
+        };
+
+        window.saveEditExerciseCard = function(e, exId) {
+            if (e) e.preventDefault();
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            const ex = qObj.exercises.find(x => String(x.id) === String(exId));
+            if (!ex) return;
+
+            const nameInp = document.getElementById(`editExName_${exId}`);
+            const cueInp = document.getElementById(`editExCue_${exId}`);
+            const tagInp = document.getElementById(`editExTag_${exId}`);
+
+            const newName = nameInp ? nameInp.value.trim() : '';
+            if (newName) ex.name = newName;
+            if (cueInp) ex.cue = cueInp.value.trim();
+            if (tagInp) {
+                ex.tag = tagInp.value.trim();
+                ensureTagRegisteredAndVisible(ex.tag);
+            }
+
+            state.editingCardId = null;
+            saveDataToFirebase();
+            refreshTagDatalist();
+            renderTagBar();
+            renderDayStackBoard();
+        };
+
+        // Day Theme Subtitle Inline Edit
+        window.startEditDayTheme = function(day, event) {
+            if (event) event.stopPropagation();
+            state.editingDayTheme = day;
+            renderDayStackBoard();
+            setTimeout(() => {
+                const inp = document.getElementById(`dayThemeInput_${day}`);
+                if (inp) { inp.focus(); inp.select(); }
+            }, 15);
+        };
+
+        window.saveDayTheme = function(day) {
+            if (state.editingDayTheme !== day) return;
+            const inp = document.getElementById(`dayThemeInput_${day}`);
+            if (inp) {
+                const qObj = ensureQuarterRecord(activeQuarterKey());
+                qObj.dayThemes[day] = inp.value.trim();
+                saveDataToFirebase();
+            }
+            state.editingDayTheme = null;
+            renderDayStackBoard();
+        };
+
+        window.cancelDayTheme = function() {
+            state.editingDayTheme = null;
+            renderDayStackBoard();
+        };
+
+        function renderDayStackBoard() {
+            const board = document.getElementById('weeklyDayStackBoard');
+            if (!board) return;
+
+            const qObj = state.quarters[activeQuarterKey()] || createBlankQuarter();
+
+            board.innerHTML = DAYS.map(day => {
+                const allDayCards = (qObj.exercises || [])
+                    .filter(ex => ex.day === day)
+                    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+                const visibleDayCards = allDayCards.filter(isExerciseVisible);
+                const countText = visibleDayCards.length !== allDayCards.length
+                    ? `${visibleDayCards.length}/${allDayCards.length}`
+                    : `${allDayCards.length}`;
+
+                const dayTheme = (qObj.dayThemes && qObj.dayThemes[day]) || '';
+                const isEditingTheme = state.editingDayTheme === day;
+
+                const themeSubtitleHtml = isEditingTheme
+                    ? `<input id="dayThemeInput_${day}" type="text" value="${escapeHTML(dayTheme)}"
+                           onblur="window.saveDayTheme('${day}')"
+                           onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}else if(event.key==='Escape'){event.preventDefault();window.cancelDayTheme();}"
+                           placeholder="e.g., Max Strength A · 60m"
+                           class="mt-1 w-full text-[11px] font-semibold text-gray-800 bg-white border border-orange-400 rounded px-1.5 py-0.5 focus:outline-none">`
+                    : `<div ondblclick="window.startEditDayTheme('${day}', event)"
+                            onclick="window.startEditDayTheme('${day}', event)"
+                            title="Click or double-click to set session focus / duration"
+                            class="mt-0.5 text-[11px] font-medium truncate cursor-pointer transition-colors ${dayTheme ? 'text-gray-500 hover:text-orange-700' : 'text-gray-300 italic hover:text-orange-500'}">
+                            ${dayTheme ? escapeHTML(dayTheme) : '+ Session theme'}
+                       </div>`;
+
+                const cardsHtml = visibleDayCards.map(ex => {
+                    const mod = MODALITY_META[ex.modality] || MODALITY_META.resistance;
+
+                    if (state.editingCardId === ex.id) {
+                        return `
+                            <form onsubmit="window.saveEditExerciseCard(event, '${escapeHTML(ex.id)}')"
+                                  onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelEditExerciseCard();}"
+                                  class="bg-white p-2.5 rounded-xl shadow-md border-2 border-orange-400 border-l-4 ${mod.borderAccent} space-y-2">
+                                <input id="editExName_${escapeHTML(ex.id)}" type="text" required value="${escapeHTML(ex.name)}"
+                                       placeholder="Exercise name"
+                                       class="w-full text-xs font-bold text-gray-900 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 focus:bg-white focus:outline-none focus:border-orange-500">
+                                <textarea id="editExCue_${escapeHTML(ex.id)}" rows="2" placeholder="Optional cue, exception or circuit list..."
+                                          onkeydown="if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();window.saveEditExerciseCard(event, '${escapeHTML(ex.id)}');}"
+                                          class="w-full text-[11px] text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 focus:bg-white focus:outline-none focus:border-orange-500 resize-none">${escapeHTML(ex.cue)}</textarea>
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <input id="editExTag_${escapeHTML(ex.id)}" type="text" list="trainingTagSuggestions" value="${escapeHTML(ex.tag)}"
+                                           placeholder="Tag (opt)"
+                                           class="flex-1 min-w-0 text-[10px] font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 focus:bg-white focus:outline-none">
+                                    <button type="button" onclick="window.cancelEditExerciseCard()" class="px-2 py-1 text-[10px] font-bold text-gray-500 hover:bg-gray-100 rounded-lg">Cancel</button>
+                                    <button type="submit" class="px-2.5 py-1 text-[10px] font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-lg shadow-sm">Save</button>
+                                </div>
+                            </form>
+                        `;
+                    }
+
+                    let tagPillHtml = '';
+                    if (ex.tag) {
+                        const theme = getTagColor(ex.tag);
+                        tagPillHtml = `
+                            <span class="ex-tag-badge group/tag inline-flex items-center gap-0.5 text-[9px] font-bold ${theme.bg} ${theme.text} border ${theme.border} px-1.5 py-0.2 rounded uppercase tracking-wider shrink-0">
+                                <span>${escapeHTML(ex.tag)}</span>
+                                <button type="button" onclick="window.clearExerciseTag('${escapeHTML(ex.id)}', event)" class="hidden group-hover/tag:inline-block opacity-60 hover:opacity-100 leading-none ml-0.5" title="Clear tag">&times;</button>
+                            </span>
+                        `;
+                    }
+
+                    return `
+                        <div data-id="${escapeHTML(ex.id)}"
+                             draggable="true"
+                             ondblclick="window.startEditExerciseCard('${escapeHTML(ex.id)}', event)"
+                             ondragstart="window.handleExerciseDragStart(event, '${escapeHTML(ex.id)}')"
+                             ondragend="window.handleExerciseDragEnd(event)"
+                             ondragover="window.handleCardTagDragOver(event)"
+                             ondragleave="window.handleCardTagDragLeave(event)"
+                             ondrop="window.handleCardTagDrop(event, '${escapeHTML(ex.id)}')"
+                             title="Double-click to edit · Drag to reorder or move days · Click ${mod.short} to cycle modality"
+                             class="exercise-card group bg-white px-2.5 py-2 rounded-xl shadow-sm border border-gray-100 border-l-4 ${mod.borderAccent} hover:border-gray-300 hover:shadow transition-all duration-150">
+                            <div class="flex items-start gap-1.5">
+                                <button type="button"
+                                        onclick="window.cycleExerciseModality('${escapeHTML(ex.id)}', event)"
+                                        title="Modality: ${mod.label} (click to cycle R → C → M)"
+                                        class="mt-0.5 w-4 h-4 rounded text-[9px] font-extrabold border flex items-center justify-center shrink-0 transition-colors ${mod.badgeCls}">
+                                    ${mod.short}
+                                </button>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-start justify-between gap-1">
+                                        <span class="text-xs font-bold text-gray-800 leading-snug break-words select-none">${escapeHTML(ex.name)}</span>
+                                        <button type="button" onclick="window.deleteExerciseCard('${escapeHTML(ex.id)}', event)" class="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-opacity px-1 -mr-1 rounded leading-none shrink-0" title="Delete">
+                                            <i class="fa-solid fa-xmark text-[11px]"></i>
+                                        </button>
+                                    </div>
+                                    ${tagPillHtml ? `<div class="mt-1 flex flex-wrap gap-1">${tagPillHtml}</div>` : ''}
+                                    ${ex.cue ? `<div class="text-[11px] text-gray-500 leading-snug mt-1 whitespace-pre-line break-words">${escapeHTML(ex.cue)}</div>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const inlineAddFormHtml = state.inlineAddDay === day
+                    ? `<form onsubmit="window.submitInlineColumnAdd(event, '${day}')"
+                             onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelInlineColumnAdd();}"
+                             class="bg-white p-2 rounded-xl border border-orange-300 shadow-sm space-y-1.5 mt-1">
+                           <input id="colAddName_${day}" type="text" placeholder="Exercise name..." required
+                                  class="w-full text-xs font-semibold text-gray-800 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 focus:bg-white focus:outline-none focus:border-orange-500">
+                           <input id="colAddCue_${day}" type="text" placeholder="Optional cue..."
+                                  class="w-full text-[11px] text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 focus:bg-white focus:outline-none">
+                           <div class="flex items-center justify-between gap-1">
+                               <select id="colAddMod_${day}" class="text-[10px] font-bold text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-1.5 py-1 focus:outline-none">
+                                   <option value="resistance">R · Resistance</option>
+                                   <option value="cardio">C · Cardio</option>
+                                   <option value="corrective">M · Corrective</option>
+                               </select>
+                               <div class="flex items-center gap-1">
+                                   <button type="button" onclick="window.cancelInlineColumnAdd()" class="px-2 py-1 text-[10px] font-bold text-gray-400 hover:text-gray-600">Done</button>
+                                   <button type="submit" class="px-2.5 py-1 text-[10px] font-bold bg-orange-600 text-white rounded-lg">Add</button>
+                               </div>
+                           </div>
+                       </form>`
+                    : `<button type="button" onclick="window.openInlineColumnAdd('${day}')"
+                               class="mt-1 w-full py-1.5 rounded-lg text-[11px] font-bold text-gray-400 hover:text-orange-700 hover:bg-orange-50/70 border border-transparent hover:border-dashed hover:border-orange-300 transition-all">
+                           + Add
+                       </button>`;
+
+                const emptyHint = visibleDayCards.length === 0
+                    ? `<div class="text-center text-[11px] text-gray-400 italic py-4 select-none">${allDayCards.length > 0 ? 'Filtered by tags/modality' : 'Rest / Open'}</div>`
+                    : '';
+
+                return `
+                    <div class="min-w-0 flex flex-col bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="px-3 py-2.5 border-b border-gray-100 bg-gray-50/70">
+                            <div class="flex items-center justify-between gap-1">
+                                <h3 class="font-extrabold text-xs text-gray-800 tracking-tight">${DAY_FULL_NAMES[day]}</h3>
+                                <span class="text-[10px] font-bold text-gray-400 bg-white px-1.5 py-0.5 rounded-full border border-gray-200/80">${countText}</span>
+                            </div>
+                            ${themeSubtitleHtml}
+                        </div>
+                        <div class="day-column p-2 flex flex-col gap-2 bg-gray-50/30 flex-1 transition-colors"
+                             data-day="${day}"
+                             ondragover="window.handleDayColumnDragOver(event)"
+                             ondragleave="window.handleDayColumnDragLeave(event)"
+                             ondrop="window.dropExerciseInDay(event)">
+                            ${cardsHtml}
+                            ${emptyHint}
+                            ${inlineAddFormHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 9. ZONE C: ENDING BASELINES (LONGITUDINAL HISTORY) & QUARTER RETRO
+        // =========================================================================
+        function getAllKnownBaselineNames() {
+            const names = new Set();
+            Object.values(state.quarters).forEach(qObj => {
+                (qObj.baselines || []).forEach(b => {
+                    if (b.name) names.add(b.name);
+                });
+            });
+            return [...names].sort();
+        }
+
+        function getBaselineLongitudinalHistory(benchmarkName) {
+            const norm = String(benchmarkName || '').trim().toLowerCase();
+            if (!norm) return [];
+            const matches = [];
+            Object.keys(state.quarters).sort().forEach(k => {
+                const [yr, q] = k.split('_');
+                const qObj = state.quarters[k];
+                (qObj.baselines || []).forEach(b => {
+                    if (b.name.trim().toLowerCase() === norm) {
+                        matches.push({
+                            qKey: k,
+                            year: yr,
+                            quarter: q,
+                            metric: b.metric,
+                            result: b.result
+                        });
+                    }
+                });
+            });
+            return matches;
+        }
+
+        document.getElementById('formAddBaseline').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInp = document.getElementById('baseNameInput');
+            const metricInp = document.getElementById('baseMetricInput');
+            const resultInp = document.getElementById('baseResultInput');
+
+            const name = nameInp.value.trim();
+            const metric = metricInp.value.trim();
+            const result = resultInp.value.trim();
+            if (!name || !result) return;
+
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            qObj.baselines.push({
+                id: 'base_' + Date.now(),
+                name,
+                metric,
+                result
+            });
+
+            nameInp.value = '';
+            metricInp.value = '';
+            resultInp.value = '';
+            saveDataToFirebase();
+            renderTopControlStrip();
+            renderBaselinesAndRetro();
+        });
+
+        window.startEditBaseline = function(baseId, event) {
+            if (event && event.target.closest('button')) return;
+            state.editingBaselineId = baseId;
+            state.openHistoryBaselineId = null;
+            renderBaselinesAndRetro();
+            setTimeout(() => {
+                const inp = document.getElementById(`editBaseResult_${baseId}`);
+                if (inp) { inp.focus(); inp.select(); }
+            }, 15);
+        };
+
+        window.cancelEditBaseline = function() {
+            state.editingBaselineId = null;
+            renderBaselinesAndRetro();
+        };
+
+        window.saveEditBaseline = function(e, baseId) {
+            if (e) e.preventDefault();
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            const item = qObj.baselines.find(b => String(b.id) === String(baseId));
+            if (!item) return;
+
+            const nVal = document.getElementById(`editBaseName_${baseId}`)?.value.trim();
+            const mVal = document.getElementById(`editBaseMetric_${baseId}`)?.value.trim();
+            const rVal = document.getElementById(`editBaseResult_${baseId}`)?.value.trim();
+
+            if (nVal) item.name = nVal;
+            item.metric = mVal || '';
+            if (rVal) item.result = rVal;
+
+            state.editingBaselineId = null;
+            saveDataToFirebase();
+            renderBaselinesAndRetro();
+        };
+
+        window.deleteBaseline = function(baseId, event) {
+            if (event) event.stopPropagation();
+            const qObj = ensureQuarterRecord(activeQuarterKey());
+            qObj.baselines = qObj.baselines.filter(b => String(b.id) !== String(baseId));
+            saveDataToFirebase();
+            renderTopControlStrip();
+            renderBaselinesAndRetro();
+        };
+
+        window.toggleBaselineHistoryPopover = function(baseId, event) {
+            if (event) event.stopPropagation();
+            state.openHistoryBaselineId = state.openHistoryBaselineId === baseId ? null : baseId;
+            renderBaselinesAndRetro();
+        };
+
+        window.startEditRetro = function() {
+            state.editingRetro = true;
+            renderBaselinesAndRetro();
+            setTimeout(() => {
+                const ta = document.getElementById('inlineRetroTextarea');
+                if (ta) {
+                    ta.focus();
+                    ta.setSelectionRange(ta.value.length, ta.value.length);
+                }
+            }, 15);
+        };
+
+        window.saveEditRetro = function() {
+            if (!state.editingRetro) return;
+            const ta = document.getElementById('inlineRetroTextarea');
+            if (ta) {
+                const qObj = ensureQuarterRecord(activeQuarterKey());
+                qObj.retro = ta.value.trim();
+                saveDataToFirebase();
+            }
+            state.editingRetro = false;
+            renderTopControlStrip();
+            renderBaselinesAndRetro();
+        };
+
+        window.cancelEditRetro = function() {
+            state.editingRetro = false;
+            renderBaselinesAndRetro();
+        };
+
+        function renderBaselinesAndRetro() {
+            const curKey = activeQuarterKey();
+            const qObj = state.quarters[curKey] || createBlankQuarter();
+
+            const qBadge = document.getElementById('baselineQuarterLabel');
+            if (qBadge) qBadge.textContent = `${state.selectedYear} ${state.selectedQuarter}`;
+
+            const dl = document.getElementById('knownBaselinesDatalist');
+            if (dl) {
+                dl.innerHTML = getAllKnownBaselineNames().map(n => `<option value="${escapeHTML(n)}">`).join('');
+            }
+
+            const listEl = document.getElementById('baselinesList');
+            if (listEl) {
+                if (!qObj.baselines || qObj.baselines.length === 0) {
+                    listEl.innerHTML = `<div class="sm:col-span-2 xl:col-span-3 text-xs text-gray-400 italic py-4 text-center bg-gray-50/50 rounded-xl border border-dashed border-gray-200">No ending baselines logged for ${state.selectedYear} ${state.selectedQuarter} yet.</div>`;
+                } else {
+                    listEl.innerHTML = qObj.baselines.map(b => {
+                        if (state.editingBaselineId === b.id) {
+                            return `
+                                <form onsubmit="window.saveEditBaseline(event, '${escapeHTML(b.id)}')"
+                                      onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelEditBaseline();}"
+                                      class="p-2.5 rounded-xl bg-orange-50/50 border-2 border-orange-400 space-y-1.5">
+                                    <input id="editBaseName_${escapeHTML(b.id)}" type="text" required value="${escapeHTML(b.name)}"
+                                           class="w-full text-xs font-bold text-gray-800 bg-white border border-gray-200 rounded px-2 py-1 focus:outline-none">
+                                    <div class="flex gap-1.5">
+                                        <input id="editBaseMetric_${escapeHTML(b.id)}" type="text" value="${escapeHTML(b.metric)}" placeholder="Metric"
+                                               class="w-1/2 text-[11px] text-gray-700 bg-white border border-gray-200 rounded px-2 py-1 focus:outline-none">
+                                        <input id="editBaseResult_${escapeHTML(b.id)}" type="text" required value="${escapeHTML(b.result)}" placeholder="Result"
+                                               class="w-1/2 text-xs font-extrabold text-gray-900 bg-white border border-gray-200 rounded px-2 py-1 focus:outline-none">
+                                    </div>
+                                    <div class="flex justify-end gap-1 pt-0.5">
+                                        <button type="button" onclick="window.cancelEditBaseline()" class="px-2 py-0.5 text-[10px] font-bold text-gray-500">Cancel</button>
+                                        <button type="submit" class="px-2.5 py-0.5 text-[10px] font-bold bg-orange-600 text-white rounded">Save</button>
+                                    </div>
+                                </form>
+                            `;
+                        }
+
+                        const history = getBaselineLongitudinalHistory(b.name);
+                        const hasMultiQuarter = history.length > 1;
+                        const isHistoryOpen = state.openHistoryBaselineId === b.id;
+
+                        const historyChainTooltip = hasMultiQuarter
+                            ? history.map(h => `${h.year} ${h.quarter}: ${h.result}`).join(' → ')
+                            : '';
+
+                        const historyPopoverHtml = (hasMultiQuarter && isHistoryOpen)
+                            ? `<div class="mt-2 pt-2 border-t border-orange-200/70 space-y-1 text-[10px]">
+                                   <div class="font-extrabold uppercase tracking-wider text-orange-700">Longitudinal Progression</div>
+                                   ${history.map(h => `
+                                       <div class="flex items-center justify-between ${h.qKey === curKey ? 'font-extrabold text-orange-900 bg-orange-100/70 px-1.5 py-0.5 rounded' : 'text-gray-600 px-1'}">
+                                           <span>${escapeHTML(h.year)} ${escapeHTML(h.quarter)}${h.metric ? ' (' + escapeHTML(h.metric) + ')' : ''}</span>
+                                           <span>${escapeHTML(h.result)}</span>
+                                       </div>
+                                   `).join('')}
+                               </div>`
+                            : '';
+
+                        return `
+                            <div ondblclick="window.startEditBaseline('${escapeHTML(b.id)}', event)"
+                                 title="Double-click to edit${historyChainTooltip ? ' · ' + escapeHTML(historyChainTooltip) : ''}"
+                                 class="group relative bg-gray-50/80 hover:bg-orange-50/40 border border-gray-200 hover:border-orange-300 rounded-xl px-3 py-2.5 transition-all cursor-pointer">
+                                <div class="flex items-start justify-between gap-1.5">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-gray-800 truncate">${escapeHTML(b.name)}</div>
+                                        ${b.metric ? `<div class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mt-0.5">${escapeHTML(b.metric)}</div>` : ''}
+                                    </div>
+                                    <button type="button" onclick="window.deleteBaseline('${escapeHTML(b.id)}', event)" class="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-opacity p-0.5 leading-none shrink-0" title="Delete baseline">
+                                        <i class="fa-solid fa-xmark text-xs"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-1.5 flex items-center justify-between gap-2">
+                                    <span class="text-sm font-extrabold text-orange-700">${escapeHTML(b.result)}</span>
+                                    ${hasMultiQuarter ? `
+                                        <button type="button"
+                                                onclick="window.toggleBaselineHistoryPopover('${escapeHTML(b.id)}', event)"
+                                                title="${escapeHTML(historyChainTooltip)}"
+                                                class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition-colors">
+                                            <i class="fa-solid fa-chart-line text-[9px]"></i>
+                                            <span>${history.length}Q History</span>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                                ${historyPopoverHtml}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Render Quarter Retro Box
+            const retroBody = document.getElementById('retroCardBody');
+            if (retroBody) {
+                if (state.editingRetro) {
+                    retroBody.innerHTML = `
+                        <textarea id="inlineRetroTextarea" rows="5"
+                                  onblur="window.saveEditRetro()"
+                                  onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelEditRetro();}else if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();this.blur();}"
+                                  placeholder="What worked? What lagged or caused flare-ups? What should carry forward into next quarter?"
+                                  class="w-full flex-1 text-xs text-gray-800 bg-orange-50/30 border border-orange-400 rounded-xl p-3 focus:outline-none focus:bg-white focus:ring-2 focus:ring-orange-500/25 leading-relaxed resize-none">${escapeHTML(qObj.retro)}</textarea>
+                        <div class="text-[10px] text-gray-400 mt-1.5">Ctrl/Cmd + Enter or click outside to save · Esc to cancel</div>
+                    `;
+                } else {
+                    retroBody.innerHTML = `
+                        <div ondblclick="window.startEditRetro()"
+                             title="Double-click to edit retrospective notes"
+                             class="group flex-1 rounded-xl bg-gray-50/70 hover:bg-amber-50/40 border border-gray-200/80 hover:border-amber-300 p-3 cursor-pointer transition-all flex flex-col justify-between min-h-[115px]">
+                            ${qObj.retro
+                                ? `<p class="text-xs text-gray-700 leading-relaxed whitespace-pre-line">${escapeHTML(qObj.retro)}</p>`
+                                : `<p class="text-xs text-gray-400 italic">Double-click to record end-of-quarter lessons, joint notes, or tweaks for next block...</p>`
+                            }
+                            <div class="flex justify-end mt-2">
+                                <button type="button" onclick="window.startEditRetro()" class="opacity-0 group-hover:opacity-100 text-[10px] font-bold text-orange-600 hover:text-orange-800 transition-opacity">
+                                    <i class="fa-solid fa-pen mr-1"></i>Edit Note
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // =========================================================================
+        // 10. TOP CONTROL STRIP & SECTION 2: YEAR OVERVIEW MATRIX
+        // =========================================================================
+        function renderTopControlStrip() {
+            const yrDisplay = document.getElementById('quarterYearDisplay');
+            const yrDot = document.getElementById('quarterYearDataDot');
+            if (yrDisplay) yrDisplay.textContent = state.selectedYear;
+            if (yrDot) {
+                const hasData = doesYearHaveData(state.selectedYear);
+                yrDot.className = hasData
+                    ? 'w-1.5 h-1.5 rounded-full bg-orange-500'
+                    : 'w-1.5 h-1.5 rounded-full bg-gray-300';
+                yrDot.title = hasData ? 'Year contains logged training data' : 'Blank planning year';
+            }
+
+            const qPills = document.getElementById('quarterSelectorPills');
+            if (qPills) {
+                qPills.innerHTML = QUARTERS.map(q => {
+                    const isAct = state.selectedQuarter === q;
+                    const qObj = state.quarters[`${state.selectedYear}_${q}`];
+                    const hasData = isQuarterPopulated(qObj);
+                    const subLabel = qObj?.shortLabel ? qObj.shortLabel : QUARTER_MONTH_RANGES[q];
+
+                    const cls = isAct
+                        ? 'bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-sm font-bold'
+                        : 'text-gray-600 hover:text-orange-700 hover:bg-orange-50/60 font-semibold';
+
+                    return `
+                        <button type="button" onclick="window.selectQuarter('${q}')"
+                                class="px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 ${cls}">
+                            <span>${q}</span>
+                            <span class="${isAct ? 'text-orange-200' : 'text-gray-300'}">·</span>
+                            <span class="truncate max-w-[115px] ${isAct ? 'text-white' : 'text-gray-500'}">${escapeHTML(subLabel)}</span>
+                            ${(!isAct && hasData) ? `<span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>` : ''}
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderQuarterPlan() {
+            renderTopControlStrip();
+            renderBlueprintSection();
+            refreshTagDatalist();
+            renderTagBar();
+            renderDayStackBoard();
+            renderBaselinesAndRetro();
+        }
+
+        function renderYearOverview() {
+            const titleYr = document.getElementById('yearOverviewTitleYear');
+            if (titleYr) titleYr.textContent = state.selectedYear;
+
+            // Quick year jump pills for any years with data + neighbors
+            const yearsSet = new Set([state.selectedYear - 1, state.selectedYear, state.selectedYear + 1]);
+            Object.keys(state.quarters).forEach(k => {
+                if (isQuarterPopulated(state.quarters[k])) {
+                    yearsSet.add(Number(k.split('_')[0]));
+                }
+            });
+            const sortedYears = [...yearsSet].sort((a, b) => a - b);
+
+            const quickPills = document.getElementById('yearSelectorQuickPills');
+            if (quickPills) {
+                quickPills.innerHTML = sortedYears.map(yr => {
+                    const isCurr = yr === state.selectedYear;
+                    const hasData = doesYearHaveData(yr);
+                    return `
+                        <button type="button" onclick="window.selectYear(${yr})"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${isCurr ? 'bg-orange-600 text-white border-orange-600 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'}">
+                            <span>${yr}</span>
+                            ${hasData ? `<span class="w-1.5 h-1.5 rounded-full ${isCurr ? 'bg-white' : 'bg-orange-500'}"></span>` : ''}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const grid = document.getElementById('yearOverviewGrid');
+            if (!grid) return;
+
+            grid.innerHTML = QUARTERS.map(q => {
+                const qObj = state.quarters[`${state.selectedYear}_${q}`] || createBlankQuarter();
+                const populated = isQuarterPopulated(qObj);
+
+                const resCount = qObj.exercises.filter(x => x.modality === 'resistance').length;
+                const carCount = qObj.exercises.filter(x => x.modality === 'cardio').length;
+                const corCount = qObj.exercises.filter(x => x.modality === 'corrective').length;
+
+                const { tags } = getQuarterTagStats(qObj);
+                const zeroCoreTags = qObj.exercises.length > 0
+                    ? tags.filter(t => t.count === 0 && CORE_AUDIT_TAGS.has(t.key))
+                    : [];
+
+                const activeTagPills = tags.filter(t => t.count > 0).map(t => {
+                    const theme = getTagColor(t.label);
+                    return `<span class="inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${theme.bg} ${theme.text} ${theme.border}">${escapeHTML(t.label)} <span>${t.count}</span></span>`;
+                }).join('');
+
+                const dayRowsHtml = DAYS.map(d => {
+                    const dCards = qObj.exercises
+                        .filter(x => x.day === d)
+                        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+                    if (dCards.length === 0) return '';
+                    return `
+                        <div class="text-[11px] leading-snug">
+                            <span class="font-extrabold text-gray-700 uppercase text-[10px] mr-1">${d}:</span>
+                            <span class="text-gray-600">${dCards.map(c => escapeHTML(c.name)).join(' · ')}</span>
+                        </div>
+                    `;
+                }).filter(Boolean).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col overflow-hidden">
+                        <!-- Quarter Card Header -->
+                        <div class="px-4 py-3 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-orange-600 to-amber-600 text-white text-xs font-extrabold">${q}</span>
+                                    <span class="text-xs font-bold text-gray-800 truncate">${escapeHTML(qObj.shortLabel || QUARTER_MONTH_RANGES[q])}</span>
+                                </div>
+                            </div>
+                            <button type="button" onclick="window.selectQuarter('${q}', true)" class="text-xs font-bold text-orange-600 hover:text-orange-800 shrink-0">
+                                Open Quarter &rarr;
+                            </button>
+                        </div>
+
+                        ${!populated ? `
+                            <div class="p-6 flex-1 flex flex-col items-center justify-center text-center">
+                                <p class="text-xs text-gray-400 italic mb-3">No plan logged for ${state.selectedYear} ${q} yet.</p>
+                                <button type="button" onclick="window.selectQuarter('${q}', true)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 transition-colors">
+                                    + Plan ${q}
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="p-4 space-y-3.5 flex-1 flex flex-col">
+                                <!-- Focus Pairings -->
+                                <div class="space-y-2">
+                                    <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+                                        <div class="text-[9px] font-extrabold uppercase tracking-wider text-indigo-600">Resistance Focus</div>
+                                        <div class="text-xs font-bold text-gray-900 mt-0.5">${escapeHTML(qObj.resistanceFocus || 'Not specified')}</div>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-orange-50/60 border border-orange-100">
+                                        <div class="text-[9px] font-extrabold uppercase tracking-wider text-orange-600">Cardio Focus</div>
+                                        <div class="text-xs font-bold text-gray-900 mt-0.5">${escapeHTML(qObj.cardioFocus || 'Not specified')}</div>
+                                    </div>
+                                </div>
+
+                                <!-- Modality Split & Pattern Coverage -->
+                                <div class="pt-2.5 border-t border-gray-100 space-y-2">
+                                    <div class="flex items-center justify-between text-[11px] font-bold text-gray-600">
+                                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Res: ${resCount}</span>
+                                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-500"></span>Cardio: ${carCount}</span>
+                                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500"></span>Mob: ${corCount}</span>
+                                    </div>
+                                    ${activeTagPills ? `<div class="flex flex-wrap gap-1">${activeTagPills}</div>` : ''}
+                                    ${zeroCoreTags.length > 0 ? `
+                                        <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                                            <span class="text-[10px] font-bold text-amber-700">Omitted (0):</span>
+                                            ${zeroCoreTags.map(zt => `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-300">${escapeHTML(zt.label)}</span>`).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Condensed Mon-Sun Exercise List -->
+                                ${dayRowsHtml ? `
+                                    <div class="pt-2.5 border-t border-gray-100 space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Weekly Selection</div>
+                                        ${dayRowsHtml}
+                                    </div>
+                                ` : ''}
+
+                                <!-- Logged Ending Baselines -->
+                                ${qObj.baselines.length > 0 ? `
+                                    <div class="pt-2.5 border-t border-gray-100 space-y-1">
+                                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Ending Baselines</div>
+                                        ${qObj.baselines.map(b => `
+                                            <div class="flex items-center justify-between text-xs bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100 gap-2">
+                                                <span class="text-gray-700 font-medium truncate">${escapeHTML(b.name)}${b.metric ? ` <span class="text-[10px] text-gray-400">(${escapeHTML(b.metric)})</span>` : ''}</span>
+                                                <span class="font-extrabold text-orange-700 shrink-0">${escapeHTML(b.result)}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+
+                                <!-- Retro Takeaway -->
+                                ${qObj.retro ? `
+                                    <div class="mt-auto pt-2.5 border-t border-gray-100">
+                                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 mb-0.5"><i class="fa-solid fa-lightbulb mr-1"></i>Retro Takeaway</div>
+                                        <p class="text-[11px] text-gray-600 leading-relaxed line-clamp-3">${escapeHTML(qObj.retro)}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 11. INITIALIZATION & GLOBAL LISTENERS
+        // =========================================================================
+        document.addEventListener('click', (e) => {
+            const gearWrap = document.getElementById('gearMenuWrapper');
+            const gearDrop = document.getElementById('gearDropdown');
+            if (gearDrop && !gearDrop.classList.contains('hidden') && gearWrap && !gearWrap.contains(e.target)) {
+                gearDrop.classList.add('hidden');
+            }
+
+            const cloneWrap = document.getElementById('cloneMenuWrapper');
+            const cloneDrop = document.getElementById('cloneDropdown');
+            if (cloneDrop && !cloneDrop.classList.contains('hidden') && cloneWrap && !cloneWrap.contains(e.target)) {
+                cloneDrop.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const overlay = document.getElementById('modalOverlay');
+                if (overlay && !overlay.classList.contains('hidden')) window.closeModals();
+                document.getElementById('gearDropdown')?.classList.add('hidden');
+                document.getElementById('cloneDropdown')?.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const loginBox = document.getElementById('loginBrandSvg');
+            const headerBox = document.getElementById('headerBrandSvg');
+            if (loginBox) loginBox.innerHTML = TRAINING_SVG;
+            if (headerBox) headerBox.innerHTML = TRAINING_SVG;
+
+            renderQuarterPlan();
+
+            let savedWorkspace = null;
+            try {
+                savedWorkspace = localStorage.getItem('juggler_workspace');
+            } catch (e) {}
+
+            if (savedWorkspace) {
+                document.getElementById('passcodeInput').value = savedWorkspace;
+                try {
+                    await signInAnonymously(auth);
+                    connectWorkspace(savedWorkspace);
+                } catch (err) {
+                    console.error("Auto-connect failed:", err);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
