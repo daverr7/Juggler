@@ -41,6 +41,7 @@
         .todo-card[draggable="true"], .repair-card, .maint-card, .todo-tag-pill[draggable="true"] { cursor: grab; }
         .todo-card[draggable="true"]:active, .repair-card:active, .maint-card:active, .todo-tag-pill[draggable="true"]:active { cursor: grabbing; }
         .todo-card { touch-action: pan-y; }
+        .todo-tag-pill { touch-action: manipulation; }
         .dragging { opacity: 0.45; border: 2px dashed #059669 !important; transform: scale(0.98); }
         .tag-drop-target { box-shadow: 0 0 0 2px #10b981 !important; background-color: #ecfdf5 !important; }
 
@@ -125,7 +126,7 @@
                     <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right scale-95 group-hover:scale-100 z-50 overflow-hidden">
                         <div class="px-4 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
                             <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Home Backups</span>
-                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">v2.3</span>
+                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">v2.4</span>
                         </div>
                         <button onclick="window.exportData()" class="w-full text-left px-4 py-3 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center gap-3 transition-colors">
                             <i class="fa-solid fa-download text-gray-400"></i> Export Backup
@@ -153,8 +154,8 @@
                 <div class="flex justify-between items-center mb-3 sm:mb-4">
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold text-gray-800">Home Tasks & Lists</h2>
-                        <p class="hidden md:block text-gray-500 text-xs">Double-click any task to edit inline. Click tags below to filter all columns, or drag tags onto tasks.</p>
-                        <p class="md:hidden text-gray-500 text-[11px]">Tap tags to filter all buckets. Tap or swipe columns, or tap <strong>&#8942;</strong> on a task to edit/tag.</p>
+                        <p class="hidden md:block text-gray-500 text-xs">Double-click any task or tag to edit inline. Click tags to filter all columns, or drag tags onto tasks.</p>
+                        <p class="md:hidden text-gray-500 text-[11px]">Tap tags to filter (double-tap a tag to rename/delete). Tap or swipe columns, or tap <strong>&#8942;</strong> on a task.</p>
                     </div>
                 </div>
 
@@ -465,6 +466,7 @@
             hiddenTodoTags: [],
             tagColorIndices: {},
             isAddingTodoTag: false,
+            editingTodoTag: null,
             // Mobile-only UI state
             mobileTodoTab: 'high',
             mobileTabInitialized: false,
@@ -479,6 +481,7 @@
         let unsubscribeSnapshot = null;
         let activeDragContext = null;
         let lastTodoTap = { id: null, time: 0 };
+        let pendingTagPillClick = null;
 
         const shortMonths = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -599,7 +602,7 @@
             return TAG_COLOR_PALETTE[state.tagColorIndices[key] % TAG_COLOR_PALETTE.length];
         }
 
-        // --- Universal Toggleable & Draggable Tag Helpers (All 4 Buckets) ---
+        // --- Universal Toggleable, Draggable & Editable Tag Helpers (All 4 Buckets) ---
         function getTodoTagMap() {
             const map = new Map();
             (state.todoTags || []).forEach(raw => {
@@ -652,6 +655,209 @@
             state.hiddenTodoTags = (state.hiddenTodoTags || []).filter(h => String(h).toLowerCase() !== key);
         }
 
+        // Distinguishes single-click (toggle filter) from double-click / double-tap (rename or delete tag)
+        window.handleTodoTagPillClick = function(tagLabel, event) {
+            if (event) event.stopPropagation();
+            const clean = String(tagLabel || '').trim();
+            if (!clean || clean === UNTAGGED_KEY) {
+                window.toggleTodoTag(UNTAGGED_KEY);
+                return;
+            }
+            const key = clean.toLowerCase();
+
+            if (pendingTagPillClick && pendingTagPillClick.key === key) {
+                clearTimeout(pendingTagPillClick.timer);
+                pendingTagPillClick = null;
+                window.startEditingTodoTag(clean);
+                return;
+            }
+
+            if (pendingTagPillClick) {
+                clearTimeout(pendingTagPillClick.timer);
+                const prevLabel = pendingTagPillClick.label;
+                pendingTagPillClick = null;
+                window.toggleTodoTag(prevLabel);
+            }
+
+            pendingTagPillClick = {
+                key,
+                label: clean,
+                timer: setTimeout(() => {
+                    pendingTagPillClick = null;
+                    window.toggleTodoTag(clean);
+                }, 230)
+            };
+        };
+
+        window.handleTodoTagPillDblClick = function(tagLabel, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const clean = String(tagLabel || '').trim();
+            if (!clean || clean === UNTAGGED_KEY) return;
+            if (pendingTagPillClick) {
+                clearTimeout(pendingTagPillClick.timer);
+                pendingTagPillClick = null;
+            }
+            window.startEditingTodoTag(clean);
+        };
+
+        window.startEditingTodoTag = function(tagLabel) {
+            const clean = String(tagLabel || '').trim();
+            if (!clean || clean === UNTAGGED_KEY) return;
+            if (state.editingTodoTag === clean) return;
+
+            state.isAddingTodoTag = false;
+            state.editingTodoTag = clean;
+            window.renderTodos();
+
+            setTimeout(() => {
+                const inp = document.getElementById('inlineEditTodoTagInput');
+                if (inp) {
+                    inp.focus();
+                    inp.select();
+                }
+            }, 20);
+        };
+
+        window.cancelEditTodoTag = function() {
+            if (!state.editingTodoTag) return;
+            state.editingTodoTag = null;
+            window.renderTodos();
+        };
+
+        function applyRenameTodoTag(oldLabelRaw, newLabelRaw) {
+            const oldLabel = String(oldLabelRaw || '').trim();
+            const newLabel = String(newLabelRaw || '').trim();
+            if (!oldLabel || !newLabel) return;
+
+            const oldKey = oldLabel.toLowerCase();
+            const newKey = newLabel.toLowerCase();
+
+            if (oldLabel === newLabel) return;
+
+            // Ensure all current tags (including task-discovered ones) are materialized in state.todoTags so order stays stable
+            const currentOrderedLabels = getTodoTagMap().tags.map(t => t.label);
+            const targetAlreadyExists = oldKey !== newKey && currentOrderedLabels.some(lbl => lbl.toLowerCase() === newKey);
+
+            if (targetAlreadyExists) {
+                // Merge old tag into the existing target tag
+                state.todoTags = currentOrderedLabels
+                    .filter(lbl => lbl.toLowerCase() !== oldKey)
+                    .map(lbl => lbl.toLowerCase() === newKey ? newLabel : lbl);
+            } else {
+                // Rename in exact pill position
+                let replaced = false;
+                state.todoTags = currentOrderedLabels.map(lbl => {
+                    if (lbl.toLowerCase() === oldKey) {
+                        replaced = true;
+                        return newLabel;
+                    }
+                    return lbl;
+                });
+                if (!replaced) state.todoTags.push(newLabel);
+            }
+
+            // Update all active and archived tasks carrying this tag
+            state.todos.forEach(t => {
+                if (String(t.tag || '').trim().toLowerCase() === oldKey) {
+                    t.tag = newLabel;
+                }
+            });
+
+            // Preserve assigned color (or keep target's color on merge)
+            if (oldKey !== newKey && state.tagColorIndices) {
+                if (!targetAlreadyExists && typeof state.tagColorIndices[oldKey] === 'number') {
+                    state.tagColorIndices[newKey] = state.tagColorIndices[oldKey];
+                }
+                delete state.tagColorIndices[oldKey];
+            }
+
+            // Preserve hidden/visible toggle state
+            if (oldKey !== newKey && Array.isArray(state.hiddenTodoTags)) {
+                const wasHidden = state.hiddenTodoTags.some(h => String(h).toLowerCase() === oldKey);
+                state.hiddenTodoTags = state.hiddenTodoTags.filter(h => String(h).toLowerCase() !== oldKey);
+                if (wasHidden && !targetAlreadyExists && !state.hiddenTodoTags.some(h => String(h).toLowerCase() === newKey)) {
+                    state.hiddenTodoTags.push(newKey);
+                }
+            }
+
+            saveDataToFirebase();
+            if (targetAlreadyExists) {
+                window.showToast(`Merged "${oldLabel}" into "${newLabel}"`);
+            }
+        }
+
+        window.submitEditTodoTag = function(e) {
+            if (e) e.preventDefault();
+            const oldLabel = state.editingTodoTag;
+            if (!oldLabel) return;
+
+            const inp = document.getElementById('inlineEditTodoTagInput');
+            const newVal = inp ? inp.value.trim() : '';
+
+            // Clear editing state BEFORE re-rendering so DOM removal doesn't re-trigger blur
+            state.editingTodoTag = null;
+
+            if (newVal && newVal !== oldLabel) {
+                applyRenameTodoTag(oldLabel, newVal);
+            }
+            window.renderTodos();
+        };
+
+        window.handleEditTodoTagBlur = function() {
+            if (!state.editingTodoTag) return;
+            const oldLabel = state.editingTodoTag;
+            const inp = document.getElementById('inlineEditTodoTagInput');
+            const newVal = inp ? inp.value.trim() : '';
+
+            state.editingTodoTag = null;
+
+            if (newVal && newVal !== oldLabel) {
+                applyRenameTodoTag(oldLabel, newVal);
+            }
+            window.renderTodos();
+        };
+
+        window.deleteEditingTodoTag = function(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const targetLabel = state.editingTodoTag;
+            if (!targetLabel) return;
+            const key = targetLabel.trim().toLowerCase();
+
+            // Clear editing state BEFORE re-rendering so blur handler exits cleanly
+            state.editingTodoTag = null;
+
+            state.todoTags = (state.todoTags || []).filter(t => String(t).trim().toLowerCase() !== key);
+            state.hiddenTodoTags = (state.hiddenTodoTags || []).filter(h => String(h).toLowerCase() !== key);
+            if (state.tagColorIndices) delete state.tagColorIndices[key];
+
+            let clearedActiveCount = 0;
+            state.todos.forEach(t => {
+                if (String(t.tag || '').trim().toLowerCase() === key) {
+                    if (!t.isArchived) clearedActiveCount++;
+                    t.tag = '';
+                }
+            });
+
+            if (clearedActiveCount > 0) {
+                // Ensure newly untagged tasks remain visible on the board
+                ensureTodoTagRegisteredAndVisible('');
+            }
+
+            saveDataToFirebase();
+            window.renderTodos();
+            window.showToast(
+                clearedActiveCount > 0
+                    ? `Deleted "${targetLabel}" (untagged ${clearedActiveCount} task${clearedActiveCount > 1 ? 's' : ''})`
+                    : `Deleted tag "${targetLabel}"`
+            );
+        };
+
         window.toggleTodoTag = function(tagKeyOrLabel) {
             const key = String(tagKeyOrLabel || '').trim().toLowerCase();
             if (!key) return;
@@ -680,6 +886,7 @@
         };
 
         window.showNewTodoTagInput = function() {
+            state.editingTodoTag = null;
             state.isAddingTodoTag = true;
             window.renderTodos();
             setTimeout(() => {
@@ -702,16 +909,6 @@
                 ensureTodoTagRegisteredAndVisible(val);
                 saveDataToFirebase();
             }
-            window.renderTodos();
-        };
-
-        window.removeTodoTag = function(tagLabel, event) {
-            if (event) event.stopPropagation();
-            const key = String(tagLabel || '').trim().toLowerCase();
-            state.todoTags = (state.todoTags || []).filter(t => String(t).trim().toLowerCase() !== key);
-            state.hiddenTodoTags = (state.hiddenTodoTags || []).filter(h => String(h).toLowerCase() !== key);
-            if (state.tagColorIndices) delete state.tagColorIndices[key];
-            saveDataToFirebase();
             window.renderTodos();
         };
 
@@ -825,6 +1022,10 @@
 
         // --- Dragging a Tag Pill onto Any To-Do Card (and vice versa) ---
         window.handleTagDragStart = function(e, tagLabel) {
+            if (pendingTagPillClick) {
+                clearTimeout(pendingTagPillClick.timer);
+                pendingTagPillClick = null;
+            }
             activeDragContext = { type: 'tag', tag: tagLabel };
             e.dataTransfer.setData('text/plain', tagLabel);
             e.dataTransfer.effectAllowed = 'copyMove';
@@ -1231,6 +1432,7 @@
             state.currentPasscode = code;
             state.mobileTabInitialized = false;
             state.expandedMobileTodoId = null;
+            state.editingTodoTag = null;
             try {
                 localStorage.setItem('juggler_workspace', code);
             } catch (e) {}
@@ -1483,12 +1685,50 @@
         function buildGlobalTodoTagsBarHtml() {
             const { tags, untaggedCount } = getTodoTagMap();
             const canDrag = !isMobileViewport();
+            const editingKey = state.editingTodoTag ? state.editingTodoTag.trim().toLowerCase() : null;
             let pillsHtml = '';
 
             tags.forEach(t => {
-                const hidden = isTodoTagHidden(t.label);
                 const theme = getTagColor(t.label);
 
+                // Inline Rename / Delete capsule when a tag pill is double-clicked
+                if (editingKey && t.key === editingKey) {
+                    pillsHtml += `
+                        <form onsubmit="window.submitEditTodoTag(event)"
+                              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-2 ${theme.border} bg-white shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full ${theme.dot} shrink-0"></span>
+                            <input id="inlineEditTodoTagInput"
+                                   type="text"
+                                   value="${escapeHTML(t.label)}"
+                                   onblur="window.handleEditTodoTagBlur()"
+                                   onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelEditTodoTag();}"
+                                   class="w-28 sm:w-24 px-1 py-0 text-base sm:text-[11px] font-bold text-gray-800 bg-transparent focus:outline-none">
+                            <button type="submit"
+                                    onmousedown="event.preventDefault()"
+                                    class="text-emerald-600 hover:text-emerald-800 text-xs sm:text-[10px] px-1"
+                                    title="Save tag name">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button type="button"
+                                    onmousedown="event.preventDefault()"
+                                    onclick="window.deleteEditingTodoTag(event)"
+                                    class="text-red-500 hover:text-red-700 text-xs sm:text-[10px] px-1"
+                                    title="Delete tag">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                            <button type="button"
+                                    onmousedown="event.preventDefault()"
+                                    onclick="window.cancelEditTodoTag()"
+                                    class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-0.5"
+                                    title="Cancel">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </form>
+                    `;
+                    return;
+                }
+
+                const hidden = isTodoTagHidden(t.label);
                 const pillStyle = hidden
                     ? 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300 hover:text-gray-600'
                     : `${theme.bg} ${theme.text} ${theme.border} shadow-sm`;
@@ -1499,19 +1739,15 @@
                          data-tag="${escapeHTML(t.label)}"
                          ondragstart="window.handleTagDragStart(event, this.dataset.tag)"
                          ondragend="window.handleTagDragEnd(event)"
-                         onclick="window.toggleTodoTag(this.dataset.tag)"
+                         onclick="window.handleTodoTagPillClick(this.dataset.tag, event)"
+                         ondblclick="window.handleTodoTagPillDblClick(this.dataset.tag, event)"
                          ondragover="window.handleDragOver(event)"
                          ondrop="window.dropTodoOnGlobalTag(event, this.dataset.tag)"
                          class="todo-tag-pill inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
-                         title="Click to toggle '${escapeHTML(t.label)}' across all columns (on desktop, drag onto any task to apply)">
+                         title="Click to filter, double-click to rename/delete, or drag onto any task">
                         <span class="w-1.5 h-1.5 rounded-full ${theme.dot} ${hidden ? 'opacity-45' : ''} shrink-0"></span>
                         <span class="${labelStyle}">${escapeHTML(t.label)}</span>
                         <span class="text-[9px] opacity-70">${t.count}</span>
-                        ${t.count === 0 ? `
-                            <button type="button" data-tag="${escapeHTML(t.label)}" onclick="window.removeTodoTag(this.dataset.tag, event)" class="ml-0.5 text-current opacity-50 hover:opacity-100 hover:text-red-600 leading-none" title="Delete unused tag">
-                                <i class="fa-solid fa-xmark text-[9px]"></i>
-                            </button>
-                        ` : ''}
                     </div>
                 `;
             });
@@ -1545,8 +1781,8 @@
                 controlsHtml = `
                     <form onsubmit="window.submitNewTodoTag(event)" class="inline-flex items-center gap-1">
                         <input id="inlineTodoTagInput" type="text" placeholder="New tag..." class="w-28 sm:w-24 px-2.5 py-0.5 text-base sm:text-[10px] font-semibold bg-white border border-emerald-400 rounded-full focus:outline-none focus:ring-1 focus:ring-emerald-500" onkeydown="if(event.key==='Escape'){window.cancelNewTodoTag();}">
-                        <button type="submit" class="text-emerald-600 hover:text-emerald-800 text-xs sm:text-[10px] px-1.5 py-0.5" title="Save Tag"><i class="fa-solid fa-check"></i></button>
-                        <button type="button" onclick="window.cancelNewTodoTag()" class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-1 py-0.5" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="submit" onmousedown="event.preventDefault()" class="text-emerald-600 hover:text-emerald-800 text-xs sm:text-[10px] px-1.5 py-0.5" title="Save Tag"><i class="fa-solid fa-check"></i></button>
+                        <button type="button" onmousedown="event.preventDefault()" onclick="window.cancelNewTodoTag()" class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-1 py-0.5" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
                     </form>
                 `;
             } else {
@@ -1564,7 +1800,7 @@
 
             return `
                 <div class="global-tag-bar bg-white px-3 py-2 rounded-xl border border-gray-200 shadow-sm w-full max-w-4xl flex flex-wrap items-center gap-1.5">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mr-1 flex items-center gap-1 select-none">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mr-1 flex items-center gap-1 select-none" title="Double-click any tag pill to rename or delete it">
                         <i class="fa-solid fa-tags text-emerald-500"></i> Tags
                     </span>
                     ${pillsHtml}
