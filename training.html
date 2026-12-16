@@ -40,7 +40,9 @@
         .exercise-card[draggable="true"]:active, .training-tag-pill[draggable="true"]:active { cursor: grabbing; }
         .dragging { opacity: 0.45; border: 2px dashed #ea580c !important; transform: scale(0.98); }
         .tag-drop-target { box-shadow: 0 0 0 2px #f97316 !important; background-color: #fff7ed !important; }
-        .day-drop-active { background-color: #ffedd5 !important; outline: 2px dashed #ea580c; outline-offset: -3px; }
+        .day-drop-over { background-color: rgba(255, 237, 213, 0.55) !important; box-shadow: inset 0 0 0 1.5px #fdba74; }
+        .drop-before { box-shadow: 0 -2px 0 0 #ea580c !important; }
+        .drop-after { box-shadow: 0 2px 0 0 #ea580c !important; }
     </style>
 </head>
 <body class="text-gray-800 antialiased flex flex-col overflow-hidden">
@@ -110,6 +112,16 @@
                         <span>Clone</span>
                         <i class="fa-solid fa-caret-down text-[11px] text-gray-400"></i>
                     </button>
+                    <div id="cloneDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden fade-in">
+                        <div class="px-3.5 py-2.5 bg-gray-50 border-b border-gray-100">
+                            <p class="text-[11px] font-bold text-gray-700">Clone into <span id="cloneTargetLabel" class="text-orange-600"></span></p>
+                            <p class="text-[10px] text-gray-400">Copies blueprint &amp; Mon–Sun cards (keeps baselines)</p>
+                        </div>
+                        <div id="cloneOptionsList" class="max-h-64 overflow-y-auto divide-y divide-gray-50"></div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Top-Right Utility Bar: Work Mode + Home Mode + Library Manager + Gear Dropdown + Exit -->
             <div class="flex items-center gap-1.5 sm:gap-2">
                 <a href="index.html" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100/80 border border-blue-200 rounded-xl transition-all shadow-sm" title="Switch to Professional Workspace">
@@ -2909,7 +2921,7 @@
                          onclick="window.handleTagPillClick(this.dataset.tag, event)"
                          ondblclick="window.handleTagPillDblClick(this.dataset.tag, event)"
                          ondragover="window.handleDragOver(event)"
-                         ondrop="window.dropExerciseOnTagPill(event, this.dataset.tag)"
+                         ondrop="window.dropExerciseOnGlobalTag(event, this.dataset.tag)"
                          title="Click to filter, double-click to rename/delete, or drag onto any exercise card"
                          class="training-tag-pill inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillCls}">
                         <span class="w-1.5 h-1.5 rounded-full ${theme.dot} ${hidden ? 'opacity-40' : ''}"></span>
@@ -2928,7 +2940,7 @@
                          ondragend="window.handleTagDragEnd(event)"
                          onclick="window.toggleTrainingTag(this.dataset.tag)"
                          ondragover="window.handleDragOver(event)"
-                         ondrop="window.dropExerciseOnTagPill(event, this.dataset.tag)"
+                         ondrop="window.dropExerciseOnGlobalTag(event, this.dataset.tag)"
                          class="training-tag-pill inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border cursor-pointer select-none transition-all ${hidden ? 'bg-gray-50 text-gray-400 border-gray-200' : 'bg-gray-200/80 text-gray-700 border-gray-300'}">
                         <span class="${hidden ? 'line-through' : ''}">Untagged</span>
                         <span class="text-[9px] opacity-75">${untaggedCount}</span>
@@ -3170,73 +3182,24 @@
             }
         };
 
-        window.handleCardTagDragLeave = function(e) {
-            if (!e.currentTarget.contains(e.relatedTarget)) {
-                e.currentTarget.classList.remove('tag-drop-target');
-            }
-        };
+        // =========================================================================
+        // 9B. BATTLE-TESTED HTML5 DRAG-AND-DROP (CARDS & TAG PILLS)
+        // =========================================================================
+        function clearAllDragIndicators() {
+            document.querySelectorAll('.dragging, .day-drop-over, .drop-before, .drop-after, .tag-drop-target').forEach(el => {
+                el.classList.remove('dragging', 'day-drop-over', 'drop-before', 'drop-after', 'tag-drop-target');
+            });
+        }
 
-        window.handleCardTagDrop = function(e, exId) {
-            e.currentTarget.classList.remove('tag-drop-target');
-            if (!activeDragContext || activeDragContext.type !== 'tag') return;
-            e.preventDefault();
-            e.stopPropagation();
+        function clearInsertionLineIndicators(scope = document) {
+            scope.querySelectorAll('.drop-before, .drop-after').forEach(el => {
+                el.classList.remove('drop-before', 'drop-after');
+            });
+        }
 
-            const qObj = ensureQuarter(currentQuarterKey());
-            const ex = qObj.exercises.find(x => String(x.id) === String(exId));
-            if (!ex) return;
-
-            ex.tag = activeDragContext.tag === UNTAGGED_KEY ? '' : activeDragContext.tag;
-            ensureTagRegistered(ex.tag);
-            upsertExerciseInLibrary(ex.name, ex.tag, ex.modality);
-
-            activeDragContext = null;
-            saveDataToFirebase();
-            renderTagBar();
-            renderDayStack();
-        };
-
-        window.dropExerciseOnTagPill = function(e, tagLabel) {
-            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
-            e.preventDefault();
-            e.stopPropagation();
-
-            const qObj = ensureQuarter(currentQuarterKey());
-            const ex = qObj.exercises.find(x => String(x.id) === activeDragContext.id);
-            if (!ex) return;
-
-            ex.tag = tagLabel === UNTAGGED_KEY ? '' : tagLabel;
-            ensureTagRegistered(ex.tag);
-            upsertExerciseInLibrary(ex.name, ex.tag, ex.modality);
-
-            activeDragContext = null;
-            saveDataToFirebase();
-            renderTagBar();
-            renderDayStack();
-        };
-
-        window.dropExerciseOnTagPill = function(e, tagLabel) {
-            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
-            e.preventDefault();
-            e.stopPropagation();
-
-            const qObj = ensureQuarter(currentQuarterKey());
-            const ex = qObj.exercises.find(x => String(x.id) === activeDragContext.id);
-            if (!ex) return;
-
-            ex.tag = tagLabel === UNTAGGED_KEY ? '' : tagLabel;
-            ensureTagRegistered(ex.tag);
-            registerInCatalog(ex.name, ex.tag, ex.modality);
-
-            activeDragContext = null;
-            saveDataToFirebase();
-            renderTagBar();
-            renderDayStack();
-        };
-
-        function getAfterCardElement(container, mouseY) {
-            const els = [...container.querySelectorAll('.exercise-card:not(.dragging)')];
-            return els.reduce((closest, child) => {
+        function calculateDragDropTarget(container, mouseY, itemSelector) {
+            const draggableElements = [...container.querySelectorAll(`${itemSelector}:not(.dragging)`)];
+            return draggableElements.reduce((closest, child) => {
                 const box = child.getBoundingClientRect();
                 const offset = mouseY - box.top - box.height / 2;
                 if (offset < 0 && offset > closest.offset) {
@@ -3246,46 +3209,188 @@
             }, { offset: Number.NEGATIVE_INFINITY }).element;
         }
 
-        window.handleDayDragOver = function(e) {
-            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
-            e.preventDefault();
-            e.currentTarget.classList.add('day-drop-active');
-        };
-
-        window.handleDayDragLeave = function(e) {
-            if (!e.currentTarget.contains(e.relatedTarget)) {
-                e.currentTarget.classList.remove('day-drop-active');
+        window.handleDragOver = function(e) {
+            if (activeDragContext && activeDragContext.type === 'exercise') {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
             }
         };
 
-        window.dropExerciseInDay = function(e) {
-            e.currentTarget.classList.remove('day-drop-active');
-            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
-            e.preventDefault();
+        // Tag Pill Drag Start / End
+        window.handleTagDragStart = function(e, tagLabel) {
+            clearPendingTagClick();
+            activeDragContext = { type: 'tag', tag: String(tagLabel || '') };
+            e.dataTransfer.setData('text/plain', String(tagLabel || ''));
+            e.dataTransfer.effectAllowed = 'copyMove';
+            const el = e.currentTarget;
+            requestAnimationFrame(() => el.classList.add('opacity-50', 'scale-95'));
+        };
 
-            const targetDay = e.currentTarget.dataset.day;
-            if (!DAYS.includes(targetDay)) return;
+        window.handleTagDragEnd = function(e) {
+            e.currentTarget.classList.remove('opacity-50', 'scale-95');
+            clearAllDragIndicators();
+            activeDragContext = null;
+        };
+
+        // Exercise Card Drag Start / End (Never rebuild innerHTML in dragstart!)
+        window.handleExerciseDragStart = function(event, exId, dayKey) {
+            if (event.target.closest('button, input, select, textarea, a')) {
+                event.preventDefault();
+                return;
+            }
+            activeDragContext = { type: 'exercise', id: String(exId), sourceDay: dayKey };
+            event.dataTransfer.setData('text/plain', String(exId));
+            event.dataTransfer.effectAllowed = 'move';
+            const cardEl = event.currentTarget;
+            requestAnimationFrame(() => {
+                cardEl.classList.add('dragging');
+            });
+        };
+
+        window.handleExerciseDragEnd = function(event) {
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.remove('dragging');
+            }
+            clearAllDragIndicators();
+            activeDragContext = null;
+        };
+
+        // Card-level Tag Drop Handlers (MUST immediately return for exercise drags so events bubble to .day-column!)
+        window.handleCardDragOver = function(event) {
+            if (!activeDragContext || activeDragContext.type !== 'tag') return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.dataTransfer.dropEffect = 'copy';
+            event.currentTarget.classList.add('tag-drop-target');
+        };
+
+        window.handleCardDragLeave = function(event) {
+            if (!activeDragContext || activeDragContext.type !== 'tag') return;
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+                event.currentTarget.classList.remove('tag-drop-target');
+            }
+        };
+
+        window.handleCardDrop = function(event, exId) {
+            if (!activeDragContext || activeDragContext.type !== 'tag') return;
+            event.currentTarget.classList.remove('tag-drop-target');
+            event.preventDefault();
+            event.stopPropagation();
 
             const qObj = ensureQuarter(currentQuarterKey());
-            const item = qObj.exercises.find(x => String(x.id) === activeDragContext.id);
-            if (!item) return;
+            const ex = qObj.exercises.find(x => String(x.id) === String(exId));
+            if (!ex) return;
 
-            const afterEl = getAfterCardElement(e.currentTarget, e.clientY);
-            item.day = targetDay;
+            ex.tag = activeDragContext.tag === UNTAGGED_KEY ? '' : activeDragContext.tag;
+            ensureTagRegistered(ex.tag);
+            upsertExerciseInLibrary(ex.name, ex.tag, ex.modality);
 
-            const dayItems = qObj.exercises
-                .filter(x => x.day === targetDay && String(x.id) !== activeDragContext.id)
-                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            clearAllDragIndicators();
+            activeDragContext = null;
+            saveDataToFirebase();
+            renderTagBar();
+            renderDayStack();
+        };
 
-            if (afterEl) {
-                const idx = dayItems.findIndex(x => String(x.id) === String(afterEl.dataset.id));
-                if (idx > -1) dayItems.splice(idx, 0, item);
-                else dayItems.push(item);
+        window.dropExerciseOnGlobalTag = function(e, tagLabel) {
+            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const qObj = ensureQuarter(currentQuarterKey());
+            const ex = qObj.exercises.find(x => String(x.id) === activeDragContext.id);
+            if (!ex) return;
+
+            ex.tag = tagLabel === UNTAGGED_KEY ? '' : tagLabel;
+            ensureTagRegistered(ex.tag);
+            upsertExerciseInLibrary(ex.name, ex.tag, ex.modality);
+
+            clearAllDragIndicators();
+            activeDragContext = null;
+            saveDataToFirebase();
+            renderTagBar();
+            renderDayStack();
+        };
+
+        // Day Column Drop Zone Handlers (Intra-day & Cross-day Reordering with Live 2px Orange Slot Line)
+        window.handleDayDragOver = function(event, dayKey) {
+            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+
+            const columnEl = event.currentTarget;
+            document.querySelectorAll('.day-column.day-drop-over').forEach(col => {
+                if (col !== columnEl) col.classList.remove('day-drop-over');
+            });
+            columnEl.classList.add('day-drop-over');
+
+            clearInsertionLineIndicators();
+            const afterElement = calculateDragDropTarget(columnEl, event.clientY, '.exercise-card');
+            if (afterElement) {
+                afterElement.classList.add('drop-before');
             } else {
-                dayItems.push(item);
+                const nonDraggingCards = [...columnEl.querySelectorAll('.exercise-card:not(.dragging)')];
+                if (nonDraggingCards.length > 0) {
+                    nonDraggingCards[nonDraggingCards.length - 1].classList.add('drop-after');
+                }
+            }
+        };
+
+        window.handleDayDragLeave = function(event) {
+            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
+            const columnEl = event.currentTarget;
+            if (!columnEl.contains(event.relatedTarget)) {
+                columnEl.classList.remove('day-drop-over');
+                clearInsertionLineIndicators(columnEl);
+            }
+        };
+
+        window.handleDayDrop = function(event, targetDayArg) {
+            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
+            event.preventDefault();
+
+            const columnEl = event.currentTarget;
+            const targetDay = DAYS.includes(targetDayArg) ? targetDayArg : columnEl.dataset.day;
+            if (!DAYS.includes(targetDay)) {
+                clearAllDragIndicators();
+                activeDragContext = null;
+                return;
             }
 
-            dayItems.forEach((x, i) => { x.order = i; });
+            const qData = ensureQuarter(currentQuarterKey());
+            const draggedEx = qData.exercises.find(x => String(x.id) === activeDragContext.id);
+            if (!draggedEx) {
+                clearAllDragIndicators();
+                activeDragContext = null;
+                return;
+            }
+
+            const afterElement = calculateDragDropTarget(columnEl, event.clientY, '.exercise-card');
+            const oldDay = draggedEx.day;
+            draggedEx.day = targetDay;
+
+            const targetList = qData.exercises
+                .filter(x => x.day === targetDay && String(x.id) !== String(draggedEx.id))
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+            if (afterElement) {
+                const insertIdx = targetList.findIndex(x => String(x.id) === String(afterElement.dataset.id));
+                if (insertIdx > -1) targetList.splice(insertIdx, 0, draggedEx);
+                else targetList.push(draggedEx);
+            } else {
+                targetList.push(draggedEx);
+            }
+
+            targetList.forEach((x, idx) => { x.order = idx; });
+
+            if (oldDay !== targetDay) {
+                qData.exercises
+                    .filter(x => x.day === oldDay)
+                    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+                    .forEach((x, idx) => { x.order = idx; });
+            }
+
+            clearAllDragIndicators();
             activeDragContext = null;
             saveDataToFirebase();
             renderDayStack();
@@ -3330,9 +3435,12 @@
                             state.trainingTags.map(t => `<option value="${escapeHTML(t)}" ${ex.tag === t ? 'selected' : ''}>${escapeHTML(t)}</option>`).join('');
 
                         return `
-                            <form onsubmit="window.saveEditExerciseCard(event, '${escapeHTML(ex.id)}')"
+                            <form draggable="false"
+                                  data-id="${escapeHTML(ex.id)}"
+                                  data-day="${escapeHTML(ex.day)}"
+                                  onsubmit="window.saveEditExerciseCard(event, '${escapeHTML(ex.id)}')"
                                   onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelEditExerciseCard();}"
-                                  class="bg-white p-2.5 rounded-xl shadow-md border-2 border-orange-400 border-l-4 ${mod.borderCls} space-y-1.5 relative z-30">
+                                  class="exercise-card bg-white p-2.5 rounded-xl shadow-md border-2 border-orange-400 border-l-4 ${mod.borderCls} space-y-1.5 relative z-30">
                                 <div class="relative" id="editCardComboWrap_${escapeHTML(ex.id)}">
                                     <div class="flex items-center bg-gray-50 border border-gray-200 rounded-lg focus-within:bg-white focus-within:border-orange-400">
                                         <input id="editCardName_${escapeHTML(ex.id)}" type="text" autocomplete="off" required value="${escapeHTML(ex.name)}"
@@ -3378,16 +3486,20 @@
 
                     return `
                         <div data-id="${escapeHTML(ex.id)}"
+                             data-day="${escapeHTML(ex.day)}"
                              draggable="true"
                              ondblclick="window.startEditExerciseCard('${escapeHTML(ex.id)}', event)"
-                             ondragstart="window.handleExerciseDragStart(event, '${escapeHTML(ex.id)}')"
+                             ondragstart="window.handleExerciseDragStart(event, '${escapeHTML(ex.id)}', '${day}')"
                              ondragend="window.handleExerciseDragEnd(event)"
-                             ondragover="window.handleCardTagDragOver(event)"
-                             ondragleave="window.handleCardTagDragLeave(event)"
-                             ondrop="window.handleCardTagDrop(event, '${escapeHTML(ex.id)}')"
-                             title="Double-click to edit · Drag across days · Click ${mod.code} to cycle modality"
-                             class="exercise-card group bg-white px-2.5 py-2 rounded-xl shadow-xs border border-gray-100 border-l-4 ${mod.borderCls} hover:border-gray-300 hover:shadow-sm transition-all duration-150">
+                             ondragover="window.handleCardDragOver(event)"
+                             ondragleave="window.handleCardDragLeave(event)"
+                             ondrop="window.handleCardDrop(event, '${escapeHTML(ex.id)}')"
+                             title="Drag to reorder or move days · Double-click to edit · Click ${mod.code} to cycle modality"
+                             class="exercise-card group select-none cursor-grab active:cursor-grabbing bg-white px-2 py-2 rounded-xl shadow-xs border border-gray-100 border-l-4 ${mod.borderCls} hover:border-gray-300 hover:shadow-sm transition-all duration-150">
                             <div class="flex items-start gap-1.5">
+                                <span class="mt-0.5 pl-0.5 flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                                    <i class="fa-solid fa-grip-vertical text-gray-300 group-hover:text-orange-400 text-[11px] transition-colors"></i>
+                                </span>
                                 <button type="button"
                                         onclick="window.cycleCardModality('${escapeHTML(ex.id)}', event)"
                                         title="${mod.label} (click to cycle R → C → M)"
@@ -3436,11 +3548,11 @@
                             ${focusRowHtml}
                         </div>
 
-                        <div class="day-column p-2 flex flex-col gap-2 bg-gray-50/30 flex-1 transition-colors"
+                        <div class="day-column p-2 flex flex-col gap-2 bg-gray-50/30 flex-1 min-h-[200px] transition-colors"
                              data-day="${day}"
-                             ondragover="window.handleDayDragOver(event)"
+                             ondragover="window.handleDayDragOver(event, '${day}')"
                              ondragleave="window.handleDayDragLeave(event)"
-                             ondrop="window.dropExerciseInDay(event)">
+                             ondrop="window.handleDayDrop(event, '${day}')">
                             ${cardsHtml}
                             ${emptyMsg}
                         </div>
