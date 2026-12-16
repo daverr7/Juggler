@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Juggler Training">
     <title>Juggler - Training</title>
     <!-- Tab & Home Screen Favicon: Burnt Orange & Amber Juggler with Indigo Apex -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='10' cy='32' r='5' fill='%23fde68a'/%3E%3Ccircle cx='20' cy='16' r='5.5' fill='%23fbbf24'/%3E%3Ccircle cx='32' cy='9' r='6' fill='%234f46e5'/%3E%3Ccircle cx='44' cy='16' r='5.5' fill='%23fb923c'/%3E%3Ccircle cx='54' cy='32' r='5' fill='%23ea580c'/%3E%3Ccircle cx='32' cy='28' r='8' fill='%23f97316'/%3E%3Cpath d='M16 58 C16 42 48 42 48 58 Z' fill='%23ea580c'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='10' cy='32' r='5' fill='%23fdba74'/%3E%3Ccircle cx='20' cy='16' r='5.5' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='9' r='6' fill='%234f46e5'/%3E%3Ccircle cx='44' cy='16' r='5.5' fill='%23f97316'/%3E%3Ccircle cx='54' cy='32' r='5' fill='%23ea580c'/%3E%3Ccircle cx='32' cy='28' r='8' fill='%23ea580c'/%3E%3Cpath d='M16 58 C16 42 48 42 48 58 Z' fill='%23c2410c'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -110,17 +110,7 @@
                         <span>Clone</span>
                         <i class="fa-solid fa-caret-down text-[11px] text-gray-400"></i>
                     </button>
-                    <div id="cloneDropdown" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden fade-in">
-                        <div class="px-3.5 py-2 bg-gray-50 border-b border-gray-100">
-                            <p class="text-[11px] font-bold text-gray-700">Clone into <span id="cloneTargetLabel" class="text-orange-600"></span></p>
-                            <p class="text-[10px] text-gray-400">Copies blueprint, day themes &amp; exercises</p>
-                        </div>
-                        <div id="cloneOptionsList" class="max-h-60 overflow-y-auto divide-y divide-gray-50"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Top-Right Utility Bar: Work Mode + Home Mode + Gear Dropdown + Exit -->
+            <!-- Top-Right Utility Bar: Work Mode + Home Mode + Library Manager + Gear Dropdown + Exit -->
             <div class="flex items-center gap-1.5 sm:gap-2">
                 <a href="index.html" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100/80 border border-blue-200 rounded-xl transition-all shadow-sm" title="Switch to Professional Workspace">
                     <i class="fa-solid fa-briefcase text-blue-600"></i> <span class="hidden md:inline">Work Mode</span><span class="md:hidden">Work</span>
@@ -128,6 +118,13 @@
                 <a href="home.html" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 rounded-xl transition-all shadow-sm" title="Switch to Home Maintenance">
                     <i class="fa-solid fa-house-chimney text-emerald-600"></i> <span class="hidden md:inline">Home Mode</span><span class="md:hidden">Home</span>
                 </a>
+
+                <!-- Shared Exercise Library Manager Button -->
+                <button type="button" onclick="window.openLibraryManagerModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100/80 border border-orange-200 rounded-xl transition-all shadow-sm" title="Manage, rename, or delete exercises in your shared library">
+                    <i class="fa-solid fa-book-open text-orange-600"></i>
+                    <span class="hidden md:inline">Library</span>
+                    <span id="headerUnusedLibBadge" class="hidden text-[10px] font-extrabold bg-amber-200/80 text-amber-900 px-1.5 py-0.2 rounded-full">0</span>
+                </button>
 
                 <!-- Data Backup Gear Dropdown -->
                 <div class="relative" id="gearMenuWrapper">
@@ -137,7 +134,7 @@
                     <div id="gearDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden fade-in">
                         <div class="px-4 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
                             <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Training Backups</span>
-                            <span class="text-[10px] font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded">v1.1</span>
+                            <span class="text-[10px] font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded">v1.2</span>
                         </div>
                         <button type="button" onclick="window.exportData()" class="w-full text-left px-4 py-3 text-sm font-medium text-gray-700 hover:bg-orange-50 hover:text-orange-800 flex items-center gap-3 transition-colors">
                             <i class="fa-solid fa-download text-gray-400"></i> Export Backup
@@ -146,6 +143,9 @@
                             <i class="fa-solid fa-upload text-gray-400"></i> Import Backup
                             <input type="file" id="importFile" class="hidden" accept=".json" onchange="window.importData(event)">
                         </label>
+                        <button type="button" onclick="window.openLibraryManagerModal()" class="w-full text-left px-4 py-2.5 text-xs font-semibold text-gray-700 hover:bg-orange-50 hover:text-orange-800 flex items-center gap-3 transition-colors border-t border-gray-100">
+                            <i class="fa-solid fa-book-open text-orange-500"></i> Manage Exercise Library
+                        </button>
                         <button type="button" onclick="window.openClearQuarterModal()" class="w-full text-left px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-3 transition-colors border-t border-gray-100">
                             <i class="fa-solid fa-eraser text-red-400"></i> Clear Current Quarter
                         </button>
@@ -245,7 +245,7 @@
 
                         <!-- Baseline Add Form powered by the SAME Shared Tag-Grouped Exercise Combobox -->
                         <form id="formAddBaseline" class="flex flex-wrap items-center gap-2 bg-gray-50 p-2 rounded-xl border border-gray-200 mb-3 relative z-10">
-                            <div class="relative flex-1 min-w-[210px]" id="baselineExerciseComboWrap">
+                            <div class="relative flex-1 min-w-[200px]" id="baselineExerciseComboWrap">
                                 <div class="flex items-center bg-white border border-gray-200 rounded-lg focus-within:ring-2 focus-within:ring-orange-500 focus-within:border-transparent">
                                     <i class="fa-solid fa-chart-line text-orange-500 text-xs pl-2.5 pr-1.5"></i>
                                     <input type="text" id="baselineExInput" autocomplete="off" required
@@ -261,11 +261,14 @@
                                 <div id="baselineExerciseComboMenu" class="hidden absolute left-0 right-0 bottom-full mb-1.5 bg-white rounded-xl shadow-2xl border border-gray-200 max-h-72 overflow-y-auto z-50"></div>
                             </div>
 
-                            <input type="text" id="baselineMetricInput" placeholder="Metric (e.g. 2RM, 4x6m Avg)"
-                                class="w-36 sm:w-40 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <input type="text" id="baselineMetricInput" placeholder="Metric (e.g. 2RM, 4x6m)"
+                                class="w-32 sm:w-36 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                             <input type="text" id="baselineValueInput" required placeholder="Value (e.g. 225 lbs)"
-                                class="w-36 sm:w-40 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                class="w-32 sm:w-36 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500">
+
+                            <input type="text" id="baselineNotesInput" placeholder="Note (opt)"
+                                class="w-32 sm:w-40 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                             <button type="submit" class="bg-orange-600 hover:bg-orange-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors shadow-sm shrink-0">
                                 + Add Baseline
@@ -295,13 +298,61 @@
 
     <!-- Custom Modals Overlay (Zero alert() / confirm() usage) -->
     <div id="modalOverlay" onclick="if(event.target===this) window.closeModals()" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center fade-in">
-        <!-- Global Exercise Rename / Standardize Modal -->
+        <!-- 1. Exercise Library Manager Modal -->
+        <div id="libraryManagerModal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-2xl w-full mx-4 relative max-h-[86vh] flex flex-col">
+            <button type="button" onclick="window.closeModals()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex flex-wrap items-center justify-between gap-2 pr-10 mb-1">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-book-open text-orange-600 text-lg"></i>
+                    <h3 class="text-lg font-bold text-gray-900">Shared Exercise Library</h3>
+                    <span id="libManagerTotalBadge" class="text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200 px-2 py-0.5 rounded-full">0</span>
+                </div>
+                <button type="button" id="btnLibModalClearUnused" onclick="window.clearAllUnusedLibraryExercises()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-broom text-amber-600"></i>
+                    <span id="btnLibModalClearUnusedText">Clear Unused</span>
+                </button>
+            </div>
+            <p class="text-xs text-gray-500 mb-3.5">Every unique exercise across all years &amp; quarters. Unused (<code class="font-bold text-amber-700">0×</code>) entries can be deleted in one click, or click <i class="fa-solid fa-pen text-[10px] mx-0.5"></i> to rename/merge globally.</p>
+
+            <!-- Search + Filter Controls -->
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <div class="relative flex-1 min-w-[190px]">
+                    <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="libManagerSearchInput" oninput="window.renderLibraryManagerList()" placeholder="Filter library by exercise name or tag..."
+                        class="w-full pl-8 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div class="inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-[11px] font-bold">
+                    <button type="button" id="libFilterAllBtn" onclick="window.setLibManagerFilter('ALL')" class="px-2.5 py-1 rounded-lg bg-white text-gray-900 shadow-xs">All</button>
+                    <button type="button" id="libFilterUnusedBtn" onclick="window.setLibManagerFilter('UNUSED')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-gray-900">Unused (0×)</button>
+                </div>
+            </div>
+
+            <!-- Add Standalone Exercise to Library Form -->
+            <form id="formAddStandaloneLibraryItem" class="flex flex-wrap items-center gap-2 bg-gray-50 p-2 rounded-xl border border-gray-200 mb-3">
+                <input type="text" id="libNewExName" required placeholder="Pre-register a new exercise to library..."
+                    class="flex-1 min-w-[170px] px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select id="libNewExMod" class="px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-700 focus:outline-none">
+                    <option value="R">R · Resistance</option>
+                    <option value="C">C · Cardio</option>
+                    <option value="M">M · Mobility / PT</option>
+                </select>
+                <select id="libNewExTag" class="px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 focus:outline-none"></select>
+                <button type="submit" class="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-lg transition-colors shrink-0">+ Add to Library</button>
+            </form>
+
+            <!-- Scrollable Tag-Grouped List -->
+            <div id="libManagerListContainer" class="flex-1 overflow-y-auto border border-gray-200 rounded-2xl divide-y divide-gray-100"></div>
+        </div>
+
+        <!-- 2. Global Exercise Rename / Standardize Modal -->
         <div id="renameExerciseModal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-md w-full mx-4 relative">
             <button type="button" onclick="window.closeModals()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full flex items-center justify-center transition-colors">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <h3 class="text-lg font-bold text-gray-900 mb-1">Standardize Exercise Globally</h3>
-            <p class="text-xs text-gray-500 mb-4">Updates every instance across all years, quarters, baselines, and the shared catalog—or merges duplicates cleanly if renamed to an existing exercise.</p>
+            <h3 class="text-lg font-bold text-gray-900 mb-1">Rename / Merge Exercise Globally</h3>
+            <p class="text-xs text-gray-500 mb-4">Updates every instance across all years, quarters, baselines, and your shared library—or merges duplicates cleanly if renamed to an existing exercise.</p>
             <form id="formGlobalRenameExercise" class="space-y-3.5">
                 <input type="hidden" id="globalRenameOldName">
                 <div>
@@ -329,7 +380,28 @@
             </form>
         </div>
 
-        <!-- Clone Overwrite Confirmation Modal -->
+        <!-- 3. Delete In-Use Exercise Confirmation Modal -->
+        <div id="deleteExerciseConfirmModal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-md w-full mx-4 relative">
+            <button type="button" onclick="window.closeModals()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-2.5 mb-1.5">
+                <div class="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
+                </div>
+                <h3 class="text-base font-bold text-gray-900 leading-snug">Delete "<span id="delExConfirmName" class="text-red-600"></span>"?</h3>
+            </div>
+            <p class="text-xs text-gray-500 leading-relaxed mb-3">This exercise is currently used in <strong id="delExConfirmCount" class="text-gray-800"></strong> place(s) across your quarters:</p>
+            <div id="delExConfirmLocations" class="max-h-44 overflow-y-auto bg-gray-50 border border-gray-200 rounded-xl p-2.5 space-y-1 mb-4 text-xs text-gray-700"></div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="window.closeModals()" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">Cancel</button>
+                <button type="button" id="btnConfirmDeleteExerciseEverywhere" onclick="window.confirmDeleteInUseExercise()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm">
+                    Delete From Library &amp; Remove Cards
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. Clone Overwrite Confirmation Modal -->
         <div id="cloneConfirmModal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-sm w-full mx-4 relative">
             <h3 class="text-lg font-bold text-gray-900 mb-1.5">Overwrite <span id="cloneConfirmTarget" class="text-orange-600"></span>?</h3>
             <p class="text-xs text-gray-500 leading-relaxed mb-5">Replace the blueprint and Mon–Sun exercises in <strong id="cloneConfirmTarget2"></strong> with a copy of <strong id="cloneConfirmSource" class="text-gray-800"></strong>? (Logged baselines in this quarter are preserved.)</p>
@@ -339,10 +411,10 @@
             </div>
         </div>
 
-        <!-- Clear Current Quarter Modal -->
+        <!-- 5. Clear Current Quarter Modal -->
         <div id="clearQuarterModal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-sm w-full mx-4 relative">
             <h3 class="text-lg font-bold text-gray-900 mb-1.5">Clear <span id="clearQuarterTargetLabel" class="text-orange-600"></span>?</h3>
-            <p class="text-xs text-gray-500 leading-relaxed mb-5">Resets the blueprint, weekly exercises, baselines, and retro notes for this quarter only. Your shared exercise catalog and other quarters remain intact.</p>
+            <p class="text-xs text-gray-500 leading-relaxed mb-5">Resets the blueprint, weekly exercises, baselines, and retro notes for this quarter only. Other quarters remain intact.</p>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="window.closeModals()" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">Cancel</button>
                 <button type="button" onclick="window.confirmClearCurrentQuarter()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm">Clear Quarter</button>
@@ -430,15 +502,15 @@
         // Burnt Orange & Amber Juggler Silhouette with Indigo Apex Ball
         const TRAINING_SVG = `
             <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="30" cy="95" r="14" fill="#FDE68A" />
-                <circle cx="55" cy="48" r="15" fill="#FBBF24" />
+                <circle cx="30" cy="95" r="14" fill="#FDBA74" />
+                <circle cx="55" cy="48" r="15" fill="#F59E0B" />
                 <circle cx="100" cy="26" r="16" fill="#4F46E5" />
-                <circle cx="145" cy="48" r="15" fill="#FB923C" />
+                <circle cx="145" cy="48" r="15" fill="#F97316" />
                 <circle cx="170" cy="95" r="14" fill="#EA580C" />
-                <circle cx="100" cy="90" r="24" fill="#F97316" />
-                <path d="M100 66 A24 24 0 0 1 100 114 Z" fill="#EA580C" />
-                <path d="M100 122 L76 122 C66 122 58 130 50 138 L32 124 C27 120 20 123 18 128 C16 133 19 139 24 143 L48 160 C55 164 63 158 68 150 L68 192 L100 192 Z" fill="#F97316" />
-                <path d="M100 122 L124 122 C134 122 142 130 150 138 L168 124 C173 120 180 123 182 128 C184 133 181 139 176 143 L152 160 C145 164 137 158 132 150 L132 192 L100 192 Z" fill="#EA580C" />
+                <circle cx="100" cy="90" r="24" fill="#EA580C" />
+                <path d="M100 66 A24 24 0 0 1 100 114 Z" fill="#C2410C" />
+                <path d="M100 122 L76 122 C66 122 58 130 50 138 L32 124 C27 120 20 123 18 128 C16 133 19 139 24 143 L48 160 C55 164 63 158 68 150 L68 192 L100 192 Z" fill="#EA580C" />
+                <path d="M100 122 L124 122 C134 122 142 130 150 138 L168 124 C173 120 180 123 182 128 C184 133 181 139 176 143 L152 160 C145 164 137 158 132 150 L132 192 L100 192 Z" fill="#C2410C" />
             </svg>
         `;
 
@@ -470,15 +542,16 @@
             DEFAULT_TRAINING_TAGS.forEach(t => allocateTagColorIndex(t, colorMap));
 
             return {
-                // Persisted schema fields (exact match with juggler-training-2026.json v1.1)
-                version: '1.1',
+                // Persisted schema fields (compatible with juggler-training-2026.json)
+                version: '1.2',
                 activeYear: 2026,
                 activeQuarter: 'Q1',
                 years: [2026, 2027],
                 trainingTags: [...DEFAULT_TRAINING_TAGS],
                 hiddenTrainingTags: [],
                 tagColorIndices: colorMap,
-                exerciseCatalog: [],
+                exerciseLibrary: [],
+                deletedExercises: [],
                 quarters: {},
 
                 // Transient UI state (never persisted to Firestore)
@@ -488,16 +561,19 @@
                 blueprintCollapsed: false,
                 isAddingTag: false,
                 editingTag: null,
-                editingBlueprintPath: null, // e.g. 'label' | 'resistanceFocus' | 'cardioFocus' | 'rationale' | 'm0_title' | 'm0_strength' | 'm0_cardio' ...
+                editingBlueprintPath: null,
                 editingDayFocus: null,      // 'mon'..'sun'
                 editingExerciseId: null,
                 editingBaselineId: null,
                 openHistoryBaselineId: null,
                 editingRetro: false,
                 pendingCloneSourceKey: null,
+                pendingDeleteExerciseName: null,
+                returnToLibraryModalAfterSubModal: false,
+                libManagerFilter: 'ALL',    // 'ALL' | 'UNUSED'
 
                 // Shared Tag-Grouped Combobox state
-                activeComboTarget: null,    // 'quick' | 'baseline' | null
+                activeComboTarget: null,    // 'quick' | 'baseline' | 'cardEdit' | null
                 comboHighlightIdx: -1,
                 comboFlatOptions: []
             };
@@ -673,17 +749,18 @@
             };
         }
 
-        function normalizeCatalogList(rawCatalog = []) {
+        function normalizeLibraryList(rawItems = [], deletedKeysSet = new Set()) {
             const map = new Map();
-            (rawCatalog || []).forEach(item => {
+            (rawItems || []).forEach(item => {
                 if (!item) return;
-                const name = String(item.name || '').trim();
+                const name = typeof item === 'string' ? item.trim() : String(item.name || '').trim();
                 if (!name) return;
                 const key = name.toLowerCase();
+                if (deletedKeysSet.has(key)) return;
                 map.set(key, {
                     name,
-                    tag: String(item.tag || '').trim(),
-                    modality: normalizeModalityCode(item.modality)
+                    tag: typeof item === 'object' ? String(item.tag || '').trim() : '',
+                    modality: typeof item === 'object' ? normalizeModalityCode(item.modality) : 'R'
                 });
             });
             return [...map.values()];
@@ -712,6 +789,7 @@
             });
 
             const quarters = {};
+            const activeQuarterExerciseKeys = new Set();
             const yearSet = new Set(Array.isArray(raw.years) ? raw.years.map(Number).filter(y => y >= 2020 && y <= 2040) : [2026, 2027]);
 
             if (raw.quarters && typeof raw.quarters === 'object') {
@@ -723,6 +801,7 @@
                     if (yr) yearSet.add(yr);
 
                     normQ.exercises.forEach(ex => {
+                        activeQuarterExerciseKeys.add(ex.name.toLowerCase());
                         if (ex.tag) {
                             const tk = ex.tag.toLowerCase();
                             allocateTagColorIndex(ex.tag, colorMap);
@@ -731,6 +810,9 @@
                                 trainingTags.push(ex.tag);
                             }
                         }
+                    });
+                    normQ.baselines.forEach(b => {
+                        activeQuarterExerciseKeys.add(b.exercise.toLowerCase());
                     });
 
                     if (isQuarterPopulated(normQ)) {
@@ -745,8 +827,25 @@
             }
             const years = [...yearSet].sort((a, b) => a - b);
 
-            const exerciseCatalog = normalizeCatalogList(raw.exerciseCatalog);
-            exerciseCatalog.forEach(c => {
+            // Deleted exercises Tombstone filter (never suppress exercises currently active on a card/baseline)
+            const rawDeleted = Array.isArray(raw.deletedExercises) ? raw.deletedExercises : [];
+            const deletedExercises = [...new Set(
+                rawDeleted
+                    .map(n => String(n || '').trim().toLowerCase())
+                    .filter(k => k && !activeQuarterExerciseKeys.has(k))
+            )];
+            const deletedSet = new Set(deletedExercises);
+
+            // Absorb exerciseLibrary + any legacy keys (exerciseCatalog, library, customExercises) so old persisted entries are 100% deletable!
+            const combinedRawLib = [
+                ...(Array.isArray(raw.exerciseLibrary) ? raw.exerciseLibrary : []),
+                ...(Array.isArray(raw.exerciseCatalog) ? raw.exerciseCatalog : []),
+                ...(Array.isArray(raw.library) ? raw.library : []),
+                ...(Array.isArray(raw.customExercises) ? raw.customExercises : [])
+            ];
+            const exerciseLibrary = normalizeLibraryList(combinedRawLib, deletedSet);
+
+            exerciseLibrary.forEach(c => {
                 if (c.tag) {
                     const tk = c.tag.toLowerCase();
                     allocateTagColorIndex(c.tag, colorMap);
@@ -764,14 +863,15 @@
             const activeQuarter = QUARTERS.includes(raw.activeQuarter) ? raw.activeQuarter : 'Q1';
 
             return {
-                version: '1.1',
+                version: '1.2',
                 activeYear,
                 activeQuarter,
                 years,
                 trainingTags,
                 hiddenTrainingTags,
                 tagColorIndices: colorMap,
-                exerciseCatalog,
+                exerciseLibrary,
+                deletedExercises,
                 quarters
             };
         }
@@ -780,12 +880,13 @@
             const prevY = state.activeYear;
             const prevQ = state.activeQuarter;
 
-            state.version = '1.1';
+            state.version = '1.2';
             state.years = norm.years;
             state.trainingTags = norm.trainingTags;
             state.hiddenTrainingTags = norm.hiddenTrainingTags;
             state.tagColorIndices = norm.tagColorIndices;
-            state.exerciseCatalog = norm.exerciseCatalog;
+            state.exerciseLibrary = norm.exerciseLibrary;
+            state.deletedExercises = norm.deletedExercises || [];
             state.quarters = norm.quarters;
 
             if (preserveActiveSelection && state.years.includes(prevY) && QUARTERS.includes(prevQ)) {
@@ -798,47 +899,94 @@
         }
 
         // =========================================================================
-        // 3. SHARED TAG-GROUPED EXERCISE CATALOG & COMBOBOX ENGINE
+        // 3. DELETABLE & SELF-CLEANING SHARED EXERCISE LIBRARY + COMBOBOX ENGINE
         // =========================================================================
-        function registerInCatalog(nameRaw, tagRaw, modalityRaw) {
+        function upsertExerciseInLibrary(nameRaw, tagRaw, modalityRaw) {
             const name = String(nameRaw || '').trim();
             if (!name) return;
             const key = name.toLowerCase();
             const tag = String(tagRaw || '').trim();
             const modality = normalizeModalityCode(modalityRaw);
 
-            const existing = state.exerciseCatalog.find(c => c.name.trim().toLowerCase() === key);
+            // Un-tombstone if previously deleted
+            state.deletedExercises = (state.deletedExercises || []).filter(k => k !== key);
+
+            const existing = state.exerciseLibrary.find(c => c.name.trim().toLowerCase() === key);
             if (existing) {
                 existing.name = name;
                 if (tag) existing.tag = tag;
                 if (modalityRaw) existing.modality = modality;
             } else {
-                state.exerciseCatalog.push({ name, tag, modality });
+                state.exerciseLibrary.push({ name, tag, modality });
             }
         }
 
-        /**
-         * Harvests every unique exercise across ALL quarters & years in state.quarters
-         * PLUS state.exerciseCatalog, deduplicated case-insensitively.
-         */
-        function getSharedExerciseCatalog() {
-            const map = new Map();
+        function countExerciseUsagesAcrossWorkspace(nameRaw) {
+            const key = String(nameRaw || '').trim().toLowerCase();
+            if (!key) return 0;
+            let count = 0;
+            Object.values(state.quarters).forEach(qObj => {
+                if (!qObj) return;
+                (qObj.exercises || []).forEach(ex => {
+                    if (ex.name.trim().toLowerCase() === key) count++;
+                });
+                (qObj.baselines || []).forEach(b => {
+                    if (b.exercise.trim().toLowerCase() === key) count++;
+                });
+            });
+            return count;
+        }
 
-            // 1. Seed from explicit exerciseCatalog
-            (state.exerciseCatalog || []).forEach(item => {
+        /**
+         * Auto-prunes an old exercise name from state.exerciseLibrary whenever
+         * renaming a card or baseline leaves the old name with 0 usages across all quarters!
+         */
+        function autoPruneOrphanedLibraryEntry(oldNameRaw, newNameRaw) {
+            const oldClean = String(oldNameRaw || '').trim();
+            const newClean = String(newNameRaw || '').trim();
+            if (!oldClean) return false;
+
+            const oldKey = oldClean.toLowerCase();
+            const newKey = newClean.toLowerCase();
+            if (oldKey === newKey) return false;
+
+            if (countExerciseUsagesAcrossWorkspace(oldClean) === 0) {
+                const beforeLen = state.exerciseLibrary.length;
+                state.exerciseLibrary = state.exerciseLibrary.filter(c => c.name.trim().toLowerCase() !== oldKey);
+                if (!state.deletedExercises.includes(oldKey)) {
+                    state.deletedExercises.push(oldKey);
+                }
+                return state.exerciseLibrary.length < beforeLen;
+            }
+            return false;
+        }
+
+        /**
+         * Unified Library Harvester (`getExerciseLibrary()`):
+         * Builds library from (a) all active exercises & baselines across state.quarters
+         * PLUS (b) persisted state.exerciseLibrary, tracking exact usages & locations.
+         */
+        function getExerciseLibrary() {
+            const map = new Map();
+            const deletedSet = new Set((state.deletedExercises || []).map(k => String(k).toLowerCase()));
+
+            // 1. Seed from persisted state.exerciseLibrary
+            (state.exerciseLibrary || []).forEach(item => {
                 const name = String(item.name || '').trim();
                 if (!name) return;
                 const key = name.toLowerCase();
+                if (deletedSet.has(key)) return;
                 map.set(key, {
                     key,
                     name,
                     tag: String(item.tag || '').trim(),
                     modality: normalizeModalityCode(item.modality),
+                    usages: [],
                     quartersSet: new Set()
                 });
             });
 
-            // 2. Harvest chronologically across all quarters & years so most recent tag/modality wins
+            // 2. Harvest chronologically across all quarters & years (active cards & baselines always show)
             Object.keys(state.quarters).sort().forEach(qKey => {
                 const qObj = state.quarters[qKey];
                 if (!qObj) return;
@@ -853,18 +1001,24 @@
                             name,
                             tag: String(ex.tag || '').trim(),
                             modality: normalizeModalityCode(ex.modality),
-                            quartersSet: new Set([qKey])
+                            usages: [],
+                            quartersSet: new Set()
                         });
-                    } else {
-                        const entry = map.get(key);
-                        entry.name = name;
-                        if (ex.tag && ex.tag.trim()) entry.tag = ex.tag.trim();
-                        if (ex.modality) entry.modality = normalizeModalityCode(ex.modality);
-                        entry.quartersSet.add(qKey);
                     }
+                    const entry = map.get(key);
+                    entry.name = name;
+                    if (ex.tag && ex.tag.trim()) entry.tag = ex.tag.trim();
+                    if (ex.modality) entry.modality = normalizeModalityCode(ex.modality);
+                    entry.usages.push({
+                        quarterKey: qKey,
+                        type: 'card',
+                        day: ex.day,
+                        dayLabel: DAY_NAMES[ex.day] || ex.day,
+                        id: ex.id
+                    });
+                    entry.quartersSet.add(qKey);
                 });
 
-                // Also harvest any benchmark-only exercises from baselines
                 (qObj.baselines || []).forEach(b => {
                     const name = String(b.exercise || '').trim();
                     if (!name) return;
@@ -875,11 +1029,21 @@
                             name,
                             tag: '',
                             modality: 'R',
-                            quartersSet: new Set([qKey])
+                            usages: [],
+                            quartersSet: new Set()
                         });
-                    } else {
-                        map.get(key).quartersSet.add(qKey);
                     }
+                    const entry = map.get(key);
+                    entry.usages.push({
+                        quarterKey: qKey,
+                        type: 'baseline',
+                        day: '',
+                        dayLabel: 'Baseline',
+                        metric: b.metric,
+                        value: b.value,
+                        id: b.id
+                    });
+                    entry.quartersSet.add(qKey);
                 });
             });
 
@@ -888,24 +1052,36 @@
                 name: entry.name,
                 tag: entry.tag,
                 modality: entry.modality,
+                usages: entry.usages,
+                usageCount: entry.usages.length,
                 quarterCount: entry.quartersSet.size
             }));
         }
 
+        function formatUsagesTooltip(usages = []) {
+            if (!usages || usages.length === 0) return 'Unused (0 cards or baselines) — safe to delete';
+            return 'Used in: ' + usages.map(u =>
+                u.type === 'card'
+                    ? `${u.quarterKey} (${u.dayLabel.slice(0, 3)})`
+                    : `${u.quarterKey} (Baseline)`
+            ).join(', ');
+        }
+
         /**
-         * Groups catalog items by state.trainingTags order (+ Untagged at end),
+         * Groups library items by state.trainingTags order (+ Untagged at end),
          * sorted alphabetically within each tag group, filtered by search query.
          */
-        function getGroupedCatalogForQuery(queryRaw = '') {
+        function getGroupedLibraryForQuery(queryRaw = '', onlyUnused = false) {
             const query = String(queryRaw || '').trim().toLowerCase();
-            const allItems = getSharedExerciseCatalog();
+            const allItems = getExerciseLibrary();
+            const unusedTotalCount = allItems.filter(i => i.usageCount === 0).length;
 
-            const filtered = !query
-                ? allItems
-                : allItems.filter(item =>
-                    item.name.toLowerCase().includes(query) ||
-                    (item.tag && item.tag.toLowerCase().includes(query))
-                );
+            const filtered = allItems.filter(item => {
+                if (onlyUnused && item.usageCount > 0) return false;
+                if (!query) return true;
+                return item.name.toLowerCase().includes(query) ||
+                    (item.tag && item.tag.toLowerCase().includes(query));
+            });
 
             const tagBuckets = new Map();
             state.trainingTags.forEach(t => {
@@ -940,11 +1116,15 @@
                 }
             });
 
-            const exactExists = query
-                ? allItems.some(i => i.key === query)
-                : true;
+            const exactExists = query ? allItems.some(i => i.key === query) : true;
 
-            return { groups, exactExists, totalTotalCatalog: allItems.length };
+            return {
+                groups,
+                exactExists,
+                totalCatalogCount: allItems.length,
+                unusedTotalCount,
+                filteredCount: filtered.length
+            };
         }
 
         function getComboElements(target) {
@@ -953,6 +1133,13 @@
                     input: document.getElementById('baselineExInput'),
                     menu: document.getElementById('baselineExerciseComboMenu'),
                     wrap: document.getElementById('baselineExerciseComboWrap')
+                };
+            }
+            if (target === 'cardEdit' && state.editingExerciseId) {
+                return {
+                    input: document.getElementById(`editCardName_${state.editingExerciseId}`),
+                    menu: document.getElementById(`editCardComboMenu_${state.editingExerciseId}`),
+                    wrap: document.getElementById(`editCardComboWrap_${state.editingExerciseId}`)
                 };
             }
             return {
@@ -969,11 +1156,16 @@
             state.activeComboTarget = target;
             state.comboHighlightIdx = -1;
             const { input } = getComboElements(target);
-            renderExerciseComboMenu(target, input ? input.value : '');
+            // For inline card edit, show full library initially when clicking arrow or focusing so user can browse
+            const query = target === 'cardEdit' ? '' : (input ? input.value : '');
+            renderExerciseComboMenu(target, query);
         };
 
         window.toggleExerciseCombo = function(target, event) {
-            if (event) event.stopPropagation();
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
             const { menu, input } = getComboElements(target);
             if (!menu) return;
             if (!menu.classList.contains('hidden')) {
@@ -985,7 +1177,7 @@
         };
 
         window.closeExerciseCombo = function(target = null) {
-            const targets = target ? [target] : ['quick', 'baseline'];
+            const targets = target ? [target] : ['quick', 'baseline', 'cardEdit'];
             targets.forEach(t => {
                 const { menu } = getComboElements(t);
                 if (menu) menu.classList.add('hidden');
@@ -1053,15 +1245,44 @@
             if (!menu) return;
 
             const trimmedQuery = String(queryVal || '').trim();
-            const { groups, exactExists, totalTotalCatalog } = getGroupedCatalogForQuery(trimmedQuery);
+            const { groups, exactExists, totalCatalogCount, unusedTotalCount } = getGroupedLibraryForQuery(trimmedQuery, false);
 
             const flatOptions = [];
             let html = '';
 
+            // Dropdown Top Utility Bar: Manage Library link + 1-click "Clear N Unused" button whenever ghost entries exist
+            if (totalCatalogCount > 0) {
+                html += `
+                    <div class="px-3 py-1.5 bg-orange-50/70 border-b border-orange-100 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold text-gray-500">
+                            <i class="fa-solid fa-book-open text-orange-500 mr-1"></i>Library (${totalCatalogCount})
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            ${unusedTotalCount > 0 ? `
+                                <button type="button"
+                                        onmousedown="event.preventDefault(); event.stopPropagation();"
+                                        onclick="window.clearAllUnusedLibraryExercises('${target}', event)"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition-colors flex items-center gap-1"
+                                        title="Remove all 0× unused exercises from the library">
+                                    <i class="fa-solid fa-broom text-[9px]"></i>
+                                    <span>Clear ${unusedTotalCount} Unused</span>
+                                </button>
+                            ` : ''}
+                            <button type="button"
+                                    onmousedown="event.preventDefault(); event.stopPropagation();"
+                                    onclick="window.openLibraryManagerModal(event)"
+                                    class="px-2 py-0.5 rounded-md text-[10px] font-bold text-orange-700 hover:bg-orange-100 transition-colors">
+                                Manage
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
             if (groups.length === 0 && !trimmedQuery) {
-                html = `
+                html += `
                     <div class="px-3.5 py-4 text-center text-xs text-gray-400 italic">
-                        No exercises in your shared catalog yet. Type any exercise name above to add your first one!
+                        No exercises in your shared library yet. Type any exercise name above to add your first one!
                     </div>
                 `;
             } else {
@@ -1085,6 +1306,11 @@
                         flatOptions.push({ type: 'item', name: item.name });
                         const isHighlighted = state.comboHighlightIdx === optIdx;
                         const mod = MODALITY_CONFIG[item.modality] || MODALITY_CONFIG.R;
+                        const tooltip = formatUsagesTooltip(item.usages);
+
+                        const usageBadgeHtml = item.usageCount === 0
+                            ? `<span title="${escapeHTML(tooltip)}" class="text-[9px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.2 rounded">Unused</span>`
+                            : `<span title="${escapeHTML(tooltip)}" class="text-[10px] font-bold text-gray-500 bg-gray-100 px-1.5 py-0.2 rounded">${item.usageCount}&times;</span>`;
 
                         html += `
                             <div data-combo-idx="${optIdx}"
@@ -1094,17 +1320,25 @@
                                  class="group/row px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer transition-colors border-b border-gray-50 last:border-b-0 ${isHighlighted ? 'bg-orange-50 text-orange-900' : 'hover:bg-orange-50/60'}">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="w-4 h-4 rounded text-[9px] font-extrabold border flex items-center justify-center shrink-0 ${mod.badgeCls}">${mod.code}</span>
-                                    <span class="text-xs font-semibold text-gray-800 truncate">${escapeHTML(item.name)}</span>
+                                    <span class="text-xs font-semibold ${item.usageCount === 0 ? 'text-gray-500 italic' : 'text-gray-800'} truncate">${escapeHTML(item.name)}</span>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    ${item.quarterCount > 0 ? `<span class="text-[10px] font-bold text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">${item.quarterCount}Q</span>` : ''}
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${usageBadgeHtml}
                                     <button type="button"
                                             data-name="${escapeHTML(item.name)}"
                                             onmousedown="event.preventDefault(); event.stopPropagation();"
                                             onclick="window.openGlobalRenameExerciseModal(this.dataset.name, event)"
-                                            class="opacity-0 group-hover/row:opacity-100 text-gray-400 hover:text-orange-600 p-1 rounded hover:bg-white transition-all"
-                                            title="Rename globally across all quarters &amp; years">
+                                            class="text-gray-400 hover:text-orange-600 p-1 rounded hover:bg-white transition-colors"
+                                            title="Rename or merge globally across all quarters">
                                         <i class="fa-solid fa-pen text-[10px]"></i>
+                                    </button>
+                                    <button type="button"
+                                            data-name="${escapeHTML(item.name)}"
+                                            onmousedown="event.preventDefault(); event.stopPropagation();"
+                                            onclick="window.requestDeleteExerciseFromLibrary(this.dataset.name, '${target}', event)"
+                                            class="text-gray-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors"
+                                            title="${item.usageCount === 0 ? 'Delete unused exercise from library' : 'Delete from library &amp; remove from quarters'}">
+                                        <i class="fa-solid fa-trash-can text-[10px]"></i>
                                     </button>
                                 </div>
                             </div>
@@ -1124,14 +1358,7 @@
                          onclick="window.selectComboNewExercise('${target}', this.dataset.name)"
                          class="px-3 py-2 bg-orange-50/50 hover:bg-orange-100/70 border-t border-orange-100 cursor-pointer flex items-center gap-2 text-xs font-bold text-orange-700 ${isHighlighted ? 'ring-2 ring-inset ring-orange-400 bg-orange-100/80' : ''}">
                         <i class="fa-solid fa-plus-circle text-orange-500"></i>
-                        <span class="truncate">+ Create new exercise "${escapeHTML(trimmedQuery)}"</span>
-                    </div>
-                `;
-            } else if (totalTotalCatalog > 0 && !trimmedQuery) {
-                html += `
-                    <div class="px-3 py-1.5 bg-gray-50 border-t border-gray-100 text-[10px] text-gray-400 flex items-center justify-between">
-                        <span>${totalTotalCatalog} shared exercises across all quarters</span>
-                        <span>Hover <i class="fa-solid fa-pen text-[9px] mx-0.5"></i> to standardize names</span>
+                        <span class="truncate">+ Use new exercise "${escapeHTML(trimmedQuery)}"</span>
                     </div>
                 `;
             }
@@ -1142,12 +1369,11 @@
         }
 
         window.selectComboExercise = function(target, canonicalName) {
-            const catalog = getSharedExerciseCatalog();
+            const catalog = getExerciseLibrary();
             const match = catalog.find(c => c.key === String(canonicalName || '').trim().toLowerCase());
             const { input } = getComboElements(target);
             if (input) input.value = match ? match.name : canonicalName;
 
-            // Smart Auto-Fill on Quick-Add Form!
             if (target === 'quick' && match) {
                 window.setQuickModality(match.modality || 'R');
                 const tagSel = document.getElementById('quickTagSelect');
@@ -1165,6 +1391,17 @@
                 return;
             }
 
+            if (target === 'cardEdit' && state.editingExerciseId && match) {
+                const exId = state.editingExerciseId;
+                const modSel = document.getElementById(`editCardMod_${exId}`);
+                const tagSel = document.getElementById(`editCardTag_${exId}`);
+                if (modSel && match.modality) modSel.value = match.modality;
+                if (tagSel) tagSel.value = match.tag || '';
+                window.closeExerciseCombo('cardEdit');
+                document.getElementById(`editCardCue_${exId}`)?.focus();
+                return;
+            }
+
             window.closeExerciseCombo(target);
             if (target === 'baseline') {
                 document.getElementById('baselineMetricInput')?.focus();
@@ -1177,20 +1414,324 @@
             window.closeExerciseCombo(target);
             if (target === 'quick') {
                 document.getElementById('quickTagSelect')?.focus();
+            } else if (target === 'cardEdit' && state.editingExerciseId) {
+                document.getElementById(`editCardCue_${state.editingExerciseId}`)?.focus();
             } else {
                 document.getElementById('baselineMetricInput')?.focus();
             }
         };
 
-        // Global Rename / Merge Exercise Across All Years, Quarters, Baselines & Catalog
-        window.openGlobalRenameExerciseModal = function(oldName, event) {
+        // =========================================================================
+        // 3B. DELETE, CLEAR UNUSED & LIBRARY MANAGER MODAL ACTIONS
+        // =========================================================================
+        function removeExerciseFromPersistedLibraryOnly(nameRaw) {
+            const key = String(nameRaw || '').trim().toLowerCase();
+            if (!key) return;
+            state.exerciseLibrary = (state.exerciseLibrary || []).filter(c => c.name.trim().toLowerCase() !== key);
+            if (!state.deletedExercises.includes(key)) {
+                state.deletedExercises.push(key);
+            }
+        }
+
+        window.requestDeleteExerciseFromLibrary = function(exerciseName, sourceTarget = null, event = null) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const catalog = getExerciseLibrary();
+            const item = catalog.find(c => c.key === String(exerciseName || '').trim().toLowerCase());
+            if (!item) return;
+
+            // Case 1: 0 usages (Unused / orphaned entry) -> Immediate 1-click delete!
+            if (item.usageCount === 0) {
+                removeExerciseFromPersistedLibraryOnly(item.name);
+                saveDataToFirebase();
+                updateHeaderLibraryBadge();
+
+                // Keep open combobox or library manager modal refreshed without losing context
+                if (sourceTarget === 'libModal' || !document.getElementById('libraryManagerModal').classList.contains('hidden')) {
+                    window.renderLibraryManagerList();
+                }
+                if (sourceTarget && sourceTarget !== 'libModal') {
+                    const { input, menu } = getComboElements(sourceTarget);
+                    if (menu && !menu.classList.contains('hidden')) {
+                        renderExerciseComboMenu(sourceTarget, input ? input.value : '');
+                    }
+                }
+                window.showToast(`Removed "${item.name}" from library`);
+                return;
+            }
+
+            // Case 2: Used in 1+ cards or baselines -> Open confirmation modal showing exact locations
+            const libModalOpen = !document.getElementById('libraryManagerModal').classList.contains('hidden');
+            state.returnToLibraryModalAfterSubModal = libModalOpen;
+            state.pendingDeleteExerciseName = item.name;
+            window.closeExerciseCombo();
+
+            if (libModalOpen) {
+                document.getElementById('libraryManagerModal').classList.add('hidden');
+            }
+
+            document.getElementById('delExConfirmName').textContent = item.name;
+            document.getElementById('delExConfirmCount').textContent = String(item.usageCount);
+
+            const locEl = document.getElementById('delExConfirmLocations');
+            locEl.innerHTML = item.usages.map(u => {
+                if (u.type === 'card') {
+                    return `
+                        <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-white border border-gray-100">
+                            <span class="font-bold text-gray-800">${escapeHTML(u.quarterKey)} · ${escapeHTML(u.dayLabel)}</span>
+                            <span class="text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-orange-50 text-orange-700 border border-orange-200">Workout Card</span>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-white border border-gray-100">
+                        <span class="font-bold text-gray-800">${escapeHTML(u.quarterKey)} (${escapeHTML(u.metric ? u.metric + ': ' + u.value : u.value)})</span>
+                        <span class="text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200">Baseline</span>
+                    </div>
+                `;
+            }).join('');
+
+            const btn = document.getElementById('btnConfirmDeleteExerciseEverywhere');
+            btn.textContent = `Delete From Library & Remove ${item.usageCount} Item${item.usageCount === 1 ? '' : 's'}`;
+
+            document.getElementById('modalOverlay').classList.remove('hidden');
+            document.getElementById('deleteExerciseConfirmModal').classList.remove('hidden');
+        };
+
+        window.confirmDeleteInUseExercise = function() {
+            const targetName = state.pendingDeleteExerciseName;
+            state.pendingDeleteExerciseName = null;
+            if (!targetName) {
+                window.closeModals();
+                return;
+            }
+            const key = targetName.trim().toLowerCase();
+            let removedCount = 0;
+
+            Object.values(state.quarters).forEach(qObj => {
+                if (!qObj) return;
+                const beforeEx = (qObj.exercises || []).length;
+                qObj.exercises = (qObj.exercises || []).filter(ex => ex.name.trim().toLowerCase() !== key);
+                removedCount += (beforeEx - qObj.exercises.length);
+
+                const beforeBase = (qObj.baselines || []).length;
+                qObj.baselines = (qObj.baselines || []).filter(b => b.exercise.trim().toLowerCase() !== key);
+                removedCount += (beforeBase - qObj.baselines.length);
+            });
+
+            removeExerciseFromPersistedLibraryOnly(targetName);
+            saveDataToFirebase();
+            renderAll();
+
+            const reopenLib = state.returnToLibraryModalAfterSubModal;
+            state.returnToLibraryModalAfterSubModal = false;
+            window.closeModals();
+            if (reopenLib) {
+                window.openLibraryManagerModal();
+            }
+            window.showToast(`Deleted "${targetName}" & removed ${removedCount} item${removedCount === 1 ? '' : 's'}`);
+        };
+
+        window.clearAllUnusedLibraryExercises = function(comboTarget = null, event = null) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const unusedItems = getExerciseLibrary().filter(i => i.usageCount === 0);
+            if (unusedItems.length === 0) {
+                window.showToast('No unused exercises in library');
+                return;
+            }
+
+            unusedItems.forEach(item => removeExerciseFromPersistedLibraryOnly(item.name));
+            saveDataToFirebase();
+            updateHeaderLibraryBadge();
+
+            if (!document.getElementById('libraryManagerModal').classList.contains('hidden')) {
+                window.renderLibraryManagerList();
+            }
+            if (comboTarget) {
+                const { input, menu } = getComboElements(comboTarget);
+                if (menu && !menu.classList.contains('hidden')) {
+                    renderExerciseComboMenu(comboTarget, input ? input.value : '');
+                }
+            }
+            window.showToast(`Cleared ${unusedItems.length} unused exercise${unusedItems.length === 1 ? '' : 's'} from library`);
+        };
+
+        function updateHeaderLibraryBadge() {
+            const badge = document.getElementById('headerUnusedLibBadge');
+            if (!badge) return;
+            const unusedCount = getExerciseLibrary().filter(i => i.usageCount === 0).length;
+            if (unusedCount > 0) {
+                badge.textContent = `${unusedCount} unused`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        window.openLibraryManagerModal = function(event = null) {
             if (event) {
                 event.preventDefault();
                 event.stopPropagation();
             }
             window.closeExerciseCombo();
+            document.getElementById('gearDropdown')?.classList.add('hidden');
 
-            const catalog = getSharedExerciseCatalog();
+            const tagSel = document.getElementById('libNewExTag');
+            if (tagSel) {
+                tagSel.innerHTML = `<option value="">Untagged</option>` +
+                    state.trainingTags.map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
+            }
+
+            document.getElementById('modalOverlay').classList.remove('hidden');
+            document.getElementById('libraryManagerModal').classList.remove('hidden');
+            window.renderLibraryManagerList();
+        };
+
+        window.setLibManagerFilter = function(mode) {
+            state.libManagerFilter = mode === 'UNUSED' ? 'UNUSED' : 'ALL';
+            window.renderLibraryManagerList();
+        };
+
+        window.renderLibraryManagerList = function() {
+            const container = document.getElementById('libManagerListContainer');
+            if (!container) return;
+
+            const query = document.getElementById('libManagerSearchInput')?.value || '';
+            const onlyUnused = state.libManagerFilter === 'UNUSED';
+            const { groups, totalCatalogCount, unusedTotalCount } = getGroupedLibraryForQuery(query, onlyUnused);
+
+            const totalBadge = document.getElementById('libManagerTotalBadge');
+            if (totalBadge) totalBadge.textContent = `${totalCatalogCount} total`;
+
+            const clearBtn = document.getElementById('btnLibModalClearUnused');
+            const clearBtnTxt = document.getElementById('btnLibModalClearUnusedText');
+            if (clearBtn && clearBtnTxt) {
+                if (unusedTotalCount > 0) {
+                    clearBtnTxt.textContent = `Clear ${unusedTotalCount} Unused`;
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+            }
+
+            const allBtn = document.getElementById('libFilterAllBtn');
+            const unusedBtn = document.getElementById('libFilterUnusedBtn');
+            if (allBtn && unusedBtn) {
+                allBtn.className = !onlyUnused
+                    ? 'px-2.5 py-1 rounded-lg bg-white text-gray-900 shadow-xs'
+                    : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-gray-900';
+                unusedBtn.className = onlyUnused
+                    ? 'px-2.5 py-1 rounded-lg bg-white text-amber-800 shadow-xs'
+                    : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-gray-900';
+                unusedBtn.textContent = `Unused (${unusedTotalCount})`;
+            }
+
+            if (groups.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 px-4 text-center text-xs text-gray-400 italic">
+                        ${onlyUnused ? 'Zero unused ghost exercises — your library is completely clean!' : 'No exercises match your filter.'}
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            groups.forEach(group => {
+                const theme = group.isUntagged
+                    ? { dot: 'bg-gray-400' }
+                    : getTagColor(group.label);
+
+                html += `
+                    <div class="bg-slate-50 px-3.5 py-1.5 flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full ${theme.dot}"></span>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-600">${escapeHTML(group.label)}</span>
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-400">${group.items.length}</span>
+                    </div>
+                `;
+
+                group.items.forEach(item => {
+                    const mod = MODALITY_CONFIG[item.modality] || MODALITY_CONFIG.R;
+                    const locSummary = item.usageCount === 0
+                        ? 'Not used on any workout card or baseline'
+                        : item.usages.slice(0, 4).map(u => `${u.quarterKey} ${u.dayLabel.slice(0, 3)}`).join(' · ') + (item.usages.length > 4 ? ` +${item.usages.length - 4} more` : '');
+
+                    html += `
+                        <div class="px-3.5 py-2 bg-white hover:bg-orange-50/40 flex items-center justify-between gap-3 transition-colors">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-5 h-5 rounded text-[10px] font-extrabold border flex items-center justify-center shrink-0 ${mod.badgeCls}">${mod.code}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold ${item.usageCount === 0 ? 'text-gray-500 italic' : 'text-gray-900'} truncate">${escapeHTML(item.name)}</div>
+                                    <div class="text-[10px] text-gray-400 truncate">${escapeHTML(locSummary)}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${item.usageCount === 0
+                                    ? `<span class="text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">Unused (0&times;)</span>`
+                                    : `<span title="${escapeHTML(formatUsagesTooltip(item.usages))}" class="text-[10px] font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">${item.usageCount}&times; used</span>`
+                                }
+                                <button type="button" data-name="${escapeHTML(item.name)}"
+                                        onclick="window.openGlobalRenameExerciseModal(this.dataset.name, event)"
+                                        class="px-2 py-1 rounded-lg text-xs text-gray-500 hover:text-orange-700 hover:bg-orange-50 transition-colors"
+                                        title="Rename or merge globally">
+                                    <i class="fa-solid fa-pen text-[11px]"></i>
+                                </button>
+                                <button type="button" data-name="${escapeHTML(item.name)}"
+                                        onclick="window.requestDeleteExerciseFromLibrary(this.dataset.name, 'libModal', event)"
+                                        class="px-2 py-1 rounded-lg text-xs text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                        title="Delete from library">
+                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            container.innerHTML = html;
+        };
+
+        document.getElementById('formAddStandaloneLibraryItem').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInp = document.getElementById('libNewExName');
+            const modSel = document.getElementById('libNewExMod');
+            const tagSel = document.getElementById('libNewExTag');
+
+            const name = nameInp.value.trim();
+            if (!name) return;
+            const mod = normalizeModalityCode(modSel.value);
+            const tag = tagSel.value.trim();
+
+            ensureTagRegistered(tag);
+            upsertExerciseInLibrary(name, tag, mod);
+            nameInp.value = '';
+
+            saveDataToFirebase();
+            updateHeaderLibraryBadge();
+            window.renderLibraryManagerList();
+            window.showToast(`Added "${name}" to library`);
+        });
+
+        // Global Rename / Merge Exercise Across All Years, Quarters, Baselines & Library
+        window.openGlobalRenameExerciseModal = function(oldName, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const libModalOpen = !document.getElementById('libraryManagerModal').classList.contains('hidden');
+            state.returnToLibraryModalAfterSubModal = libModalOpen;
+            if (libModalOpen) {
+                document.getElementById('libraryManagerModal').classList.add('hidden');
+            }
+            window.closeExerciseCombo();
+
+            const catalog = getExerciseLibrary();
             const item = catalog.find(c => c.key === String(oldName || '').trim().toLowerCase());
             if (!item) return;
 
@@ -1243,20 +1784,29 @@
                 });
             });
 
-            // Deduplicate & update catalog
-            state.exerciseCatalog = state.exerciseCatalog.filter(c => {
+            // Remove old entry from exerciseLibrary (and tombstone oldKey if renamed), then upsert canonical newName
+            state.exerciseLibrary = (state.exerciseLibrary || []).filter(c => {
                 const ck = c.name.trim().toLowerCase();
                 return ck !== oldKey && ck !== newKey;
             });
-            state.exerciseCatalog.push({ name: newName, tag: newTag, modality: newMod });
+            if (oldKey !== newKey && !state.deletedExercises.includes(oldKey)) {
+                state.deletedExercises.push(oldKey);
+            }
+            ensureTagRegistered(newTag);
+            upsertExerciseInLibrary(newName, newTag, newMod);
 
-            // Sync quick-add input if it held the old name
             const qInp = document.getElementById('quickExInput');
             if (qInp && qInp.value.trim().toLowerCase() === oldKey) qInp.value = newName;
+
+            const reopenLib = state.returnToLibraryModalAfterSubModal;
+            state.returnToLibraryModalAfterSubModal = false;
 
             window.closeModals();
             saveDataToFirebase();
             renderAll();
+            if (reopenLib) {
+                window.openLibraryManagerModal();
+            }
             window.showToast(`Standardized "${newName}" (${updatedExercises} cards, ${updatedBaselines} baselines)`);
         });
 
@@ -1411,28 +1961,32 @@
         // =========================================================================
         function buildPersistedPayload() {
             const cleanQuarters = {};
+            const activeUsedKeys = new Set();
+
             Object.entries(state.quarters).forEach(([k, qObj]) => {
                 if (isQuarterPopulated(qObj)) {
                     cleanQuarters[k] = qObj;
+                    (qObj.exercises || []).forEach(ex => activeUsedKeys.add(ex.name.trim().toLowerCase()));
+                    (qObj.baselines || []).forEach(b => activeUsedKeys.add(b.exercise.trim().toLowerCase()));
                 }
             });
 
-            // Persist unified catalog so standalone custom exercises survive even if removed from a board
-            const sharedCatalog = getSharedExerciseCatalog().map(item => ({
-                name: item.name,
-                tag: item.tag,
-                modality: item.modality
-            }));
+            const deletedSet = new Set((state.deletedExercises || []).map(k => String(k).toLowerCase()));
+
+            // Persist clean exerciseLibrary without deleted tombstones (and without legacy exerciseCatalog key!)
+            const persistedLibrary = normalizeLibraryList(state.exerciseLibrary, deletedSet);
+            const cleanDeleted = [...deletedSet].filter(k => k && !activeUsedKeys.has(k));
 
             return {
-                version: '1.1',
+                version: '1.2',
                 activeYear: state.activeYear,
                 activeQuarter: state.activeQuarter,
                 years: state.years,
                 trainingTags: state.trainingTags,
                 hiddenTrainingTags: state.hiddenTrainingTags,
                 tagColorIndices: state.tagColorIndices,
-                exerciseCatalog: sharedCatalog,
+                exerciseLibrary: persistedLibrary,
+                deletedExercises: cleanDeleted,
                 quarters: cleanQuarters
             };
         }
@@ -1565,7 +2119,7 @@
                     const incoming = normalizeWorkspaceData(parsed);
 
                     if (parsed.mergeQuarters) {
-                        // Merge years, tags, colors, catalog, and quarters cleanly
+                        // Merge years, tags, colors, exerciseLibrary, and quarters cleanly
                         const mergedYears = [...new Set([...state.years, ...incoming.years])].sort((a, b) => a - b);
                         const mergedColorMap = { ...state.tagColorIndices, ...incoming.tagColorIndices };
 
@@ -1581,13 +2135,19 @@
                         });
 
                         const mergedQuarters = { ...state.quarters, ...incoming.quarters };
-                        const mergedCatalog = normalizeCatalogList([...state.exerciseCatalog, ...incoming.exerciseCatalog]);
+                        const deletedSet = new Set([...(state.deletedExercises || []), ...(incoming.deletedExercises || [])]);
+                        Object.values(mergedQuarters).forEach(qObj => {
+                            (qObj.exercises || []).forEach(ex => deletedSet.delete(ex.name.trim().toLowerCase()));
+                            (qObj.baselines || []).forEach(b => deletedSet.delete(b.exercise.trim().toLowerCase()));
+                        });
+                        const mergedLibrary = normalizeLibraryList([...state.exerciseLibrary, ...incoming.exerciseLibrary], deletedSet);
 
                         state.years = mergedYears;
                         state.trainingTags = mergedTags;
                         state.tagColorIndices = mergedColorMap;
                         state.quarters = mergedQuarters;
-                        state.exerciseCatalog = mergedCatalog;
+                        state.exerciseLibrary = mergedLibrary;
+                        state.deletedExercises = [...deletedSet];
                         state.activeYear = incoming.activeYear;
                         state.activeQuarter = incoming.activeQuarter;
                     } else {
@@ -1774,8 +2334,10 @@
         };
 
         window.closeModals = function() {
+            state.pendingDeleteExerciseName = null;
+            state.returnToLibraryModalAfterSubModal = false;
             document.getElementById('modalOverlay').classList.add('hidden');
-            ['renameExerciseModal', 'cloneConfirmModal', 'clearQuarterModal'].forEach(id => {
+            ['libraryManagerModal', 'renameExerciseModal', 'deleteExerciseConfirmModal', 'cloneConfirmModal', 'clearQuarterModal'].forEach(id => {
                 document.getElementById(id)?.classList.add('hidden');
             });
         };
@@ -2220,7 +2782,7 @@
                         if (ex.tag.trim().toLowerCase() === oldKey) ex.tag = newLabel;
                     });
                 });
-                state.exerciseCatalog.forEach(c => {
+                state.exerciseLibrary.forEach(c => {
                     if (c.tag.trim().toLowerCase() === oldKey) c.tag = newLabel;
                 });
 
@@ -2253,7 +2815,7 @@
                     if (ex.tag.trim().toLowerCase() === key) ex.tag = '';
                 });
             });
-            state.exerciseCatalog.forEach(c => {
+            state.exerciseLibrary.forEach(c => {
                 if (c.tag.trim().toLowerCase() === key) c.tag = '';
             });
 
@@ -2439,8 +3001,8 @@
             const rawName = nameInp.value.trim();
             if (!rawName) return;
 
-            // Match canonical casing if exercise already exists in shared catalog
-            const catalog = getSharedExerciseCatalog();
+            // Match canonical casing if exercise already exists in shared library
+            const catalog = getExerciseLibrary();
             const existingMatch = catalog.find(c => c.key === rawName.toLowerCase());
             const finalName = existingMatch ? existingMatch.name : rawName;
 
@@ -2451,7 +3013,7 @@
 
             const qObj = ensureQuarter(currentQuarterKey());
             ensureTagRegistered(tag);
-            registerInCatalog(finalName, tag, modality);
+            upsertExerciseInLibrary(finalName, tag, modality);
 
             if (state.modalityFilter !== 'ALL' && state.modalityFilter !== modality) {
                 state.modalityFilter = 'ALL';
@@ -2520,7 +3082,7 @@
             const ex = qObj.exercises.find(x => String(x.id) === String(exId));
             if (!ex) return;
             ex.modality = MODALITY_CONFIG[ex.modality]?.next || 'R';
-            registerInCatalog(ex.name, ex.tag, ex.modality);
+            upsertExerciseInLibrary(ex.name, ex.tag, ex.modality);
             saveDataToFirebase();
             renderTagBar();
             renderDayStack();
@@ -2541,8 +3103,13 @@
         window.deleteExerciseCard = function(exId, event) {
             if (event) event.stopPropagation();
             const qObj = ensureQuarter(currentQuarterKey());
+            const target = qObj.exercises.find(x => String(x.id) === String(exId));
             qObj.exercises = qObj.exercises.filter(x => String(x.id) !== String(exId));
+            if (target) {
+                // Keep library clean if that was the last card using an auto-added exercise? Leave in library if user added it, or update badge!
+            }
             saveDataToFirebase();
+            updateHeaderLibraryBadge();
             renderHeaderNav();
             renderTagBar();
             renderDayStack();
@@ -2550,6 +3117,7 @@
 
         window.startEditExerciseCard = function(exId, event) {
             if (event && (event.target.closest('button') || event.target.closest('.card-tag-pill'))) return;
+            window.closeExerciseCombo();
             state.editingExerciseId = exId;
             renderDayStack();
             setTimeout(() => {
@@ -2559,6 +3127,7 @@
         };
 
         window.cancelEditExerciseCard = function() {
+            window.closeExerciseCombo('cardEdit');
             state.editingExerciseId = null;
             renderDayStack();
         };
@@ -2569,60 +3138,35 @@
             const ex = qObj.exercises.find(x => String(x.id) === String(exId));
             if (!ex) return;
 
-            const newName = document.getElementById(`editCardName_${exId}`)?.value.trim() || '';
+            const oldName = ex.name;
+            const rawNewName = document.getElementById(`editCardName_${exId}`)?.value.trim() || '';
             const newCue = document.getElementById(`editCardCue_${exId}`)?.value.trim() || '';
             const newTag = document.getElementById(`editCardTag_${exId}`)?.value.trim() || '';
+            const newMod = normalizeModalityCode(document.getElementById(`editCardMod_${exId}`)?.value || ex.modality);
 
-            if (newName) ex.name = newName;
+            if (rawNewName) {
+                const catalog = getExerciseLibrary();
+                const match = catalog.find(c => c.key === rawNewName.toLowerCase());
+                ex.name = (match && rawNewName.toLowerCase() !== oldName.toLowerCase()) ? match.name : rawNewName;
+            }
             ex.cue = newCue;
             ex.tag = newTag;
+            ex.modality = newMod;
 
             ensureTagRegistered(ex.tag);
-            registerInCatalog(ex.name, ex.tag, ex.modality);
+            upsertExerciseInLibrary(ex.name, ex.tag, ex.modality);
 
+            // CRITICAL FIX: Auto-remove oldName from exerciseLibrary if 0 remaining usages exist!
+            const prunedOld = autoPruneOrphanedLibraryEntry(oldName, ex.name);
+
+            window.closeExerciseCombo('cardEdit');
             state.editingExerciseId = null;
             saveDataToFirebase();
+            updateHeaderLibraryBadge();
             renderTagBar();
             renderDayStack();
-        };
-
-        // Drag & Drop Handlers
-        window.handleDragOver = function(e) {
-            e.preventDefault();
-        };
-
-        window.handleExerciseDragStart = function(e, exId) {
-            activeDragContext = { type: 'exercise', id: String(exId) };
-            e.currentTarget.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-        };
-
-        window.handleExerciseDragEnd = function(e) {
-            e.currentTarget.classList.remove('dragging');
-            document.querySelectorAll('.day-drop-active').forEach(el => el.classList.remove('day-drop-active'));
-            document.querySelectorAll('.tag-drop-target').forEach(el => el.classList.remove('tag-drop-target'));
-            activeDragContext = null;
-        };
-
-        window.handleTagDragStart = function(e, tagLabel) {
-            clearPendingTagClick();
-            activeDragContext = { type: 'tag', tag: tagLabel };
-            e.dataTransfer.setData('text/plain', tagLabel);
-            e.dataTransfer.effectAllowed = 'copyMove';
-            e.currentTarget.classList.add('opacity-50', 'scale-95');
-        };
-
-        window.handleTagDragEnd = function(e) {
-            e.currentTarget.classList.remove('opacity-50', 'scale-95');
-            document.querySelectorAll('.tag-drop-target').forEach(el => el.classList.remove('tag-drop-target'));
-            activeDragContext = null;
-        };
-
-        window.handleCardTagDragOver = function(e) {
-            if (activeDragContext && activeDragContext.type === 'tag') {
-                e.preventDefault();
-                e.stopPropagation();
-                e.currentTarget.classList.add('tag-drop-target');
+            if (prunedOld) {
+                window.showToast(`Updated to "${ex.name}" (cleaned unused "${oldName}")`);
             }
         };
 
@@ -2644,7 +3188,26 @@
 
             ex.tag = activeDragContext.tag === UNTAGGED_KEY ? '' : activeDragContext.tag;
             ensureTagRegistered(ex.tag);
-            registerInCatalog(ex.name, ex.tag, ex.modality);
+            upsertExerciseInLibrary(ex.name, ex.tag, ex.modality);
+
+            activeDragContext = null;
+            saveDataToFirebase();
+            renderTagBar();
+            renderDayStack();
+        };
+
+        window.dropExerciseOnTagPill = function(e, tagLabel) {
+            if (!activeDragContext || activeDragContext.type !== 'exercise') return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const qObj = ensureQuarter(currentQuarterKey());
+            const ex = qObj.exercises.find(x => String(x.id) === activeDragContext.id);
+            if (!ex) return;
+
+            ex.tag = tagLabel === UNTAGGED_KEY ? '' : tagLabel;
+            ensureTagRegistered(ex.tag);
+            upsertExerciseInLibrary(ex.name, ex.tag, ex.modality);
 
             activeDragContext = null;
             saveDataToFirebase();
@@ -2769,15 +3332,32 @@
                         return `
                             <form onsubmit="window.saveEditExerciseCard(event, '${escapeHTML(ex.id)}')"
                                   onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelEditExerciseCard();}"
-                                  class="bg-white p-2.5 rounded-xl shadow-md border-2 border-orange-400 border-l-4 ${mod.borderCls} space-y-1.5">
-                                <input id="editCardName_${escapeHTML(ex.id)}" type="text" required value="${escapeHTML(ex.name)}"
-                                    class="w-full text-xs font-bold text-gray-900 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 focus:bg-white focus:outline-none">
+                                  class="bg-white p-2.5 rounded-xl shadow-md border-2 border-orange-400 border-l-4 ${mod.borderCls} space-y-1.5 relative z-30">
+                                <div class="relative" id="editCardComboWrap_${escapeHTML(ex.id)}">
+                                    <div class="flex items-center bg-gray-50 border border-gray-200 rounded-lg focus-within:bg-white focus-within:border-orange-400">
+                                        <input id="editCardName_${escapeHTML(ex.id)}" type="text" autocomplete="off" required value="${escapeHTML(ex.name)}"
+                                            oninput="window.handleExerciseComboInput('cardEdit', this.value)"
+                                            onkeydown="window.handleExerciseComboKeydown(event, 'cardEdit')"
+                                            class="w-full text-xs font-bold text-gray-900 bg-transparent px-2 py-1 focus:outline-none">
+                                        <button type="button" tabindex="-1" onclick="window.toggleExerciseCombo('cardEdit', event)" class="px-1.5 py-1 text-gray-400 hover:text-orange-600" title="Pick from shared exercise library">
+                                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                    <div id="editCardComboMenu_${escapeHTML(ex.id)}" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-2xl border border-gray-200 max-h-64 overflow-y-auto z-50 min-w-[240px]"></div>
+                                </div>
                                 <input id="editCardCue_${escapeHTML(ex.id)}" type="text" value="${escapeHTML(ex.cue)}" placeholder="Cue / exception (opt)"
                                     class="w-full text-[11px] text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 focus:bg-white focus:outline-none">
-                                <div class="flex items-center justify-between gap-1 pt-0.5">
+                                <div class="flex items-center gap-1 pt-0.5">
+                                    <select id="editCardMod_${escapeHTML(ex.id)}" class="text-[10px] font-extrabold text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-1.5 py-1 focus:outline-none" title="Modality">
+                                        <option value="R" ${ex.modality === 'R' ? 'selected' : ''}>R</option>
+                                        <option value="C" ${ex.modality === 'C' ? 'selected' : ''}>C</option>
+                                        <option value="M" ${ex.modality === 'M' ? 'selected' : ''}>M</option>
+                                    </select>
                                     <select id="editCardTag_${escapeHTML(ex.id)}" class="flex-1 min-w-0 text-[10px] font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-1.5 py-1 focus:outline-none">
                                         ${tagOptions}
                                     </select>
+                                </div>
+                                <div class="flex items-center justify-end gap-1 pt-0.5">
                                     <button type="button" onclick="window.cancelEditExerciseCard()" class="px-2 py-1 text-[10px] font-bold text-gray-500 hover:bg-gray-100 rounded-lg">Cancel</button>
                                     <button type="submit" class="px-2.5 py-1 text-[10px] font-bold bg-orange-600 text-white rounded-lg">Save</button>
                                 </div>
@@ -2817,9 +3397,14 @@
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-start justify-between gap-1">
                                         <span class="text-xs font-bold text-gray-800 leading-snug break-words select-none">${escapeHTML(ex.name)}</span>
-                                        <button type="button" onclick="window.deleteExerciseCard('${escapeHTML(ex.id)}', event)" class="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-opacity px-1 -mr-1 rounded leading-none shrink-0" title="Delete">
-                                            <i class="fa-solid fa-xmark text-[11px]"></i>
-                                        </button>
+                                        <div class="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity -mr-1">
+                                            <button type="button" onclick="window.startEditExerciseCard('${escapeHTML(ex.id)}', event)" class="text-gray-300 hover:text-orange-600 px-1 rounded leading-none" title="Edit card">
+                                                <i class="fa-solid fa-pen text-[9px]"></i>
+                                            </button>
+                                            <button type="button" onclick="window.deleteExerciseCard('${escapeHTML(ex.id)}', event)" class="text-gray-300 hover:text-red-500 px-1 rounded leading-none" title="Delete card">
+                                                <i class="fa-solid fa-xmark text-[11px]"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                     ${tagBadge ? `<div class="mt-1 flex flex-wrap gap-1">${tagBadge}</div>` : ''}
                                     ${ex.cue ? `<p class="text-[11px] text-gray-500 leading-snug mt-1 break-words">${escapeHTML(ex.cue)}</p>` : ''}
@@ -2891,18 +3476,20 @@
             const exInp = document.getElementById('baselineExInput');
             const metInp = document.getElementById('baselineMetricInput');
             const valInp = document.getElementById('baselineValueInput');
+            const notesInp = document.getElementById('baselineNotesInput');
 
             const rawName = exInp.value.trim();
             const metric = metInp.value.trim();
             const value = valInp.value.trim();
+            const notes = notesInp ? notesInp.value.trim() : '';
             if (!rawName || !value) return;
 
-            const catalog = getSharedExerciseCatalog();
+            const catalog = getExerciseLibrary();
             const match = catalog.find(c => c.key === rawName.toLowerCase());
             const canonicalName = match ? match.name : rawName;
 
             if (!match) {
-                registerInCatalog(canonicalName, '', 'R');
+                upsertExerciseInLibrary(canonicalName, '', 'R');
             }
 
             const qObj = ensureQuarter(currentQuarterKey());
@@ -2911,14 +3498,16 @@
                 exercise: canonicalName,
                 metric,
                 value,
-                notes: ''
+                notes
             });
 
             exInp.value = '';
             metInp.value = '';
             valInp.value = '';
+            if (notesInp) notesInp.value = '';
             window.closeExerciseCombo('baseline');
             saveDataToFirebase();
+            updateHeaderLibraryBadge();
             renderHeaderNav();
             renderBaselinesAndRetro();
         });
@@ -2954,16 +3543,26 @@
             const b = qObj.baselines.find(x => String(x.id) === String(baseId));
             if (!b) return;
 
+            const oldName = b.exercise;
             const newEx = document.getElementById(`editBaseEx_${baseId}`)?.value.trim() || '';
             const newMet = document.getElementById(`editBaseMet_${baseId}`)?.value.trim() || '';
             const newVal = document.getElementById(`editBaseVal_${baseId}`)?.value.trim() || '';
+            const newNotes = document.getElementById(`editBaseNotes_${baseId}`)?.value.trim() || '';
 
-            if (newEx) b.exercise = newEx;
+            if (newEx) {
+                const catalog = getExerciseLibrary();
+                const match = catalog.find(c => c.key === newEx.toLowerCase());
+                b.exercise = (match && newEx.toLowerCase() !== oldName.toLowerCase()) ? match.name : newEx;
+                upsertExerciseInLibrary(b.exercise, match?.tag || '', match?.modality || 'R');
+                autoPruneOrphanedLibraryEntry(oldName, b.exercise);
+            }
             b.metric = newMet;
             if (newVal) b.value = newVal;
+            b.notes = newNotes;
 
             state.editingBaselineId = null;
             saveDataToFirebase();
+            updateHeaderLibraryBadge();
             renderBaselinesAndRetro();
         };
 
@@ -2972,6 +3571,7 @@
             const qObj = ensureQuarter(currentQuarterKey());
             qObj.baselines = qObj.baselines.filter(x => String(x.id) !== String(baseId));
             saveDataToFirebase();
+            updateHeaderLibraryBadge();
             renderHeaderNav();
             renderBaselinesAndRetro();
         };
@@ -3032,6 +3632,8 @@
                                         <input id="editBaseVal_${escapeHTML(b.id)}" type="text" required value="${escapeHTML(b.value)}" placeholder="Value"
                                             class="w-1/2 text-xs font-extrabold text-gray-900 bg-white border border-gray-200 rounded px-2 py-1 focus:outline-none">
                                     </div>
+                                    <input id="editBaseNotes_${escapeHTML(b.id)}" type="text" value="${escapeHTML(b.notes || '')}" placeholder="Optional note..."
+                                        class="w-full text-[11px] text-gray-600 bg-white border border-gray-200 rounded px-2 py-1 focus:outline-none">
                                     <div class="flex justify-end gap-1 pt-0.5">
                                         <button type="button" onclick="window.cancelEditBaseline()" class="px-2 py-0.5 text-[10px] font-bold text-gray-500">Cancel</button>
                                         <button type="submit" class="px-2.5 py-0.5 text-[10px] font-bold bg-orange-600 text-white rounded">Save</button>
@@ -3076,6 +3678,7 @@
                                         </span>
                                     ` : ''}
                                 </div>
+                                ${b.notes ? `<p class="text-[10px] text-gray-500 mt-1 leading-snug">${escapeHTML(b.notes)}</p>` : ''}
                                 ${historyHtml}
                             </div>
                         `;
@@ -3117,6 +3720,7 @@
         // 11. MASTER RENDER & GLOBAL EVENT LISTENERS
         // =========================================================================
         function renderAll() {
+            updateHeaderLibraryBadge();
             renderHeaderNav();
             renderBlueprint();
             refreshQuickTagSelectOptions();
@@ -3147,38 +3751,11 @@
             if (baseComboWrap && !baseComboWrap.contains(e.target)) {
                 window.closeExerciseCombo('baseline');
             }
-        });
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const overlay = document.getElementById('modalOverlay');
-                if (overlay && !overlay.classList.contains('hidden')) window.closeModals();
-                document.getElementById('gearDropdown')?.classList.add('hidden');
-                document.getElementById('cloneDropdown')?.classList.add('hidden');
-                window.closeExerciseCombo();
-            }
-        });
-
-        document.addEventListener('DOMContentLoaded', async () => {
-            const loginBox = document.getElementById('loginBrandSvg');
-            const headerBox = document.getElementById('headerBrandSvg');
-            if (loginBox) loginBox.innerHTML = TRAINING_SVG;
-            if (headerBox) headerBox.innerHTML = TRAINING_SVG;
-
-            renderAll();
-
-            let savedWorkspace = null;
-            try {
-                savedWorkspace = localStorage.getItem('juggler_workspace');
-            } catch (e) {}
-
-            if (savedWorkspace) {
-                document.getElementById('passcodeInput').value = savedWorkspace;
-                try {
-                    await signInAnonymously(auth);
-                    connectWorkspace(savedWorkspace);
-                } catch (err) {
-                    console.error("Auto-connect failed:", err);
+            if (state.editingExerciseId) {
+                const cardComboWrap = document.getElementById(`editCardComboWrap_${state.editingExerciseId}`);
+                if (cardComboWrap && !cardComboWrap.contains(e.target)) {
+                    window.closeExerciseCombo('cardEdit');
                 }
             }
         });
