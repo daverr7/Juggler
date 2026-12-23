@@ -28,9 +28,9 @@
         }
         
         /* Unified Drag and Drop Styling */
-        .kanban-column, .todo-column, .prop-column, .event-column { min-height: 220px; }
-        .kanban-card, .todo-card, .proposal-card, .event-card { cursor: grab; }
-        .kanban-card:active, .todo-card:active, .proposal-card:active, .event-card:active { cursor: grabbing; }
+        .todo-column, .prop-column, .event-column { min-height: 220px; }
+        .todo-card, .proposal-card, .event-card { cursor: grab; }
+        .todo-card:active, .proposal-card:active, .event-card:active { cursor: grabbing; }
         .dragging { opacity: 0.45; border: 2px dashed #3b82f6 !important; transform: scale(0.98); }
 
         /* Tag Group Dragging */
@@ -89,16 +89,15 @@
                 <button onclick="window.switchSection('todos')" id="navTodos" class="px-4 py-2 text-sm font-bold rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 transition-all">To Do</button>
                 <button onclick="window.switchSection('proposals')" id="navProposals" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all">Proposals</button>
                 <button onclick="window.switchSection('projects')" id="navProjects" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all">Projects</button>
-                <button onclick="window.switchSection('kanban')" id="navKanban" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all">Deliverables</button>
                 <button onclick="window.switchSection('events')" id="navEvents" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all">Events</button>
             </nav>
 
             <div class="flex items-center gap-2">
                 <!-- Quick Switch to Home & Training Modes -->
-                <a href="home.html" class="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 rounded-xl transition-all shadow-xs" title="Switch to Home Maintenance">
+                <a href="home.html" class="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 rounded-xl transition-all shadow-sm" title="Switch to Home Maintenance">
                     <i class="fa-solid fa-house-chimney text-emerald-600"></i> Home Mode
                 </a>
-                <a href="training.html" class="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100/80 border border-orange-200 rounded-xl transition-all shadow-xs" title="Switch to Quarterly Training">
+                <a href="training.html" class="flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100/80 border border-orange-200 rounded-xl transition-all shadow-sm" title="Switch to Quarterly Training">
                     <i class="fa-solid fa-dumbbell text-orange-600"></i> Training
                 </a>
 
@@ -230,59 +229,93 @@
 
             <!-- SECTION: PROJECTS -->
             <div id="section-projects" class="absolute inset-0 p-6 overflow-y-auto fade-in hidden">
-                <div class="flex justify-between items-center mb-6">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
                     <div>
-                        <div class="flex items-center gap-3">
-                            <h2 class="text-2xl font-bold text-gray-800">Project Portfolio</h2>
-                            <div class="bg-green-100 text-green-800 border border-green-200 text-xs font-extrabold px-2.5 py-1 rounded-md shadow-sm" id="projectTotalBudgetBadge"></div>
-                        </div>
-                        <p class="text-gray-500 text-sm mt-1">Manage active workspaces and related deliverables.</p>
+                        <h2 class="text-xl font-bold text-gray-800">Project Portfolio</h2>
+                        <p class="text-gray-500 text-xs mt-0.5">Manage active workspaces, deliverable statuses, and historical completions. Click any stat card below to filter deliverables.</p>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2.5">
                         <div class="flex bg-gray-100/80 rounded-lg p-1 border border-gray-200/50 shadow-inner">
-                            <button onclick="window.expandAllProjects()" class="px-3 py-1.5 text-xs font-semibold rounded-md text-gray-600 hover:text-gray-900 hover:bg-white hover:shadow-sm transition-all" title="Expand All">Expand All <i class="fa-solid fa-angles-down ml-1"></i></button>
-                            <button onclick="window.collapseAllProjects()" class="px-3 py-1.5 text-xs font-semibold rounded-md text-gray-600 hover:text-gray-900 hover:bg-white hover:shadow-sm transition-all" title="Collapse All">Collapse <i class="fa-solid fa-angles-up ml-1"></i></button>
+                            <button onclick="window.expandAllProjects()" class="px-2.5 py-1 text-xs font-semibold rounded-md text-gray-600 hover:text-gray-900 hover:bg-white hover:shadow-sm transition-all" title="Expand All">Expand All <i class="fa-solid fa-angles-down ml-1"></i></button>
+                            <button onclick="window.collapseAllProjects()" class="px-2.5 py-1 text-xs font-semibold rounded-md text-gray-600 hover:text-gray-900 hover:bg-white hover:shadow-sm transition-all" title="Collapse All">Collapse <i class="fa-solid fa-angles-up ml-1"></i></button>
                         </div>
-                        <button onclick="window.openModal('projectModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all shadow-sm flex items-center gap-2">
+                        <button onclick="window.openModal('projectModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5">
                             <i class="fa-solid fa-folder-plus"></i> New Project
                         </button>
                     </div>
                 </div>
 
-                <div class="space-y-8">
-                    <div>
-                        <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="fa-solid fa-bolt text-yellow-500"></i> Active Projects</h3>
-                        <div id="activeProjectsList" class="flex flex-col gap-3"></div>
-                    </div>
-                    
-                    <div>
-                        <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="fa-solid fa-check-double text-green-500"></i> Completed Projects</h3>
-                        <div id="completedProjectsList" class="flex flex-col gap-3 opacity-80"></div>
-                    </div>
-                </div>
-            </div>
+                <!-- Compact Deliverable Type Breakdown Metrics (Click to Filter) -->
+                <div id="projectMetrics" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-4"></div>
 
-            <!-- SECTION: KANBAN DELIVERABLES -->
-            <div id="section-kanban" class="absolute inset-0 p-6 overflow-x-auto fade-in hidden bg-gray-100/50">
-                <div class="flex justify-between items-center mb-6 sticky left-0">
-                    <div>
-                        <div class="flex items-center gap-3">
-                            <h2 class="text-2xl font-bold text-gray-800">Deliverables Board</h2>
-                            <div class="bg-green-100 text-green-800 border border-green-200 text-xs font-extrabold px-2.5 py-1 rounded-md shadow-sm" id="kanbanTotalBudgetBadge"></div>
+                <!-- Active Deliverable Filter Indicator Banner -->
+                <div id="projectDeliverableFilterBanner" class="hidden mb-4 flex items-center justify-between bg-indigo-50/90 border border-indigo-200 px-3.5 py-2 rounded-xl text-xs text-indigo-900 shadow-sm"></div>
+
+                <!-- ACTIVE PROJECTS ZONE -->
+                <div class="bg-white/70 border border-blue-100 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-blue-100/80">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-bolt text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-sm font-extrabold text-gray-900 tracking-tight">Active Projects</h3>
+                                    <span id="activeProjectsCountBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">0</span>
+                                </div>
+                                <p class="text-[11px] text-gray-500">In-flight project workspaces grouped by practice area</p>
+                            </div>
                         </div>
-                        <p class="text-gray-500 text-sm mt-1">Drag and drop tasks across your workflow pipeline.</p>
                     </div>
-                    <div class="flex gap-3">
-                        <select id="kanbanTagFilter" onchange="window.updateKanbanFilter()" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2 font-semibold shadow-sm">
-                            <option value="All">All Projects</option>
-                        </select>
-                        <button onclick="window.openModal('deliverableModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all shadow-sm flex items-center gap-2">
-                            <i class="fa-solid fa-plus"></i> New Deliverable
-                        </button>
-                    </div>
+                    <div id="activeProjectsList" class="flex flex-col gap-2"></div>
                 </div>
 
-                <div class="flex gap-6 h-[calc(100%-80px)] pb-4 w-full" id="kanbanBoard"></div>
+                <!-- VISUAL DELINEATION DIVIDER -->
+                <div class="relative my-7 flex items-center justify-center">
+                    <div class="w-full border-t-2 border-dashed border-slate-300"></div>
+                    <span class="absolute bg-gray-100 px-3.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-500 rounded-full border border-slate-300 shadow-sm">
+                        <i class="fa-solid fa-box-archive mr-1.5 text-slate-400"></i> Historical Archive
+                    </span>
+                </div>
+
+                <!-- COMPLETED PROJECTS ARCHIVE ZONE -->
+                <div class="bg-slate-200/65 border-2 border-slate-300/80 rounded-2xl p-4 shadow-inner">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3.5 border-b border-slate-300/80">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-check-double text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="text-sm font-extrabold text-slate-800 tracking-tight">Completed Projects</h3>
+                                    <span id="completedProjectsSummaryBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">0 Projects</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500">Filter completions by Fiscal Year (July 1 – June 30) or completion date range</p>
+                            </div>
+                        </div>
+
+                        <!-- Completed Projects Fiscal Year & Completion Date Filters -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-slate-300 shadow-sm">
+                                <span class="text-[10px] font-bold text-slate-500 uppercase"><i class="fa-regular fa-calendar-check mr-1 text-emerald-600"></i> FY:</span>
+                                <select id="completedFyFilter" onchange="window.updateCompletedFilters()" class="bg-transparent text-slate-800 text-xs font-bold focus:outline-none cursor-pointer"></select>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-slate-300 shadow-sm">
+                                <span class="text-[10px] font-bold text-slate-500 uppercase">Date:</span>
+                                <input type="date" id="completedDateFrom" onchange="window.updateCompletedFilters()" class="text-xs font-medium text-slate-700 bg-transparent focus:outline-none cursor-pointer" title="Completion Date From">
+                                <span class="text-slate-400 text-xs">–</span>
+                                <input type="date" id="completedDateTo" onchange="window.updateCompletedFilters()" class="text-xs font-medium text-slate-700 bg-transparent focus:outline-none cursor-pointer" title="Completion Date To">
+                            </div>
+
+                            <button id="btnResetCompletedFilters" onclick="window.resetCompletedFilters()" class="hidden px-2.5 py-1 text-xs font-bold text-slate-600 hover:text-red-600 bg-white hover:bg-red-50 border border-slate-300 hover:border-red-200 rounded-xl transition-colors shadow-sm">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="completedProjectsList" class="flex flex-col gap-2"></div>
+                </div>
             </div>
 
             <!-- SECTION: EVENTS / CONFERENCES -->
@@ -397,14 +430,14 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                    <select id="projStatus" class="w-full px-4 py-2 border rounded-xl focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('projDateContainer').classList.toggle('hidden', this.value !== 'Completed')">
+                    <select id="projStatus" class="w-full px-4 py-2 border rounded-xl focus:ring-blue-500 focus:border-blue-500" onchange="window.handleProjStatusChange(this.value)">
                         <option value="Active">Active</option>
                         <option value="Completed">Completed</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Project Category / Tag <span class="text-gray-400 font-normal text-xs">Optional</span></label>
-                    <input type="text" id="projTag" list="existingTagsList" placeholder="e.g. Asset Management" class="w-full px-4 py-2 border rounded-xl focus:ring-blue-500 focus:border-blue-500">
+                    <input type="text" id="projTag" list="existingTagsList" placeholder="e.g. Stormwater / Coastal" class="w-full px-4 py-2 border rounded-xl focus:ring-blue-500 focus:border-blue-500">
                     <datalist id="existingTagsList"></datalist>
                 </div>
                 <div id="projDateContainer" class="hidden">
@@ -559,10 +592,14 @@
             activeSection: 'todos',
             expandedProjects: new Set(),
             currentSort: { column: 'seq', direction: 'asc' },
-            currentKanbanFilter: 'All',
             currentEventYearFilter: 'All',
             proposalView: 'board',
-            filterTodoReviewOnly: false
+            filterTodoReviewOnly: false,
+            completedFyFilter: 'All',
+            completedDateFrom: '',
+            completedDateTo: '',
+            projectDeliverableFilter: 'All',
+            preFilterExpandedProjects: null
         };
 
         const projectColors = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef', '#f43f5e'];
@@ -613,6 +650,108 @@
             if (!num) return '$0';
             return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
         };
+
+        function getTodayISO() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        const WORK_ARRAY_KEYS = ['projects', 'proposals', 'deliverables', 'todos', 'events', 'tagOrder'];
+
+        function extractPersistedData() {
+            const payload = { fiscalGoals: state.fiscalGoals || {} };
+            WORK_ARRAY_KEYS.forEach(key => { payload[key] = state[key] || []; });
+            return payload;
+        }
+
+        function applyPersistedData(source = {}, partial = false) {
+            if (source.fiscalGoals && typeof source.fiscalGoals === 'object') {
+                state.fiscalGoals = source.fiscalGoals;
+            } else if (!partial) {
+                state.fiscalGoals = {};
+            }
+            WORK_ARRAY_KEYS.forEach(key => {
+                if (Array.isArray(source[key])) {
+                    state[key] = source[key];
+                } else if (!partial) {
+                    state[key] = [];
+                }
+            });
+        }
+
+        // Rename legacy "Stormwater" category bin to "Stormwater / Coastal" across projects & tagOrder
+        function migrateLegacyProjectTags() {
+            let changed = false;
+            (state.projects || []).forEach(p => {
+                if (p.tag && p.tag.trim().toLowerCase() === 'stormwater') {
+                    p.tag = 'Stormwater / Coastal';
+                    changed = true;
+                }
+            });
+            if (Array.isArray(state.tagOrder)) {
+                const updatedOrder = [];
+                state.tagOrder.forEach(t => {
+                    const normalized = (t && t.trim().toLowerCase() === 'stormwater') ? 'Stormwater / Coastal' : t;
+                    if (normalized !== t) changed = true;
+                    if (!updatedOrder.includes(normalized)) {
+                        updatedOrder.push(normalized);
+                    } else {
+                        changed = true;
+                    }
+                });
+                state.tagOrder = updatedOrder;
+            }
+            return changed;
+        }
+
+        // Fiscal Year calculation for July 1 through June 30
+        function getFiscalYearFromDate(dateStr) {
+            if (!dateStr) return null;
+            const parts = String(dateStr).split('-').map(Number);
+            if (parts.length < 2 || !parts[0] || !parts[1]) return null;
+            const [year, month] = parts;
+            const fyYear = month >= 7 ? year + 1 : year;
+            return 'FY' + String(fyYear).slice(-2);
+        }
+
+        function getCurrentFiscalYear() {
+            return getFiscalYearFromDate(getTodayISO());
+        }
+
+        function formatFiscalYearLabel(fyCode) {
+            if (!fyCode || !fyCode.startsWith('FY')) return fyCode;
+            const twoDigit = parseInt(fyCode.slice(2), 10);
+            if (isNaN(twoDigit)) return fyCode;
+            const startYr = String((twoDigit + 99) % 100).padStart(2, '0');
+            const endYr = String(twoDigit).padStart(2, '0');
+            return `${fyCode} (7/1/${startYr} – 6/30/${endYr})`;
+        }
+
+        function getDeliverableStatusStyle(status) {
+            switch (status) {
+                case 'In-Progress':
+                    return {
+                        pill: 'bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200/70',
+                        dot: 'bg-blue-500'
+                    };
+                case 'On Hold':
+                    return {
+                        pill: 'bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-200/70',
+                        dot: 'bg-amber-500'
+                    };
+                case 'Done':
+                    return {
+                        pill: 'bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-200/70',
+                        dot: 'bg-emerald-500'
+                    };
+                case 'Backlog':
+                default:
+                    return {
+                        pill: 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/70',
+                        dot: 'bg-slate-400'
+                    };
+            }
+        }
 
         function calculateDragDropTarget(container, mouseY, itemSelector) {
             const draggableElements = [...container.querySelectorAll(`${itemSelector}:not(.dragging)`)];
@@ -690,18 +829,8 @@
 
         function refreshActiveView() {
             if (state.activeSection === 'todos') window.renderTodos();
-            if (state.activeSection === 'proposals') {
-                window.renderProposals();
-                window.renderKanban();
-            }
-            if (state.activeSection === 'projects') {
-                window.renderProjects();
-                window.renderKanban();
-            }
-            if (state.activeSection === 'kanban') {
-                window.renderKanban();
-                window.renderProjects();
-            }
+            if (state.activeSection === 'proposals') window.renderProposals();
+            if (state.activeSection === 'projects') window.renderProjects();
             if (state.activeSection === 'events') {
                 setupEventYearSelector();
                 window.renderEvents();
@@ -711,18 +840,8 @@
         async function saveDataToFirebase() {
             if (!state.currentPasscode || state.currentPasscode.toLowerCase() === 'example') return;
             
-            const dataToSave = {
-                fiscalGoals: state.fiscalGoals,
-                projects: state.projects,
-                proposals: state.proposals,
-                deliverables: state.deliverables,
-                todos: state.todos,
-                events: state.events || [],
-                tagOrder: state.tagOrder
-            };
-            
             try {
-                await setDoc(doc(db, "workspaces", state.currentPasscode), dataToSave);
+                await setDoc(doc(db, "workspaces", state.currentPasscode), extractPersistedData());
             } catch (e) {
                 console.error("Error saving to Firebase:", e);
                 window.showToast("Network Error: Could not save data.");
@@ -733,7 +852,7 @@
         // 4. AUTHENTICATION & DEMO DATA
         // ==========================================
         function loadDummyData() {
-            const currentYear = 'FY' + (new Date().getFullYear() + 1).toString().slice(-2);
+            const currentYear = getCurrentFiscalYear();
             const now = new Date();
             const thisCalYear = now.getFullYear();
             const nextMonthNum = ((now.getMonth() + 1) % 12) + 1;
@@ -742,7 +861,9 @@
             state.fiscalGoals = { [currentYear]: 100000 };
             state.projects = [
                 { id: 'proj1', name: 'Example Project Alpha', status: 'Active', tag: 'Asset Management', color: '#3b82f6', completedDate: '' },
-                { id: 'proj2', name: 'Example Project Beta', status: 'Active', tag: 'Water Supply', color: '#10b981', completedDate: '' }
+                { id: 'proj2', name: 'Harbor Outfall Resilience Study', status: 'Active', tag: 'Stormwater / Coastal', color: '#06b6d4', completedDate: '' },
+                { id: 'proj3', name: 'Seawall & Drainage Master Plan', status: 'Completed', tag: 'Stormwater / Coastal', color: '#10b981', completedDate: '2026-08-15' },
+                { id: 'proj4', name: 'Regional Pump Station Rehab', status: 'Completed', tag: 'Water Supply', color: '#8b5cf6', completedDate: '2026-04-20' }
             ];
             state.proposals = [
                 { id: 'prop1', seq: 1, name: 'Initech Server Migration', role: 'Lead', status: 'Pending Decision', budget: 45000, winProb: 50, year: currentYear, notes: 'Awaiting client signature' },
@@ -751,7 +872,9 @@
             state.deliverables = [
                 { id: 'deliv1', projectId: 'proj1', name: 'Phase 1 Report', status: 'In-Progress', budget: 5000, isArchived: false, completedDate: '', order: 0 },
                 { id: 'deliv2', projectId: 'proj1', name: 'Final Review', status: 'Backlog', budget: 2000, isArchived: false, completedDate: '', order: 0 },
-                { id: 'deliv3', projectId: 'proj2', name: 'Site Survey', status: 'Done', budget: 1500, isArchived: false, completedDate: '2023-11-01', order: 0 }
+                { id: 'deliv3', projectId: 'proj2', name: 'Tidal Modeling Memo', status: 'On Hold', budget: 4500, isArchived: false, completedDate: '', order: 0 },
+                { id: 'deliv4', projectId: 'proj3', name: 'Final Basis of Design', status: 'Done', budget: 12000, isArchived: false, completedDate: '2026-08-15', order: 0 },
+                { id: 'deliv5', projectId: 'proj4', name: 'Site Survey & Redlines', status: 'Done', budget: 3500, isArchived: false, completedDate: '2026-04-20', order: 1 }
             ];
             state.todos = [
                 { id: 'todo1', text: 'Call John regarding budget', bucket: 'today', isCompleted: false, needsReview: true, order: 0 },
@@ -785,23 +908,9 @@
                 unsubscribeSnapshot = onSnapshot(doc(db, "workspaces", code), (docSnap) => {
                     if (docSnap.metadata && docSnap.metadata.hasPendingWrites) return;
 
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        state.fiscalGoals = data.fiscalGoals || {};
-                        state.projects = data.projects || [];
-                        state.proposals = data.proposals || [];
-                        state.deliverables = data.deliverables || [];
-                        state.todos = data.todos || [];
-                        state.events = data.events || [];
-                        state.tagOrder = data.tagOrder || [];
-                    } else {
-                        state.fiscalGoals = {};
-                        state.projects = [];
-                        state.proposals = [];
-                        state.deliverables = [];
-                        state.todos = [];
-                        state.events = [];
-                        state.tagOrder = [];
+                    applyPersistedData(docSnap.exists() ? docSnap.data() : {});
+                    if (docSnap.exists() && migrateLegacyProjectTags()) {
+                        saveDataToFirebase();
                     }
                     refreshAllUI();
                 }, (err) => {
@@ -816,6 +925,13 @@
             const headerBox = document.getElementById('headerBrandSvg');
             if (loginBox) loginBox.innerHTML = JUGGLER_SVG;
             if (headerBox) headerBox.innerHTML = JUGGLER_SVG;
+
+            document.getElementById('modalOverlay')?.addEventListener('click', (e) => {
+                if (e.target.id === 'modalOverlay') window.closeModals();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') window.closeModals();
+            });
 
             // Seamless session pass-through: auto-login if passcode is stored
             let savedWorkspace = null;
@@ -881,7 +997,7 @@
             const inactiveNavClass = 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all';
             const activeNavClass = 'px-4 py-2 text-sm font-bold rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 transition-all';
 
-            ['todos', 'proposals', 'projects', 'kanban', 'events'].forEach(id => {
+            ['todos', 'proposals', 'projects', 'events'].forEach(id => {
                 const sec = document.getElementById(`section-${id}`);
                 if (sec) sec.classList.add('hidden');
                 const navBtn = document.getElementById(`nav${id.charAt(0).toUpperCase() + id.slice(1)}`);
@@ -896,25 +1012,16 @@
             if (sectionId === 'todos') window.renderTodos();
             if (sectionId === 'proposals') window.renderProposals();
             if (sectionId === 'projects') window.renderProjects();
-            if (sectionId === 'kanban') window.renderKanban();
             if (sectionId === 'events') window.renderEvents();
         };
 
         window.exportData = function() {
-            const dataStr = JSON.stringify({ 
-                fiscalGoals: state.fiscalGoals, 
-                projects: state.projects, 
-                deliverables: state.deliverables, 
-                proposals: state.proposals, 
-                todos: state.todos,
-                events: state.events || [],
-                tagOrder: state.tagOrder
-            }, null, 2);
+            const dataStr = JSON.stringify(extractPersistedData(), null, 2);
             const dataBlob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(dataBlob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `juggler-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.download = `juggler-backup-${getTodayISO()}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -927,15 +1034,8 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const importedData = JSON.parse(e.target.result);
-                    if (importedData.projects) state.projects = importedData.projects;
-                    if (importedData.deliverables) state.deliverables = importedData.deliverables;
-                    if (importedData.proposals) state.proposals = importedData.proposals;
-                    if (importedData.todos) state.todos = importedData.todos;
-                    if (importedData.events) state.events = importedData.events;
-                    if (importedData.tagOrder) state.tagOrder = importedData.tagOrder;
-                    if (importedData.fiscalGoals) state.fiscalGoals = importedData.fiscalGoals;
-                    
+                    applyPersistedData(JSON.parse(e.target.result), true);
+                    migrateLegacyProjectTags();
                     saveDataToFirebase();
                     refreshAllUI();
                     document.getElementById('importFile').value = '';
@@ -1106,10 +1206,10 @@
             }
 
             const buckets = [
-                { id: 'today', name: 'Today', color: 'red', bg: 'bg-red-50/50', border: 'border-red-200', header: 'text-red-800 bg-red-100', accent: 'border-l-red-500' },
-                { id: 'high', name: 'High Priority', color: 'orange', bg: 'bg-orange-50/50', border: 'border-orange-200', header: 'text-orange-800 bg-orange-100', accent: 'border-l-orange-500' },
-                { id: 'low', name: 'Lower Priority', color: 'blue', bg: 'bg-blue-50/50', border: 'border-blue-200', header: 'text-blue-800 bg-blue-100', accent: 'border-l-blue-500' },
-                { id: 'personal', name: 'Personal', color: 'green', bg: 'bg-green-50/50', border: 'border-green-200', header: 'text-green-800 bg-green-100', accent: 'border-l-green-500' }
+                { id: 'today', name: 'Today', bg: 'bg-red-50/50', border: 'border-red-200', header: 'text-red-800 bg-red-100', accent: 'border-l-red-500' },
+                { id: 'high', name: 'High Priority', bg: 'bg-orange-50/50', border: 'border-orange-200', header: 'text-orange-800 bg-orange-100', accent: 'border-l-orange-500' },
+                { id: 'low', name: 'Lower Priority', bg: 'bg-blue-50/50', border: 'border-blue-200', header: 'text-blue-800 bg-blue-100', accent: 'border-l-blue-500' },
+                { id: 'personal', name: 'Personal', bg: 'bg-green-50/50', border: 'border-green-200', header: 'text-green-800 bg-green-100', accent: 'border-l-green-500' }
             ];
 
             state.todos.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -1217,8 +1317,7 @@
             let years = new Set(state.proposals.map(p => p.year));
             Object.keys(state.fiscalGoals).forEach(y => years.add(y));
             
-            const currentYear = 'FY' + (new Date().getFullYear() + 1).toString().slice(-2);
-            years.add(currentYear);
+            years.add(getCurrentFiscalYear());
             
             const sortedYears = Array.from(years).sort().reverse();
             select.innerHTML = '';
@@ -1414,20 +1513,22 @@
         // ==========================================
         let draggedTag = null;
 
-        window.dragTagStart = function(e, tag) {
-            draggedTag = tag;
+        window.dragTagStart = function(e) {
+            draggedTag = e.currentTarget.dataset.tag;
             e.currentTarget.classList.add('dragging-tag');
             e.dataTransfer.effectAllowed = 'move';
         };
 
         window.dragTagEnd = function(e) { 
-            e.currentTarget.classList.remove('dragging-tag'); 
+            e.currentTarget.classList.remove('dragging-tag');
+            draggedTag = null;
         };
 
-        window.dropTag = function(e, targetTag) {
+        window.dropTag = function(e) {
             e.preventDefault();
             const group = e.currentTarget;
-            if (!group || !draggedTag || draggedTag === targetTag) return;
+            const targetTag = group?.dataset.tag;
+            if (!group || !draggedTag || !targetTag || draggedTag === targetTag) return;
 
             const fromIdx = state.tagOrder.indexOf(draggedTag);
             const toIdx = state.tagOrder.indexOf(targetTag);
@@ -1456,6 +1557,88 @@
             window.renderProjects();
         };
 
+        window.handleProjStatusChange = function(statusVal) {
+            const container = document.getElementById('projDateContainer');
+            const dateInput = document.getElementById('projDate');
+            if (container) container.classList.toggle('hidden', statusVal !== 'Completed');
+            if (statusVal === 'Completed' && dateInput && !dateInput.value) {
+                dateInput.value = getTodayISO();
+            }
+        };
+
+        window.quickChangeDeliverableStatus = function(delivId, newStatus) {
+            const deliv = state.deliverables.find(d => d.id === delivId);
+            if (!deliv) return;
+            deliv.status = newStatus;
+            if (newStatus === 'Done' && !deliv.completedDate) {
+                deliv.completedDate = getTodayISO();
+            } else if (newStatus !== 'Done') {
+                deliv.completedDate = '';
+            }
+            saveDataToFirebase();
+            window.renderProjects();
+        };
+
+        window.updateCompletedFilters = function() {
+            const fyEl = document.getElementById('completedFyFilter');
+            const fromEl = document.getElementById('completedDateFrom');
+            const toEl = document.getElementById('completedDateTo');
+            if (fyEl) state.completedFyFilter = fyEl.value;
+            if (fromEl) state.completedDateFrom = fromEl.value;
+            if (toEl) state.completedDateTo = toEl.value;
+            window.renderProjects();
+        };
+
+        window.resetCompletedFilters = function() {
+            state.completedFyFilter = 'All';
+            state.completedDateFrom = '';
+            state.completedDateTo = '';
+            const fromEl = document.getElementById('completedDateFrom');
+            const toEl = document.getElementById('completedDateTo');
+            if (fromEl) fromEl.value = '';
+            if (toEl) toEl.value = '';
+            window.renderProjects();
+        };
+
+        function matchesProjectDeliverableFilter(d, filterId = state.projectDeliverableFilter) {
+            if (!filterId || filterId === 'All') return true;
+            if (filterId === 'active') return d.status !== 'Done' && !d.isArchived;
+            if (filterId === 'Done') return d.status === 'Done';
+            return d.status === filterId && !d.isArchived;
+        }
+
+        window.toggleProjectDeliverableFilter = function(filterId) {
+            const completedProjIds = new Set(
+                state.projects.filter(p => p.status === 'Completed').map(p => p.id)
+            );
+            const currentlyExpandedCompleted = [...state.expandedProjects].filter(id => completedProjIds.has(id));
+
+            if (!filterId || filterId === 'All' || state.projectDeliverableFilter === filterId) {
+                state.projectDeliverableFilter = 'All';
+                if (state.preFilterExpandedProjects) {
+                    const restoredActive = [...state.preFilterExpandedProjects].filter(id => !completedProjIds.has(id));
+                    state.expandedProjects = new Set([...restoredActive, ...currentlyExpandedCompleted]);
+                    state.preFilterExpandedProjects = null;
+                }
+            } else {
+                if (state.projectDeliverableFilter === 'All') {
+                    state.preFilterExpandedProjects = new Set(
+                        [...state.expandedProjects].filter(id => !completedProjIds.has(id))
+                    );
+                }
+                state.projectDeliverableFilter = filterId;
+                // Auto-expand only Active Projects that have matching deliverables; leave Completed Projects untouched
+                const activeProjIds = new Set(
+                    state.projects.filter(p => p.status === 'Active').map(p => p.id)
+                );
+                const matchingActiveProjIds = state.deliverables
+                    .filter(d => activeProjIds.has(d.projectId) && matchesProjectDeliverableFilter(d, filterId))
+                    .map(d => d.projectId);
+                state.expandedProjects = new Set([...matchingActiveProjIds, ...currentlyExpandedCompleted]);
+            }
+            window.renderProjects();
+        };
+
         window.renderProjects = function() {
             const activeList = document.getElementById('activeProjectsList');
             const completedList = document.getElementById('completedProjectsList');
@@ -1463,16 +1646,239 @@
             activeList.innerHTML = '';
             completedList.innerHTML = '';
 
-            const activeProjBudget = state.deliverables
-                .filter(d => d.status !== 'Done' && !d.isArchived)
-                .reduce((sum, d) => sum + (d.budget || 0), 0);
-            
-            const projectBadge = document.getElementById('projectTotalBudgetBadge');
-            if (projectBadge) {
-                projectBadge.innerHTML = `<i class="fa-solid fa-coins mr-1"></i> Active Value: ${formatCurrency(activeProjBudget)}`;
+            // Pre-index deliverables by projectId in O(D) for fast lookups
+            const deliverablesByProject = new Map();
+            state.deliverables.forEach(d => {
+                if (!deliverablesByProject.has(d.projectId)) {
+                    deliverablesByProject.set(d.projectId, []);
+                }
+                deliverablesByProject.get(d.projectId).push(d);
+            });
+
+            // 1. Deliverable Type Breakdown Stats (Active Value, Backlog, On Hold, In-Progress, Done)
+            const stats = {
+                active: { budget: 0, count: 0 },
+                backlog: { budget: 0, count: 0 },
+                onHold: { budget: 0, count: 0 },
+                inProgress: { budget: 0, count: 0 },
+                done: { budget: 0, count: 0 }
+            };
+
+            state.deliverables.forEach(d => {
+                const b = parseFloat(d.budget) || 0;
+                if (d.status === 'Done') {
+                    stats.done.budget += b;
+                    stats.done.count++;
+                } else if (!d.isArchived) {
+                    stats.active.budget += b;
+                    stats.active.count++;
+                    if (d.status === 'Backlog') {
+                        stats.backlog.budget += b;
+                        stats.backlog.count++;
+                    } else if (d.status === 'On Hold') {
+                        stats.onHold.budget += b;
+                        stats.onHold.count++;
+                    } else if (d.status === 'In-Progress') {
+                        stats.inProgress.budget += b;
+                        stats.inProgress.count++;
+                    }
+                }
+            });
+
+            const isDelivFilterActive = state.projectDeliverableFilter !== 'All';
+            const metricCards = [
+                {
+                    id: 'active',
+                    label: 'Active Value',
+                    sub: 'In-flight total',
+                    budget: stats.active.budget,
+                    count: stats.active.count,
+                    accent: 'border-l-indigo-500',
+                    activeStyle: 'bg-indigo-50/90 border-indigo-400 ring-2 ring-indigo-500/25 shadow-sm',
+                    labelClass: 'text-indigo-700',
+                    valueClass: 'text-indigo-900',
+                    badgeClass: 'bg-indigo-100 text-indigo-800'
+                },
+                {
+                    id: 'Backlog',
+                    label: 'Backlog',
+                    sub: 'Queued',
+                    budget: stats.backlog.budget,
+                    count: stats.backlog.count,
+                    accent: 'border-l-slate-400',
+                    activeStyle: 'bg-slate-100/90 border-slate-400 ring-2 ring-slate-500/25 shadow-sm',
+                    labelClass: 'text-slate-600',
+                    valueClass: 'text-slate-800',
+                    badgeClass: 'bg-slate-100 text-slate-700'
+                },
+                {
+                    id: 'On Hold',
+                    label: 'On Hold',
+                    sub: 'Paused',
+                    budget: stats.onHold.budget,
+                    count: stats.onHold.count,
+                    accent: 'border-l-amber-400',
+                    activeStyle: 'bg-amber-50/90 border-amber-400 ring-2 ring-amber-500/25 shadow-sm',
+                    labelClass: 'text-amber-700',
+                    valueClass: 'text-amber-700',
+                    badgeClass: 'bg-amber-100 text-amber-800'
+                },
+                {
+                    id: 'In-Progress',
+                    label: 'In-Progress',
+                    sub: 'Underway',
+                    budget: stats.inProgress.budget,
+                    count: stats.inProgress.count,
+                    accent: 'border-l-blue-500',
+                    activeStyle: 'bg-blue-50/90 border-blue-400 ring-2 ring-blue-500/25 shadow-sm',
+                    labelClass: 'text-blue-700',
+                    valueClass: 'text-blue-700',
+                    badgeClass: 'bg-blue-100 text-blue-800'
+                },
+                {
+                    id: 'Done',
+                    label: 'Done',
+                    sub: 'Completed',
+                    budget: stats.done.budget,
+                    count: stats.done.count,
+                    accent: 'border-l-emerald-500',
+                    activeStyle: 'bg-emerald-50/90 border-emerald-400 ring-2 ring-emerald-500/25 shadow-sm',
+                    labelClass: 'text-emerald-700',
+                    valueClass: 'text-emerald-700',
+                    badgeClass: 'bg-emerald-100 text-emerald-800'
+                }
+            ];
+
+            const metricsContainer = document.getElementById('projectMetrics');
+            if (metricsContainer) {
+                metricsContainer.innerHTML = metricCards.map(card => {
+                    const isSelected = state.projectDeliverableFilter === card.id;
+                    const baseCardStyle = isSelected
+                        ? card.activeStyle
+                        : (isDelivFilterActive
+                            ? 'bg-white/80 border-gray-200 opacity-65 hover:opacity-100 hover:border-gray-300'
+                            : 'bg-white border-gray-200 shadow-sm hover:border-blue-300 hover:shadow-md');
+
+                    return `
+                        <div onclick="window.toggleProjectDeliverableFilter('${card.id}')" title="Click to filter deliverables by ${card.label}" class="cursor-pointer select-none px-3 py-2 rounded-xl border border-l-4 ${card.accent} ${baseCardStyle} transition-all duration-150">
+                            <div class="flex items-center justify-between gap-1.5 mb-0.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider ${card.labelClass} flex items-center gap-1 truncate">
+                                    ${isSelected ? '<i class="fa-solid fa-filter text-[9px]"></i>' : ''}${card.label}
+                                </span>
+                                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${card.badgeClass}">${card.count}</span>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-2">
+                                <div class="text-base font-extrabold ${card.valueClass} leading-tight">${formatCurrency(card.budget)}</div>
+                                <div class="text-[10px] text-gray-400 font-medium truncate">${card.sub}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
             }
 
-            const renderGroupedProjects = (projectsToRender, container) => {
+            // Update Active Deliverable Filter Banner
+            const allActiveProjects = state.projects.filter(p => p.status === 'Active');
+            const activeProjIdSet = new Set(allActiveProjects.map(p => p.id));
+            const filterBanner = document.getElementById('projectDeliverableFilterBanner');
+            if (filterBanner) {
+                if (isDelivFilterActive) {
+                    const activeCard = metricCards.find(c => c.id === state.projectDeliverableFilter);
+                    const labelText = activeCard ? activeCard.label : state.projectDeliverableFilter;
+                    const matchingActiveDelivs = state.deliverables.filter(d => activeProjIdSet.has(d.projectId) && matchesProjectDeliverableFilter(d));
+                    const matchingActiveBudget = matchingActiveDelivs.reduce((sum, d) => sum + (parseFloat(d.budget) || 0), 0);
+                    filterBanner.classList.remove('hidden');
+                    filterBanner.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-filter text-indigo-600"></i>
+                            <span>Filtering Active Projects by <strong class="font-extrabold">${escapeHTML(labelText)}</strong> (${matchingActiveDelivs.length} active task${matchingActiveDelivs.length === 1 ? '' : 's'} • ${formatCurrency(matchingActiveBudget)})</span>
+                        </div>
+                        <button onclick="window.toggleProjectDeliverableFilter('All')" class="px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg border border-indigo-200 transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-xmark"></i> Clear Filter
+                        </button>
+                    `;
+                } else {
+                    filterBanner.classList.add('hidden');
+                }
+            }
+
+            // 2. Populate Completed Projects Fiscal Year Dropdown (7/1 - 6/30)
+            const allCompletedProjects = state.projects.filter(p => p.status === 'Completed');
+            const fySelect = document.getElementById('completedFyFilter');
+            if (fySelect) {
+                const currentFy = getCurrentFiscalYear();
+                const fySet = new Set([currentFy]);
+                let hasUndated = false;
+
+                allCompletedProjects.forEach(p => {
+                    const fy = getFiscalYearFromDate(p.completedDate);
+                    if (fy) fySet.add(fy);
+                    else hasUndated = true;
+                });
+
+                const sortedFys = Array.from(fySet).filter(Boolean).sort().reverse();
+                if (state.completedFyFilter !== 'All' && state.completedFyFilter !== 'Undated' && !fySet.has(state.completedFyFilter)) {
+                    state.completedFyFilter = 'All';
+                }
+
+                let optionsHtml = `<option value="All" ${state.completedFyFilter === 'All' ? 'selected' : ''}>All Fiscal Years (${allCompletedProjects.length})</option>`;
+                sortedFys.forEach(fy => {
+                    optionsHtml += `<option value="${escapeHTML(fy)}" ${state.completedFyFilter === fy ? 'selected' : ''}>${escapeHTML(formatFiscalYearLabel(fy))}</option>`;
+                });
+                if (hasUndated) {
+                    optionsHtml += `<option value="Undated" ${state.completedFyFilter === 'Undated' ? 'selected' : ''}>No Completion Date</option>`;
+                }
+                fySelect.innerHTML = optionsHtml;
+            }
+
+            const isCompletedDateFilterActive = state.completedFyFilter !== 'All' || !!state.completedDateFrom || !!state.completedDateTo;
+            const resetBtn = document.getElementById('btnResetCompletedFilters');
+            if (resetBtn) resetBtn.classList.toggle('hidden', !isCompletedDateFilterActive);
+
+            // Filter Completed Projects ONLY by FY & Completion Date Range (unaffected by deliverable filter)
+            const filteredCompletedProjects = allCompletedProjects.filter(p => {
+                const fy = getFiscalYearFromDate(p.completedDate);
+                if (state.completedFyFilter !== 'All') {
+                    if (state.completedFyFilter === 'Undated') {
+                        if (fy !== null) return false;
+                    } else if (fy !== state.completedFyFilter) {
+                        return false;
+                    }
+                }
+                if (state.completedDateFrom && (!p.completedDate || p.completedDate < state.completedDateFrom)) {
+                    return false;
+                }
+                if (state.completedDateTo && (!p.completedDate || p.completedDate > state.completedDateTo)) {
+                    return false;
+                }
+                return true;
+            });
+
+            // Apply Dynamic Deliverable Filter ONLY to Active Projects
+            const activeProjects = isDelivFilterActive
+                ? allActiveProjects.filter(p => (deliverablesByProject.get(p.id) || []).some(d => matchesProjectDeliverableFilter(d)))
+                : allActiveProjects;
+
+            // Update Section Header Badges
+            const activeCountBadge = document.getElementById('activeProjectsCountBadge');
+            if (activeCountBadge) {
+                activeCountBadge.innerText = isDelivFilterActive
+                    ? `${activeProjects.length} of ${allActiveProjects.length} Active`
+                    : `${allActiveProjects.length} Active`;
+            }
+
+            const completedSummaryBadge = document.getElementById('completedProjectsSummaryBadge');
+            if (completedSummaryBadge) {
+                const completedFilteredIds = new Set(filteredCompletedProjects.map(p => p.id));
+                const completedVal = state.deliverables
+                    .filter(d => completedFilteredIds.has(d.projectId))
+                    .reduce((sum, d) => sum + (parseFloat(d.budget) || 0), 0);
+                completedSummaryBadge.innerText = isCompletedDateFilterActive
+                    ? `${filteredCompletedProjects.length} of ${allCompletedProjects.length} Shown • ${formatCurrency(completedVal)}`
+                    : `${allCompletedProjects.length} Completed • ${formatCurrency(completedVal)}`;
+            }
+
+            // 3. Render Compact Grouped Projects Helper
+            const renderGroupedProjects = (projectsToRender, container, isCompletedSection = false) => {
                 const grouped = projectsToRender.reduce((acc, p) => {
                     const tag = p.tag || 'Uncategorized';
                     if (!acc[tag]) acc[tag] = [];
@@ -1490,66 +1896,123 @@
                 });
 
                 sortedTags.forEach(tag => {
-                    const tagStyle = tag === 'Uncategorized' ? 'text-gray-500 bg-gray-100 border-gray-200' : 'text-blue-700 bg-blue-50 border-blue-200';
+                    const tagStyle = isCompletedSection
+                        ? 'text-slate-600 bg-white/80 border-slate-300'
+                        : (tag === 'Uncategorized' ? 'text-gray-500 bg-gray-100 border-gray-200' : 'text-blue-700 bg-blue-50 border-blue-200');
+                    const dividerColor = isCompletedSection ? 'bg-slate-300/80' : 'bg-gray-200';
                     const safeTag = escapeHTML(tag);
                     
                     let groupHtml = `
-                        <div class="tag-group mb-6" data-tag="${safeTag}" draggable="true" ondragstart="window.dragTagStart(event, '${safeTag}')" ondragend="window.dragTagEnd(event)" ondragover="window.handleDragOver(event)" ondrop="window.dropTag(event, '${safeTag}')">
-                            <div class="mb-3 flex items-center gap-3 cursor-grab opacity-80 hover:opacity-100 group/header transition-opacity" title="Drag to reorder category">
-                                <i class="fa-solid fa-grip-vertical text-gray-300 group-hover/header:text-blue-500 transition-colors"></i>
-                                <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md border shadow-sm ${tagStyle}">${safeTag}</span>
-                                <div class="h-px bg-gray-200 flex-1 mr-4"></div>
+                        <div class="tag-group mb-3.5 last:mb-0" data-tag="${safeTag}" draggable="true" ondragstart="window.dragTagStart(event)" ondragend="window.dragTagEnd(event)" ondragover="window.handleDragOver(event)" ondrop="window.dropTag(event)">
+                            <div class="mb-2 flex items-center gap-2.5 cursor-grab opacity-85 hover:opacity-100 group/header transition-opacity" title="Drag to reorder category">
+                                <i class="fa-solid fa-grip-vertical text-xs text-gray-400 group-hover/header:text-blue-500 transition-colors"></i>
+                                <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md border shadow-sm ${tagStyle}">${safeTag}</span>
+                                <div class="h-px ${dividerColor} flex-1 mr-4"></div>
                             </div>
-                            <div class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-2">
                     `;
 
-                    grouped[tag].forEach(p => {
-                        const projectDeliverables = state.deliverables.filter(d => d.projectId === p.id);
-                        const totalBudget = projectDeliverables.reduce((sum, d) => sum + (d.budget || 0), 0);
+                    const groupItems = [...grouped[tag]];
+                    if (isCompletedSection) {
+                        groupItems.sort((a, b) => (b.completedDate || '').localeCompare(a.completedDate || ''));
+                    }
+
+                    groupItems.forEach(p => {
+                        const allProjectDeliverables = deliverablesByProject.get(p.id) || [];
+                        const applyDelivFilter = isDelivFilterActive && !isCompletedSection;
+                        const visibleDeliverables = applyDelivFilter
+                            ? allProjectDeliverables.filter(d => matchesProjectDeliverableFilter(d))
+                            : allProjectDeliverables;
+
+                        const displayBudget = visibleDeliverables.reduce((sum, d) => sum + (d.budget || 0), 0);
                         const isExpanded = state.expandedProjects.has(p.id);
+
+                        // Mini status breakdown pills on project row
+                        const countsByStatus = { 'In-Progress': 0, 'On Hold': 0, 'Backlog': 0, 'Done': 0 };
+                        visibleDeliverables.forEach(d => {
+                            if (countsByStatus[d.status] !== undefined) countsByStatus[d.status]++;
+                        });
+                        const summaryPillsHtml = ['In-Progress', 'On Hold', 'Backlog', 'Done']
+                            .filter(st => countsByStatus[st] > 0)
+                            .map(st => {
+                                const stStyle = getDeliverableStatusStyle(st);
+                                return `<span class="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${stStyle.pill}">${countsByStatus[st]} ${st}</span>`;
+                            }).join('');
 
                         let deliverablesHtml = '';
                         if (isExpanded) {
-                            const rows = projectDeliverables.map(d => `
-                                <tr class="border-b border-gray-100 last:border-0 hover:bg-white transition-colors group/row">
-                                    <td class="py-2 px-4 text-sm font-medium text-gray-800">${escapeHTML(d.name)}</td>
-                                    <td class="py-2 px-4 text-xs w-28"><span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-bold">${escapeHTML(d.status)}</span></td>
-                                    <td class="py-2 px-4 text-sm text-gray-600 text-right w-24">${formatCurrency(d.budget)}</td>
-                                    <td class="py-2 px-4 text-right w-12">
-                                        <button onclick="window.openModal('deliverableModal', '${escapeHTML(d.id)}')" class="text-gray-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition-colors opacity-0 group-hover/row:opacity-100"><i class="fa-solid fa-pen text-xs"></i></button>
-                                    </td>
-                                </tr>
-                            `).join('');
+                            const rows = visibleDeliverables.map(d => {
+                                const stStyle = getDeliverableStatusStyle(d.status);
+                                return `
+                                    <tr class="border-b border-gray-100 last:border-0 hover:bg-white transition-colors group/row">
+                                        <td class="py-1.5 px-3.5 text-xs font-medium text-gray-800">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${stStyle.dot}"></span>
+                                                <span>${escapeHTML(d.name)}</span>
+                                                ${d.completedDate && d.status === 'Done' ? `<span class="text-[10px] text-gray-400 font-normal ml-1">(${escapeHTML(d.completedDate)})</span>` : ''}
+                                            </div>
+                                        </td>
+                                        <td class="py-1.5 px-3 text-xs w-32" onclick="event.stopPropagation()">
+                                            <select onchange="window.quickChangeDeliverableStatus('${escapeHTML(d.id)}', this.value)" class="cursor-pointer font-bold text-[11px] px-2 py-0.5 rounded-full border transition-colors focus:outline-none ${stStyle.pill}">
+                                                <option value="Backlog" ${d.status === 'Backlog' ? 'selected' : ''}>Backlog</option>
+                                                <option value="On Hold" ${d.status === 'On Hold' ? 'selected' : ''}>On Hold</option>
+                                                <option value="In-Progress" ${d.status === 'In-Progress' ? 'selected' : ''}>In-Progress</option>
+                                                <option value="Done" ${d.status === 'Done' ? 'selected' : ''}>Done</option>
+                                            </select>
+                                        </td>
+                                        <td class="py-1.5 px-3.5 text-xs font-semibold text-gray-700 text-right w-24">${formatCurrency(d.budget)}</td>
+                                        <td class="py-1.5 px-3 text-right w-10">
+                                            <button onclick="window.openModal('deliverableModal', '${escapeHTML(d.id)}')" class="text-gray-400 hover:text-blue-600 p-1 rounded-lg hover:bg-blue-50 transition-colors opacity-0 group-hover/row:opacity-100" title="Edit Deliverable"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('');
                             
                             deliverablesHtml = `
-                                <div class="border-t border-gray-100 bg-gray-50/50 fade-in">
-                                    ${rows ? `<table class="w-full text-left"><tbody>${rows}</tbody></table>` : `<div class="p-4 text-sm text-gray-400 italic">No deliverables tracked.</div>`}
-                                    <div class="px-4 py-2 bg-gray-50/80 border-t border-gray-100">
-                                        <button onclick="window.openModal('deliverableModal', null, '${escapeHTML(p.id)}')" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1.5 transition-colors hover:underline"><i class="fa-solid fa-plus"></i> Add Deliverable</button>
+                                <div class="border-t border-gray-100 bg-gray-50/70 fade-in">
+                                    ${rows ? `<table class="w-full text-left"><tbody>${rows}</tbody></table>` : `<div class="px-3.5 py-2.5 text-xs text-gray-400 italic">No matching deliverables tracked.</div>`}
+                                    <div class="px-3.5 py-1.5 bg-gray-50/90 border-t border-gray-100">
+                                        <button onclick="window.openModal('deliverableModal', null, '${escapeHTML(p.id)}')" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 transition-colors hover:underline"><i class="fa-solid fa-plus"></i> Add Deliverable</button>
                                     </div>
                                 </div>
                             `;
                         }
 
+                        const fyBadge = isCompletedSection && p.completedDate ? getFiscalYearFromDate(p.completedDate) : null;
+                        const cardContainerStyle = isCompletedSection
+                            ? 'bg-slate-50/95 border-slate-300/90 hover:bg-white hover:border-emerald-300'
+                            : 'bg-white border-gray-200 hover:shadow-sm hover:border-blue-300';
+                        const titleStyle = isCompletedSection ? 'text-slate-700' : 'text-gray-900';
+                        const taskCountLabel = (applyDelivFilter && visibleDeliverables.length !== allProjectDeliverables.length)
+                            ? `${visibleDeliverables.length}/${allProjectDeliverables.length} Tasks`
+                            : `${visibleDeliverables.length} Task${visibleDeliverables.length === 1 ? '' : 's'}`;
+
                         groupHtml += `
-                            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-200 hover:shadow-md hover:border-blue-200">
-                                <div class="p-4 flex justify-between items-center cursor-pointer hover:bg-blue-50/30 transition-colors" onclick="window.toggleExpandedProject('${escapeHTML(p.id)}')">
-                                    <div class="flex items-center gap-4">
-                                        <div class="w-4 h-4 rounded-full shadow-sm shrink-0 border border-gray-200/50" style="background-color: ${escapeHTML(p.color)};"></div>
-                                        <div>
-                                            <span class="font-bold text-gray-800 text-lg block leading-tight">${escapeHTML(p.name)}</span>
-                                            ${p.completedDate ? `<span class="text-xs text-gray-400"><i class="fa-solid fa-check text-green-500 mr-1"></i>Completed: ${escapeHTML(p.completedDate)}</span>` : ''}
+                            <div class="${cardContainerStyle} rounded-xl shadow-sm border overflow-hidden transition-all duration-150">
+                                <div class="px-3.5 py-2.5 flex flex-wrap justify-between items-center gap-2.5 cursor-pointer hover:bg-blue-50/20 transition-colors" onclick="window.toggleExpandedProject('${escapeHTML(p.id)}')">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        ${isCompletedSection
+                                            ? `<div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0" title="Completed Project"><i class="fa-solid fa-check text-[10px]"></i></div>`
+                                            : `<div class="w-3 h-3 rounded-full shadow-sm shrink-0 border border-gray-200/50" style="background-color: ${escapeHTML(p.color)};"></div>`
+                                        }
+                                        <div class="flex items-center gap-2 flex-wrap min-w-0">
+                                            <span class="font-semibold ${titleStyle} text-sm md:text-[15px] leading-snug">${escapeHTML(p.name)}</span>
+                                            ${isCompletedSection ? `<span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Completed</span>` : ''}
+                                            ${fyBadge ? `<span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">${escapeHTML(fyBadge)}</span>` : ''}
+                                            ${p.completedDate
+                                                ? `<span class="text-[11px] text-slate-500 font-medium"><i class="fa-regular fa-calendar-check text-emerald-600 mr-1"></i>${escapeHTML(p.completedDate)}</span>`
+                                                : (isCompletedSection ? `<span class="text-[11px] text-amber-600 italic">No date</span>` : '')
+                                            }
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-4">
-                                        <div class="text-right">
-                                            <div class="text-sm font-bold text-gray-700">${formatCurrency(totalBudget)}</div>
-                                            <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">${projectDeliverables.length} Tasks</div>
+                                    <div class="flex items-center gap-3 ml-auto">
+                                        ${summaryPillsHtml ? `<div class="hidden sm:flex items-center gap-1 flex-wrap justify-end">${summaryPillsHtml}</div>` : ''}
+                                        <div class="text-right min-w-[68px] leading-tight">
+                                            <div class="text-xs sm:text-sm font-bold text-gray-800">${formatCurrency(displayBudget)}</div>
+                                            <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">${taskCountLabel}</div>
                                         </div>
-                                        <div class="flex gap-1 ml-2">
-                                            <button onclick="event.stopPropagation(); window.openModal('projectModal', '${escapeHTML(p.id)}')" class="text-gray-300 hover:text-blue-600 p-2 rounded hover:bg-blue-50 transition-colors"><i class="fa-solid fa-pen"></i></button>
-                                        </div>
-                                        <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-gray-400 ml-2 text-sm w-4"></i>
+                                        <button onclick="event.stopPropagation(); window.openModal('projectModal', '${escapeHTML(p.id)}')" class="text-gray-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-blue-50 transition-colors" title="Edit Project"><i class="fa-solid fa-pen text-xs"></i></button>
+                                        <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-gray-400 text-xs w-3.5"></i>
                                     </div>
                                 </div>
                                 ${deliverablesHtml}
@@ -1562,176 +2025,21 @@
                 });
             };
 
-            const activeProjects = state.projects.filter(p => p.status === 'Active');
-            const completedProjects = state.projects.filter(p => p.status === 'Completed');
-            
-            if (activeProjects.length > 0) renderGroupedProjects(activeProjects, activeList);
-            if (completedProjects.length > 0) renderGroupedProjects(completedProjects, completedList);
+            if (activeProjects.length > 0) {
+                renderGroupedProjects(activeProjects, activeList, false);
+            } else {
+                activeList.innerHTML = `<div class="text-center py-6 text-xs text-gray-400 italic">${isDelivFilterActive ? 'No active projects have deliverables matching the selected filter.' : 'No active projects right now. Click "New Project" to add one.'}</div>`;
+            }
+
+            if (filteredCompletedProjects.length > 0) {
+                renderGroupedProjects(filteredCompletedProjects, completedList, true);
+            } else {
+                completedList.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 italic bg-white/50 rounded-xl border border-slate-300/60">${allCompletedProjects.length === 0 ? 'No completed projects archived yet.' : 'No completed projects match the active filters.'}</div>`;
+            }
         };
 
         // ==========================================
-        // 9. DELIVERABLES / KANBAN MODULE
-        // ==========================================
-        window.dropItem = function(e) {
-            processGenericDrop({
-                event: e,
-                columnSelector: '.kanban-column',
-                targetKey: 'status',
-                collectionName: 'deliverables',
-                cardSelector: '.kanban-card',
-                idPrefix: 'card_',
-                statusAttr: 'status',
-                filterFn: (d) => !d.isArchived,
-                onUpdate: (deliv, newStatus, prevStatus) => {
-                    if (prevStatus !== newStatus && newStatus === 'Done' && !deliv.completedDate) {
-                        const today = new Date();
-                        deliv.completedDate = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
-                    }
-                }
-            });
-        };
-
-        window.updateKanbanFilter = function() {
-            state.currentKanbanFilter = document.getElementById('kanbanTagFilter').value;
-            window.renderKanban();
-        };
-
-        window.toggleArchiveDeliverable = function(id) {
-            const deliv = state.deliverables.find(d => d.id === id);
-            if (deliv) {
-                deliv.isArchived = !deliv.isArchived;
-                saveDataToFirebase();
-                window.renderKanban();
-            }
-        };
-
-        window.renderKanban = function() {
-            const board = document.getElementById('kanbanBoard');
-            if (!board) return;
-            board.innerHTML = '';
-
-            const projectMap = new Map(state.projects.map(p => [p.id, p]));
-
-            const filterSelect = document.getElementById('kanbanTagFilter');
-            const tags = [...new Set(state.projects.map(p => p.tag).filter(Boolean))].sort();
-            
-            if (state.currentKanbanFilter !== 'All' && !tags.includes(state.currentKanbanFilter)) {
-                state.currentKanbanFilter = 'All'; 
-            }
-            
-            filterSelect.innerHTML = `<option value="All">All Projects</option>` + 
-                tags.map(t => `<option value="${escapeHTML(t)}" ${t === state.currentKanbanFilter ? 'selected' : ''}>${escapeHTML(t)}</option>`).join('');
-
-            let filteredDeliverables = state.deliverables;
-            if (state.currentKanbanFilter !== 'All') {
-                const validProjectIds = new Set(state.projects.filter(p => p.tag === state.currentKanbanFilter).map(p => p.id));
-                filteredDeliverables = state.deliverables.filter(d => validProjectIds.has(d.projectId));
-            }
-
-            const activeKanbanBudget = filteredDeliverables
-                .filter(d => d.status !== 'Done' && !d.isArchived)
-                .reduce((sum, d) => sum + (d.budget || 0), 0);
-                
-            const kanbanBadge = document.getElementById('kanbanTotalBudgetBadge');
-            if (kanbanBadge) {
-                kanbanBadge.innerHTML = `<i class="fa-solid fa-coins mr-1"></i> Active Value: ${formatCurrency(activeKanbanBudget)}`;
-            }
-
-            const columnsData = [
-                { id: 'Backlog', name: 'Backlog', color: 'gray', bg: 'bg-gray-50', headerText: 'text-gray-700', badgeBg: 'bg-gray-200 text-gray-700' },
-                { id: 'On Hold', name: 'On Hold', color: 'yellow', bg: 'bg-yellow-50/50', headerText: 'text-yellow-800', badgeBg: 'bg-yellow-200 text-yellow-800' },
-                { id: 'In-Progress', name: 'In-Progress', color: 'blue', bg: 'bg-blue-50/50', headerText: 'text-blue-800', badgeBg: 'bg-blue-200 text-blue-800' },
-                { id: 'Done', name: 'Done', color: 'green', bg: 'bg-green-50/50', headerText: 'text-green-800', badgeBg: 'bg-green-200 text-green-800' }
-            ];
-
-            let pendingExpectedValue = 0, pendingCount = 0;
-            state.proposals.forEach(p => {
-                if (p.status === 'Pending Decision' || p.status === 'Pending' || p.status === 'In-Progress') {
-                    pendingCount++;
-                    pendingExpectedValue += (p.budget || 0) * ((p.winProb || 0) / 100);
-                }
-            });
-
-            columnsData.forEach(colDef => {
-                let colDeliverables = filteredDeliverables.filter(d => d.status === colDef.id);
-                colDeliverables.sort((a, b) => (a.order || 0) - (b.order || 0));
-                
-                let activeCards = '', archivedCards = '', totalBudget = 0;
-
-                if (colDef.id === 'Backlog' && state.currentKanbanFilter === 'All') {
-                    totalBudget += pendingExpectedValue;
-                }
-
-                const generateCardHtml = (d) => {
-                    const proj = projectMap.get(d.projectId);
-                    const projName = proj ? proj.name : 'Unknown Project';
-                    const projColor = proj ? proj.color : '#ccc';
-                    let dateBadge = d.completedDate ? `<div class="text-[10px] text-gray-400 mt-2"><i class="fa-regular fa-calendar-check mr-1"></i>${escapeHTML(d.completedDate)}</div>` : '';
-                    let archiveBtn = '';
-                    
-                    if (d.status === 'Done') {
-                        if (!d.isArchived) archiveBtn = `<button onclick="window.toggleArchiveDeliverable('${escapeHTML(d.id)}')" class="absolute bottom-2 right-2 text-gray-300 hover:text-blue-600 transition-colors" title="Archive"><i class="fa-solid fa-box-archive"></i></button>`;
-                        else archiveBtn = `<button onclick="window.toggleArchiveDeliverable('${escapeHTML(d.id)}')" class="absolute bottom-2 right-2 text-blue-400 hover:text-blue-600 transition-colors" title="Unarchive"><i class="fa-solid fa-box-open"></i></button>`;
-                    }
-
-                    return `
-                        <div id="card_${d.id}" draggable="true" ondragstart="window.handleDragStart(event, 'deliverable', '${d.id}')" ondragend="window.handleDragEnd(event)" class="kanban-card bg-white p-3.5 rounded-xl shadow-sm border border-gray-200 hover:border-blue-400 hover:-translate-y-1 hover:shadow-md transform transition-all duration-200 group relative ${d.isArchived ? 'opacity-60 bg-gray-50' : ''}">
-                            <button onclick="window.openModal('deliverableModal', '${escapeHTML(d.id)}')" class="absolute top-2 right-2 text-gray-400 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 shadow-sm border border-gray-100 hover:bg-blue-50 p-1.5 rounded-lg z-10"><i class="fa-solid fa-pen text-xs"></i></button>
-                            <div class="flex items-center gap-2 mb-2">
-                                <div class="w-3 h-3 rounded-full shadow-sm shrink-0" style="background-color: ${escapeHTML(projColor)};"></div>
-                                <div class="text-[10px] font-bold text-gray-500 uppercase tracking-wider truncate">${escapeHTML(projName)}</div>
-                            </div>
-                            <h4 class="text-sm font-bold text-gray-800 leading-snug mb-2 pr-6">${escapeHTML(d.name)}</h4>
-                            ${d.budget ? `<div class="text-xs text-green-700 font-semibold mb-2 bg-green-50 inline-block px-1.5 py-0.5 rounded border border-green-100">${formatCurrency(d.budget)}</div>` : ''}
-                            ${dateBadge}${archiveBtn}
-                        </div>
-                    `;
-                };
-
-                colDeliverables.forEach(d => {
-                    totalBudget += (d.budget || 0);
-                    if (d.isArchived) archivedCards += generateCardHtml(d);
-                    else activeCards += generateCardHtml(d);
-                });
-
-                let columnInnerHtml = activeCards;
-                
-                if (colDef.id === 'Backlog' && pendingCount > 0 && state.currentKanbanFilter === 'All') {
-                    columnInnerHtml = `
-                        <div class="bg-gradient-to-br from-indigo-50 to-blue-50 p-4 rounded-xl border-2 border-indigo-200 border-dashed mb-3 flex flex-col items-center justify-center text-center shadow-sm hover:border-indigo-300 transition-colors">
-                            <i class="fa-solid fa-briefcase text-indigo-400 mb-2 text-xl"></i>
-                            <h4 class="text-xs font-bold text-indigo-800 uppercase tracking-wide mb-1">${pendingCount} Pending Proposals</h4>
-                            <div class="text-base text-indigo-700 font-extrabold">${formatCurrency(pendingExpectedValue)}</div>
-                            <div class="text-[10px] text-indigo-500 font-medium mt-1 uppercase tracking-wider">Expected Pipeline Value</div>
-                        </div>
-                    ` + columnInnerHtml;
-                }
-
-                if (colDef.id === 'Done' && archivedCards !== '') {
-                    columnInnerHtml += `
-                        <div class="mt-4 pt-4 border-t-2 border-gray-200 border-dashed relative">
-                            <div class="absolute -top-2.5 left-1/2 transform -translate-x-1/2 bg-gray-50 px-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Archived</div>
-                            <div class="flex flex-col gap-3 mt-2">${archivedCards}</div>
-                        </div>
-                    `;
-                }
-
-                board.innerHTML += `
-                    <div class="flex-1 min-w-[300px] flex flex-col bg-white rounded-2xl p-1 border border-gray-200 shadow-sm overflow-hidden">
-                        <div class="${colDef.bg} mb-2 px-4 py-3 flex justify-between items-start rounded-t-xl border-b border-gray-100">
-                            <h3 class="font-bold ${colDef.headerText}">${colDef.name} <span class="ml-1 ${colDef.badgeBg} text-xs px-2 py-0.5 rounded-full font-semibold shadow-sm">${colDeliverables.length}</span></h3>
-                            <div class="text-xs font-bold ${colDef.headerText} opacity-90 bg-white/60 px-2 py-1 rounded-lg border border-white shadow-sm" title="Total Value">${formatCurrency(totalBudget)}</div>
-                        </div>
-                        <div class="kanban-column flex-1 flex flex-col gap-3 overflow-y-auto min-h-[50px] p-2 bg-gray-50/30" data-status="${colDef.id}" ondragover="window.handleDragOver(event)" ondrop="window.dropItem(event)">
-                            ${columnInnerHtml}
-                        </div>
-                    </div>
-                `;
-            });
-        };
-
-        // ==========================================
-        // 10. EVENTS / CONFERENCES MODULE
+        // 9. EVENTS / CONFERENCES MODULE
         // ==========================================
         const monthNames = [
             "", "January", "February", "March", "April", "May", "June",
@@ -1943,7 +2251,7 @@
                 document.getElementById('projectModalTitle').innerText = isEdit ? 'Edit Project' : 'Add Project';
                 document.getElementById('btnDeleteProj').classList.toggle('hidden', !isEdit);
                 
-                const existingTags = [...new Set(state.projects.map(p => p.tag).filter(Boolean))];
+                const existingTags = [...new Set(['Stormwater / Coastal', ...state.projects.map(p => p.tag).filter(Boolean)])];
                 document.getElementById('existingTagsList').innerHTML = existingTags.map(t => `<option value="${escapeHTML(t)}">`).join('');
 
                 if (isEdit) {
@@ -1966,11 +2274,16 @@
                 document.getElementById('deliverableModalTitle').innerText = isEdit ? 'Edit Deliverable' : 'Add Deliverable';
                 document.getElementById('btnDeleteDeliv').classList.toggle('hidden', !isEdit);
                 
+                const editingDeliv = isEdit ? state.deliverables.find(x => x.id === itemId) : null;
+                const targetProjId = editingDeliv ? editingDeliv.projectId : extraData;
                 const projSelect = document.getElementById('delivProject');
-                projSelect.innerHTML = state.projects.filter(p => p.status === 'Active').map(p => `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}</option>`).join('');
+                projSelect.innerHTML = state.projects
+                    .filter(p => p.status === 'Active' || p.id === targetProjId)
+                    .map(p => `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}${p.status === 'Completed' ? ' (Completed)' : ''}</option>`)
+                    .join('');
 
                 if (isEdit) {
-                    const d = state.deliverables.find(x => x.id === itemId);
+                    const d = editingDeliv;
                     document.getElementById('delivId').value = d.id;
                     projSelect.value = d.projectId;
                     document.getElementById('delivName').value = d.name;
@@ -1981,7 +2294,10 @@
                 } else {
                     document.getElementById('formDeliverable').reset();
                     document.getElementById('delivId').value = '';
-                    document.getElementById('delivDateContainer').classList.add('hidden');
+                    if (['Backlog', 'On Hold', 'In-Progress', 'Done'].includes(state.projectDeliverableFilter)) {
+                        document.getElementById('delivStatus').value = state.projectDeliverableFilter;
+                    }
+                    document.getElementById('delivDateContainer').classList.toggle('hidden', document.getElementById('delivStatus').value !== 'Done');
                     if (extraData) projSelect.value = extraData;
                 }
             }
@@ -2095,7 +2411,7 @@
             let compDate = document.getElementById('delivDate').value;
             
             if (newStatus !== 'Done') compDate = '';
-            else if (!compDate) compDate = new Date().toISOString().split('T')[0];
+            else if (!compDate) compDate = getTodayISO();
 
             if (existingId) {
                 const index = state.deliverables.findIndex(d => d.id === existingId);
