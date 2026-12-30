@@ -21,22 +21,20 @@
             height: 100dvh;
             overscroll-behavior-y: contain;
         }
-        /* Custom Scrollbars */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* Fade Transitions */
         .fade-in { animation: fadeIn 0.2s ease-in-out; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Drag and Drop Styling */
         .repair-column { min-height: 200px; }
         .todo-column, .maint-column { min-height: 120px; }
+        .season-dropzone { min-height: 40px; }
         @media (min-width: 768px) {
             .todo-column, .maint-column { min-height: 220px; }
         }
@@ -47,7 +45,6 @@
         .dragging { opacity: 0.45; border: 2px dashed #059669 !important; transform: scale(0.98); }
         .tag-drop-target { box-shadow: 0 0 0 2px #10b981 !important; background-color: #ecfdf5 !important; }
 
-        /* Month Pill Checkboxes */
         .month-pill input:checked + span {
             background-color: #059669;
             color: #ffffff;
@@ -71,7 +68,7 @@
             <div id="loginBrandSvg" class="w-28 h-28 mx-auto mb-3 flex items-center justify-center"></div>
 
             <h1 class="text-3xl font-extrabold mb-1 tracking-tight text-gray-900">Juggler Home</h1>
-            <p class="text-gray-500 mb-6 text-sm font-medium">To-Dos, Repairs, &amp; Recurring Maintenance</p>
+            <p class="text-gray-500 mb-6 text-sm font-medium">To-Dos, Seasonal Lists, Repairs, &amp; Maintenance</p>
 
             <form id="loginForm" class="space-y-4">
                 <input type="text" id="passcodeInput" required placeholder="e.g., example"
@@ -121,7 +118,6 @@
                     <i class="fa-solid fa-dumbbell text-orange-600"></i> <span class="hidden sm:inline">Training</span>
                 </a>
 
-                <!-- Data Backup Dropdown (Click-toggled for reliable mobile & desktop behavior) -->
                 <div class="relative" id="gearMenuWrapper">
                     <button type="button" onclick="window.toggleGearMenu(event)" class="text-gray-400 hover:text-emerald-700 transition-colors p-2 rounded-xl hover:bg-emerald-50" title="Workspace Data">
                         <i class="fa-solid fa-gear"></i>
@@ -129,7 +125,7 @@
                     <div id="gearDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden fade-in">
                         <div class="px-4 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
                             <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Home Backups</span>
-                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">v2.6</span>
+                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">v2.7</span>
                         </div>
                         <button type="button" onclick="window.exportData()" class="w-full text-left px-4 py-3 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center gap-3 transition-colors">
                             <i class="fa-solid fa-download text-gray-400"></i> Export Backup
@@ -156,15 +152,15 @@
             <div id="section-todos" class="absolute inset-0 p-3.5 sm:p-5 overflow-y-auto fade-in block">
                 <div class="flex justify-between items-center mb-3 sm:mb-4">
                     <div>
-                        <h2 class="text-lg sm:text-xl font-bold text-gray-800">Home Tasks &amp; Lists</h2>
-                        <p class="hidden md:block text-gray-500 text-xs">Double-click any task or tag to edit inline. Click tags to filter all columns, or drag tags onto tasks.</p>
-                        <p class="md:hidden text-gray-500 text-[11px]">Tap tags to filter (double-tap a tag to rename/delete). Tap or swipe columns, or tap <strong>&#8942;</strong> on a task.</p>
+                        <h2 class="text-lg sm:text-xl font-bold text-gray-800">Home Tasks &amp; Seasonal Lists</h2>
+                        <p class="hidden md:block text-gray-500 text-xs">Double-click tasks or tags to edit inline. Seasonal items stay in your Warm (Apr–Oct) &amp; Cold (Nov–Mar) lists when checked off and reset automatically each year.</p>
+                        <p class="md:hidden text-gray-500 text-[11px]">Tap tags to filter (double-tap to rename). Seasonal items stay saved and reset yearly. Tap <strong>&#8942;</strong> on any task to edit or move.</p>
                     </div>
                 </div>
 
                 <!-- Responsive Quick-Add Form -->
                 <form id="formTodo" class="mb-3 flex flex-wrap items-center gap-2 sm:gap-2.5 bg-white p-2.5 sm:p-2 rounded-xl shadow-sm border border-gray-200 w-full max-w-4xl">
-                    <input type="text" id="newTodoText" placeholder="Add a task or someday idea..." required
+                    <input type="text" id="newTodoText" placeholder="Add a task, recurring seasonal outing, or someday idea..." required
                         class="order-1 flex-1 min-w-0 sm:min-w-[200px] px-2.5 sm:px-3 py-1.5 bg-transparent focus:outline-none text-gray-800 text-base sm:text-sm font-medium placeholder-gray-400">
 
                     <button type="submit" class="order-2 sm:order-4 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 shrink-0">
@@ -175,7 +171,8 @@
                         <select id="newTodoPriority" onchange="window.handlePrioritySelectChange(this.value)" class="flex-1 sm:flex-none px-2.5 sm:px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base sm:text-xs font-semibold text-gray-700">
                             <option value="high">High Priority</option>
                             <option value="med" selected>Medium Priority</option>
-                            <option value="low">Low Priority</option>
+                            <option value="warm">Warm Weather (Apr–Oct)</option>
+                            <option value="cold">Cold Weather (Nov–Mar)</option>
                             <option value="long">Long-Term</option>
                         </select>
                         <input type="text" id="newTodoTag" list="todoTagSuggestions" placeholder="Tag (opt)" class="flex-1 sm:flex-none sm:w-36 min-w-0 px-2.5 sm:px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -189,7 +186,7 @@
                 <!-- Mobile-Only 4-Tab Column Switcher -->
                 <div id="todoMobileTabs" class="md:hidden grid grid-cols-4 gap-1 bg-slate-200/75 p-1 rounded-xl border border-slate-200/90 mb-3"></div>
 
-                <!-- 4-Column Priority & Long-Term Kanban -->
+                <!-- 4-Column Kanban: High | Medium | Seasonal (Warm/Cold) | Long-Term -->
                 <div id="todoActiveBoard" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 items-start"></div>
 
                 <!-- Archived Items -->
@@ -256,7 +253,6 @@
                 <!-- Mobile-Only 3-Tab Switcher for Maintenance -->
                 <div id="maintMobileTabs" class="md:hidden grid grid-cols-3 gap-1 bg-slate-200/75 p-1 rounded-xl border border-slate-200/90 mb-3"></div>
 
-                <!-- 3 Columns: 1) Permanent Master Home Directory, 2) Due Soon & Overdue, 3) Completed / Up-To-Date -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 pb-8 w-full items-start" id="maintenanceBoard"></div>
             </div>
         </main>
@@ -288,12 +284,8 @@
                         <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Category / Trade</label>
                         <input type="text" id="repairCategory" list="repairCategoryList" placeholder="e.g., Plumbing" class="w-full px-3 py-2 border rounded-xl text-base sm:text-sm focus:ring-emerald-500 focus:border-emerald-500">
                         <datalist id="repairCategoryList">
-                            <option value="Plumbing">
-                            <option value="HVAC">
-                            <option value="Electrical">
-                            <option value="Exterior / Roof">
-                            <option value="Appliances">
-                            <option value="Carpentry">
+                            <option value="Plumbing"><option value="HVAC"><option value="Electrical">
+                            <option value="Exterior / Roof"><option value="Appliances"><option value="Carpentry">
                         </datalist>
                     </div>
                 </div>
@@ -356,12 +348,8 @@
                         <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Area / System <span class="text-gray-400 font-normal">(Opt)</span></label>
                         <input type="text" id="maintCategory" list="maintCategoryList" placeholder="e.g., HVAC, Exterior" class="w-full px-3 py-1.5 border rounded-xl text-base sm:text-sm">
                         <datalist id="maintCategoryList">
-                            <option value="HVAC">
-                            <option value="Plumbing">
-                            <option value="Exterior / Roof">
-                            <option value="Appliances">
-                            <option value="Yard & Lawn">
-                            <option value="Safety">
+                            <option value="HVAC"><option value="Plumbing"><option value="Exterior / Roof">
+                            <option value="Appliances"><option value="Yard & Lawn"><option value="Safety">
                         </datalist>
                     </div>
                     <div>
@@ -440,7 +428,8 @@
         const db = getFirestore(app);
 
         const UNTAGGED_KEY = '__untagged__';
-        const TODO_COLUMN_ORDER = ['high', 'med', 'low', 'long'];
+        const TODO_PRIORITIES = ['high', 'med', 'warm', 'cold', 'long'];
+        const TODO_TAB_ORDER = ['high', 'med', 'seasonal', 'long'];
         const MAINT_COLUMN_ORDER = ['Registry', 'Due', 'Up-To-Date'];
         const SHORT_MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -473,7 +462,30 @@
             </svg>
         `;
 
+        // Warm Weather = Apr–Oct (4..10); Cold Weather = Nov–Mar (11, 12, 1, 2, 3)
+        function getCurrentSeason(d = new Date()) {
+            const m = d.getMonth() + 1;
+            return (m >= 4 && m <= 10) ? 'warm' : 'cold';
+        }
+
+        // Cycle keys reset Warm on April 1 and Cold on November 1
+        function getSeasonCycleKey(season, d = new Date()) {
+            const y = d.getFullYear();
+            const m = d.getMonth() + 1;
+            if (season === 'warm') return `warm-${m < 4 ? y - 1 : y}`;
+            return `cold-${m < 11 ? y - 1 : y}`;
+        }
+
+        function isSeasonalPriority(prio) {
+            return prio === 'warm' || prio === 'cold';
+        }
+
+        function isTodoDoneForSeason(todo, now = new Date()) {
+            return isSeasonalPriority(todo.priority) && todo.completedCycle === getSeasonCycleKey(todo.priority, now);
+        }
+
         function createInitialState() {
+            const currSeason = getCurrentSeason();
             return {
                 todos: [],
                 repairs: [],
@@ -482,7 +494,8 @@
                 todoTags: [],
                 hiddenTodoTags: [],
                 tagColorIndices: {},
-                // Transient UI state (never persisted to Firestore)
+                // Transient UI state
+                seasonExpanded: { warm: currSeason === 'warm', cold: currSeason === 'cold' },
                 isAddingTodoTag: false,
                 editingTodoTag: null,
                 mobileTodoTab: 'high',
@@ -506,25 +519,18 @@
         // =========================================================================
         // 2. CORE UTILITIES & DATA NORMALIZATION
         // =========================================================================
-        function isMobileViewport() {
-            return window.matchMedia('(max-width: 767.98px)').matches;
-        }
+        const isMobileViewport = () => window.matchMedia('(max-width: 767.98px)').matches;
 
-        function getLocalTodayStr(d = new Date()) {
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
+        const getLocalTodayStr = (d = new Date()) =>
+            `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-        function escapeHTML(str) {
-            if (str == null) return '';
-            return String(str).replace(/[&<>'"]/g, ch => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[ch]));
-        }
+        const escapeHTML = (str) => str == null ? '' : String(str).replace(/[&<>'"]/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[ch]));
 
-        function formatCurrency(num) {
-            if (!num) return '$0';
-            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
-        }
+        const formatCurrency = (num) => !num ? '$0' : new Intl.NumberFormat('en-US', {
+            style: 'currency', currency: 'USD', maximumFractionDigits: 0
+        }).format(num);
 
         window.showToast = function(msg) {
             const t = document.getElementById('toastNotification');
@@ -551,56 +557,50 @@
             if (!clean) return;
             const key = clean.toLowerCase();
             if (typeof colorMap[key] === 'number') return;
-
             const used = new Set(Object.values(colorMap));
             let chosen = 0;
             while (used.has(chosen) && chosen < TAG_COLOR_PALETTE.length) chosen++;
-            if (chosen >= TAG_COLOR_PALETTE.length) {
-                chosen = Object.keys(colorMap).length % TAG_COLOR_PALETTE.length;
-            }
-            colorMap[key] = chosen;
+            colorMap[key] = chosen < TAG_COLOR_PALETTE.length ? chosen : (Object.keys(colorMap).length % TAG_COLOR_PALETTE.length);
         }
 
         function getTagColor(tagRaw) {
             const clean = String(tagRaw || '').trim();
-            if (!clean) {
-                return { bg: 'bg-gray-100', text: 'text-gray-600', border: 'border-gray-300', dot: 'bg-gray-400' };
-            }
+            if (!clean) return { bg: 'bg-gray-100', text: 'text-gray-600', border: 'border-gray-300', dot: 'bg-gray-400' };
             const key = clean.toLowerCase();
-            const idx = state.tagColorIndices[key];
-            if (typeof idx === 'number') {
-                return TAG_COLOR_PALETTE[idx % TAG_COLOR_PALETTE.length];
-            }
-            // Fallback deterministic read if rendered before mutation save
-            allocateTagColorIndex(clean, state.tagColorIndices);
+            if (typeof state.tagColorIndices[key] !== 'number') allocateTagColorIndex(clean, state.tagColorIndices);
             return TAG_COLOR_PALETTE[state.tagColorIndices[key] % TAG_COLOR_PALETTE.length];
         }
 
-        // Single data-boundary sanitizer: upgrades legacy fields once on load/import
-        function normalizeWorkspaceData(raw = {}) {
-            const colorMap = (raw.tagColorIndices && typeof raw.tagColorIndices === 'object')
-                ? { ...raw.tagColorIndices }
-                : {};
+        function extractPersistedData() {
+            return {
+                todos: state.todos,
+                repairs: state.repairs,
+                maintenance: state.maintenance,
+                maintenanceLogs: state.maintenanceLogs,
+                todoTags: state.todoTags,
+                hiddenTodoTags: state.hiddenTodoTags,
+                tagColorIndices: state.tagColorIndices
+            };
+        }
 
-            // Merge current todoTags + any legacy longTermTags
+        function normalizeWorkspaceData(raw = {}) {
+            const colorMap = (raw.tagColorIndices && typeof raw.tagColorIndices === 'object') ? { ...raw.tagColorIndices } : {};
             const seenTagKeys = new Set();
             const todoTags = [];
-            [...(raw.todoTags || []), ...(raw.longTermTags || [])].forEach(t => {
+
+            (raw.todoTags || []).forEach(t => {
                 const clean = String(t || '').trim();
-                if (!clean) return;
                 const key = clean.toLowerCase();
-                if (!seenTagKeys.has(key)) {
+                if (clean && !seenTagKeys.has(key)) {
                     seenTagKeys.add(key);
                     todoTags.push(clean);
                     allocateTagColorIndex(clean, colorMap);
                 }
             });
 
-            // Sanitize To-Dos (strip any legacy v2.0 fields)
             const todos = (raw.todos || []).map((t, idx) => {
-                const priority = TODO_COLUMN_ORDER.includes(t.priority)
-                    ? t.priority
-                    : (t.isHorizon ? 'long' : 'med');
+                const rawPrio = t.priority === 'low' ? 'med' : t.priority;
+                const priority = TODO_PRIORITIES.includes(rawPrio) ? rawPrio : 'med';
                 const tag = String(t.tag || '').trim();
                 if (tag) allocateTagColorIndex(tag, colorMap);
                 return {
@@ -608,14 +608,14 @@
                     text: String(t.text || '').trim(),
                     priority,
                     tag,
-                    isCompleted: Boolean(t.isCompleted),
-                    isWaiting: Boolean(t.isWaiting),
+                    completedCycle: isSeasonalPriority(priority) ? String(t.completedCycle || '') : '',
+                    isCompleted: isSeasonalPriority(priority) ? false : Boolean(t.isCompleted),
+                    isWaiting: isSeasonalPriority(priority) ? false : Boolean(t.isWaiting),
                     isArchived: Boolean(t.isArchived),
                     order: typeof t.order === 'number' ? t.order : idx
                 };
             });
 
-            // Sanitize Repairs
             const repairs = (raw.repairs || []).map((r, idx) => ({
                 id: String(r.id || ('repair_' + Date.now() + '_' + idx)),
                 title: String(r.title || '').trim(),
@@ -628,27 +628,17 @@
                 order: typeof r.order === 'number' ? r.order : idx
             }));
 
-            // Sanitize Recurring Maintenance (migrate legacy single targetMonth -> months[])
-            const maintenance = (raw.maintenance || []).map((m, idx) => {
-                let months = [];
-                if (Array.isArray(m.months) && m.months.length > 0) {
-                    months = [...new Set(m.months.map(Number).filter(n => n >= 1 && n <= 12))].sort((a, b) => a - b);
-                } else if (m.targetMonth) {
-                    const parsed = parseInt(m.targetMonth, 10);
-                    if (parsed >= 1 && parsed <= 12) months = [parsed];
-                }
-                return {
-                    id: String(m.id || ('maint_' + Date.now() + '_' + idx)),
-                    name: String(m.name || '').trim(),
-                    months,
-                    manualStatus: ['Auto', 'Due', 'Up-To-Date'].includes(m.manualStatus) ? m.manualStatus : 'Auto',
-                    manualCycleKey: String(m.manualCycleKey || ''),
-                    category: String(m.category || '').trim(),
-                    lastDone: String(m.lastDone || '').trim(),
-                    notes: String(m.notes || '').trim(),
-                    order: typeof m.order === 'number' ? m.order : idx
-                };
-            });
+            const maintenance = (raw.maintenance || []).map((m, idx) => ({
+                id: String(m.id || ('maint_' + Date.now() + '_' + idx)),
+                name: String(m.name || '').trim(),
+                months: Array.isArray(m.months) ? [...new Set(m.months.map(Number).filter(n => n >= 1 && n <= 12))].sort((a, b) => a - b) : [],
+                manualStatus: ['Auto', 'Due', 'Up-To-Date'].includes(m.manualStatus) ? m.manualStatus : 'Auto',
+                manualCycleKey: String(m.manualCycleKey || ''),
+                category: String(m.category || '').trim(),
+                lastDone: String(m.lastDone || '').trim(),
+                notes: String(m.notes || '').trim(),
+                order: typeof m.order === 'number' ? m.order : idx
+            }));
 
             const maintenanceLogs = (raw.maintenanceLogs || []).map((l, idx) => ({
                 id: String(l.id || ('mlog_' + Date.now() + '_' + idx)),
@@ -659,20 +649,12 @@
                 notes: String(l.notes || '').trim()
             }));
 
-            const rawHidden = raw.hiddenTodoTags ?? raw.hiddenLongTermTags ?? [];
-            const hiddenTodoTags = [...new Set(rawHidden.map(h => String(h || '').trim().toLowerCase()).filter(Boolean))];
-
+            const hiddenTodoTags = [...new Set((raw.hiddenTodoTags || []).map(h => String(h || '').trim().toLowerCase()).filter(Boolean))];
             return { todos, repairs, maintenance, maintenanceLogs, todoTags, hiddenTodoTags, tagColorIndices: colorMap };
         }
 
         function applyNormalizedDataToState(normalized) {
-            state.todos = normalized.todos;
-            state.repairs = normalized.repairs;
-            state.maintenance = normalized.maintenance;
-            state.maintenanceLogs = normalized.maintenanceLogs;
-            state.todoTags = normalized.todoTags;
-            state.hiddenTodoTags = normalized.hiddenTodoTags;
-            state.tagColorIndices = normalized.tagColorIndices;
+            Object.assign(state, normalized);
         }
 
         // =========================================================================
@@ -680,19 +662,8 @@
         // =========================================================================
         async function saveDataToFirebase() {
             if (!state.currentPasscode || state.currentPasscode.toLowerCase() === 'example') return;
-
-            const payload = {
-                todos: state.todos,
-                repairs: state.repairs,
-                maintenance: state.maintenance,
-                maintenanceLogs: state.maintenanceLogs,
-                todoTags: state.todoTags,
-                hiddenTodoTags: state.hiddenTodoTags,
-                tagColorIndices: state.tagColorIndices
-            };
-
             try {
-                await setDoc(doc(db, "home_workspaces", state.currentPasscode), payload);
+                await setDoc(doc(db, "home_workspaces", state.currentPasscode), extractPersistedData());
             } catch (e) {
                 console.error("Error saving to Firebase:", e);
                 window.showToast("Network Error: Could not save home data.");
@@ -708,20 +679,24 @@
             const demo = normalizeWorkspaceData({
                 todoTags: ['Fun', 'To Check Out', 'To Learn', 'House'],
                 todos: [
-                    { id: 'ht1', text: 'Schedule annual physical & dentist checkups', priority: 'high', tag: '', isCompleted: false, order: 0 },
-                    { id: 'ht2', text: 'Replace weatherstripping on side door', priority: 'high', tag: 'House', isCompleted: false, order: 1 },
-                    { id: 'ht3', text: 'Review Q4 portfolio allocation', priority: 'med', tag: '', isCompleted: false, order: 0 },
-                    { id: 'ht4', text: 'Plan weekend hike & lunch out', priority: 'med', tag: 'Fun', isCompleted: false, order: 1 },
-                    { id: 'ht5', text: 'Look up local beginner archery range hours', priority: 'low', tag: 'To Check Out', isCompleted: false, order: 0 },
-                    { id: 'ht6', text: 'Organize garage wall hooks', priority: 'low', tag: 'House', isCompleted: false, order: 1 },
-                    { id: 'ht7', text: 'Take an intro archery clinic', priority: 'long', tag: 'To Learn', isCompleted: false, order: 0 },
-                    { id: 'ht8', text: 'Outline sabbatical ideas & timeline', priority: 'long', tag: 'To Learn', isCompleted: false, order: 1 },
-                    { id: 'ht9', text: 'Banff & Jasper family trip', priority: 'long', tag: 'Fun', isCompleted: false, order: 2 }
+                    { id: 'ht1', text: 'Schedule annual physical & dentist checkups', priority: 'high', tag: '', order: 0 },
+                    { id: 'ht2', text: 'Replace weatherstripping on side door', priority: 'high', tag: 'House', order: 1 },
+                    { id: 'ht3', text: 'Review quarterly portfolio allocation', priority: 'med', tag: '', order: 0 },
+                    { id: 'ht4', text: 'Organize garage wall hooks', priority: 'med', tag: 'House', order: 1 },
+                    { id: 'ht5', text: 'Baseball game outing', priority: 'warm', tag: 'Fun', order: 0 },
+                    { id: 'ht6', text: 'Family zoo trip', priority: 'warm', tag: 'Fun', order: 1 },
+                    { id: 'ht7', text: 'Ridge trail day hike', priority: 'warm', tag: 'Fun', order: 2 },
+                    { id: 'ht8', text: 'Snowboarding day trip', priority: 'cold', tag: 'Fun', order: 0 },
+                    { id: 'ht9', text: 'Basketball game', priority: 'cold', tag: 'Fun', order: 1 },
+                    { id: 'ht10', text: 'Crampon hike', priority: 'cold', tag: 'Fun', order: 2 },
+                    { id: 'ht11', text: 'Museum visit', priority: 'cold', tag: 'Fun', completedCycle: getSeasonCycleKey('cold', now), order: 3 },
+                    { id: 'ht12', text: 'Take an intro archery clinic', priority: 'long', tag: 'To Learn', order: 0 },
+                    { id: 'ht13', text: 'Banff & Jasper family trip', priority: 'long', tag: 'Fun', order: 1 }
                 ],
                 repairs: [
                     { id: 'hr1', title: 'Re-grout master bath shower tile', status: 'Upcoming', category: 'Plumbing', cost: 180, type: 'DIY', notes: 'Get waterproof grout and silicone', order: 0 },
                     { id: 'hr2', title: 'Service Central AC Condenser', status: 'In Progress', category: 'HVAC', cost: 350, type: 'Contractor / Pro', notes: 'Scheduled for Tuesday 10am', order: 0 },
-                    { id: 'hr3', title: 'Replace kitchen disposal unit', status: 'Complete', category: 'Appliances', cost: 220, type: 'DIY', completedDate: today, notes: 'Installed InSinkErator Badger 5', order: 0 }
+                    { id: 'hr3', title: 'Replace kitchen disposal unit', status: 'Complete', category: 'Appliances', cost: 220, type: 'DIY', completedDate: today, notes: 'Installed new basket strainer', order: 0 }
                 ],
                 maintenance: [
                     { id: 'hm1', name: 'Clean & Flush Gutters / Downspouts', months: [4, 10], manualStatus: 'Auto', category: 'Exterior / Roof', lastDone: '2026-04-18', notes: 'Check rear corner elbow for blockages', order: 0 },
@@ -732,8 +707,7 @@
                 ],
                 maintenanceLogs: [
                     { id: 'log1', taskId: 'hm4', taskName: 'Test Smoke & CO Detectors', category: 'Safety', completedDate: today, notes: 'Tested all floors' },
-                    { id: 'log2', taskId: 'hm2', taskName: 'Replace Furnace Filters (16x25x1)', category: 'HVAC', completedDate: '2026-10-10', notes: 'Installed MERV 11' },
-                    { id: 'log3', taskId: 'hm1', taskName: 'Clean & Flush Gutters / Downspouts', category: 'Exterior / Roof', completedDate: '2026-04-18', notes: 'Spring cleaning complete' }
+                    { id: 'log2', taskId: 'hm2', taskName: 'Replace Furnace Filters (16x25x1)', category: 'HVAC', completedDate: '2026-10-10', notes: 'Installed MERV 11' }
                 ]
             });
 
@@ -748,9 +722,7 @@
             state.currentPasscode = code;
             state.activeSection = activeSec;
 
-            try {
-                localStorage.setItem('juggler_workspace', code);
-            } catch (e) {}
+            try { localStorage.setItem('juggler_workspace', code); } catch (e) {}
 
             document.getElementById('workspaceTitle').innerText = 'Workspace: ' + code;
             document.getElementById('loginScreen').classList.add('hidden');
@@ -758,7 +730,6 @@
             document.getElementById('appScreen').classList.add('flex');
 
             window.switchSection(state.activeSection);
-
             if (unsubscribeSnapshot) unsubscribeSnapshot();
 
             if (code.toLowerCase() === 'example') {
@@ -766,8 +737,7 @@
             } else {
                 unsubscribeSnapshot = onSnapshot(doc(db, "home_workspaces", code), (docSnap) => {
                     if (docSnap.metadata && docSnap.metadata.hasPendingWrites) return;
-                    const normalized = normalizeWorkspaceData(docSnap.exists() ? docSnap.data() : {});
-                    applyNormalizedDataToState(normalized);
+                    applyNormalizedDataToState(normalizeWorkspaceData(docSnap.exists() ? docSnap.data() : {}));
                     smartInitMobileTabs();
                     refreshActiveView();
                 }, (err) => {
@@ -783,7 +753,6 @@
             const orig = btn.innerHTML;
             btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Loading...';
             btn.disabled = true;
-
             const code = document.getElementById('passcodeInput').value.trim();
             try {
                 await signInAnonymously(auth);
@@ -798,15 +767,10 @@
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
-            if (unsubscribeSnapshot) {
-                unsubscribeSnapshot();
-                unsubscribeSnapshot = null;
-            }
+            if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
             clearPendingTagClick();
             state = createInitialState();
-            try {
-                localStorage.removeItem('juggler_workspace');
-            } catch (e) {}
+            try { localStorage.removeItem('juggler_workspace'); } catch (e) {}
             document.getElementById('gearDropdown').classList.add('hidden');
             document.getElementById('appScreen').classList.add('hidden');
             document.getElementById('appScreen').classList.remove('flex');
@@ -821,16 +785,7 @@
 
         window.exportData = function() {
             document.getElementById('gearDropdown').classList.add('hidden');
-            const dataStr = JSON.stringify({
-                todos: state.todos,
-                repairs: state.repairs,
-                maintenance: state.maintenance,
-                maintenanceLogs: state.maintenanceLogs,
-                todoTags: state.todoTags,
-                hiddenTodoTags: state.hiddenTodoTags,
-                tagColorIndices: state.tagColorIndices
-            }, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(extractPersistedData(), null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -848,9 +803,7 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    const normalized = normalizeWorkspaceData(parsed);
-                    applyNormalizedDataToState(normalized);
+                    applyNormalizedDataToState(normalizeWorkspaceData(JSON.parse(e.target.result)));
                     saveDataToFirebase();
                     refreshActiveView();
                     document.getElementById('importFile').value = '';
@@ -878,17 +831,14 @@
             const activeClass = 'px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20 transition-all text-center';
 
             ['todos', 'repairs', 'maintenance'].forEach(id => {
-                const sec = document.getElementById(`section-${id}`);
-                if (sec) sec.classList.add('hidden');
+                document.getElementById(`section-${id}`)?.classList.add('hidden');
                 const navBtn = document.getElementById(`nav${id.charAt(0).toUpperCase() + id.slice(1)}`);
                 if (navBtn) navBtn.className = inactiveClass;
             });
 
-            const activeSec = document.getElementById(`section-${sectionId}`);
-            if (activeSec) activeSec.classList.remove('hidden');
+            document.getElementById(`section-${sectionId}`)?.classList.remove('hidden');
             const activeNav = document.getElementById(`nav${sectionId.charAt(0).toUpperCase() + sectionId.slice(1)}`);
             if (activeNav) activeNav.className = activeClass;
-
             refreshActiveView();
         };
 
@@ -898,17 +848,19 @@
 
             const unarchived = state.todos.filter(t => !t.isArchived);
             if (unarchived.length > 0) {
-                const firstWithItems = TODO_COLUMN_ORDER.find(c => unarchived.some(t => t.priority === c));
-                if (firstWithItems) {
-                    state.mobileTodoTab = firstWithItems;
+                const firstTab = TODO_TAB_ORDER.find(tab => tab === 'seasonal'
+                    ? unarchived.some(t => isSeasonalPriority(t.priority))
+                    : unarchived.some(t => t.priority === tab)
+                );
+                if (firstTab) {
+                    state.mobileTodoTab = firstTab;
                     if (isMobileViewport()) {
                         const prioSelect = document.getElementById('newTodoPriority');
-                        if (prioSelect) prioSelect.value = firstWithItems;
+                        if (prioSelect) prioSelect.value = firstTab === 'seasonal' ? getCurrentSeason() : firstTab;
                     }
                 }
             }
-            const hasDueMaint = state.maintenance.some(m => evaluateMaintSchedule(m).status === 'Due');
-            state.mobileMaintTab = hasDueMaint ? 'Due' : 'Registry';
+            state.mobileMaintTab = state.maintenance.some(m => evaluateMaintSchedule(m).status === 'Due') ? 'Due' : 'Registry';
         }
 
         window.openModal = function(modalId, itemId = null) {
@@ -917,11 +869,9 @@
 
             if (modalId === 'repairModal') {
                 const r = itemId ? state.repairs.find(x => x.id === itemId) : null;
-                const isEdit = Boolean(r);
-                document.getElementById('repairModalTitle').innerText = isEdit ? 'Edit Repair' : 'Add Repair Project';
-                document.getElementById('btnDeleteRepair').classList.toggle('hidden', !isEdit);
-
-                if (isEdit) {
+                document.getElementById('repairModalTitle').innerText = r ? 'Edit Repair' : 'Add Repair Project';
+                document.getElementById('btnDeleteRepair').classList.toggle('hidden', !r);
+                if (r) {
                     document.getElementById('repairId').value = r.id;
                     document.getElementById('repairTitle').value = r.title;
                     document.getElementById('repairStatus').value = r.status;
@@ -938,11 +888,9 @@
                 }
             } else if (modalId === 'maintModal') {
                 const m = itemId ? state.maintenance.find(x => x.id === itemId) : null;
-                const isEdit = Boolean(m);
-                document.getElementById('maintModalTitle').innerText = isEdit ? 'Edit Recurring Task' : 'New Recurring Maintenance';
-                document.getElementById('btnDeleteMaint').classList.toggle('hidden', !isEdit);
-
-                if (isEdit) {
+                document.getElementById('maintModalTitle').innerText = m ? 'Edit Recurring Task' : 'New Recurring Maintenance';
+                document.getElementById('btnDeleteMaint').classList.toggle('hidden', !m);
+                if (m) {
                     document.getElementById('maintId').value = m.id;
                     document.getElementById('maintName').value = m.name;
                     document.getElementById('maintCategory').value = m.category || '';
@@ -961,10 +909,7 @@
 
         window.closeModals = function() {
             document.getElementById('modalOverlay').classList.add('hidden');
-            ['repairModal', 'maintModal', 'maintLogModal'].forEach(id => {
-                const m = document.getElementById(id);
-                if (m) m.classList.add('hidden');
-            });
+            ['repairModal', 'maintModal', 'maintLogModal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
         };
 
         function deleteEntity(collection, id) {
@@ -976,14 +921,11 @@
         }
 
         function calculateDragDropTarget(container, mouseY, itemSelector) {
-            const draggableElements = [...container.querySelectorAll(`${itemSelector}:not(.dragging)`)];
-            return draggableElements.reduce((closest, child) => {
+            const els = [...container.querySelectorAll(`${itemSelector}:not(.dragging)`)];
+            return els.reduce((closest, child) => {
                 const box = child.getBoundingClientRect();
                 const offset = mouseY - box.top - box.height / 2;
-                if (offset < 0 && offset > closest.offset) {
-                    return { offset, element: child };
-                }
-                return closest;
+                return (offset < 0 && offset > closest.offset) ? { offset, element: child } : closest;
             }, { offset: Number.NEGATIVE_INFINITY }).element;
         }
 
@@ -999,14 +941,11 @@
             activeDragContext = null;
         };
 
-        window.handleDragOver = function(e) {
-            e.preventDefault();
-        };
+        window.handleDragOver = (e) => e.preventDefault();
 
         function processGenericDrop({ event, expectedDragType, columnSelector, targetKey, collectionName, cardSelector, statusAttr = 'status', onUpdate = null }) {
             event.preventDefault();
             if (!activeDragContext || activeDragContext.type !== expectedDragType) return;
-
             const column = event.target.closest(columnSelector);
             if (!column) return;
 
@@ -1015,12 +954,19 @@
             const item = state[collectionName].find(x => String(x.id) === activeDragContext.id);
             if (!item) return;
 
+            const prevValue = item[statusAttr];
             item[statusAttr] = newTargetValue;
-            if (onUpdate) onUpdate(item, newTargetValue);
+            if (onUpdate) onUpdate(item, newTargetValue, prevValue);
 
             const columnItems = state[collectionName]
                 .filter(x => x[statusAttr] === newTargetValue && !x.isArchived && String(x.id) !== activeDragContext.id)
-                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+                .sort((a, b) => {
+                    if (collectionName === 'todos' && isSeasonalPriority(newTargetValue)) {
+                        const diff = Number(isTodoDoneForSeason(a)) - Number(isTodoDoneForSeason(b));
+                        if (diff !== 0) return diff;
+                    }
+                    return (a.order ?? 0) - (b.order ?? 0);
+                });
 
             if (afterElement) {
                 const insertIndex = columnItems.findIndex(x => String(x.id) === String(afterElement.dataset.id));
@@ -1031,7 +977,6 @@
             }
 
             columnItems.forEach((x, idx) => { x.order = idx; });
-
             activeDragContext = null;
             saveDataToFirebase();
             refreshActiveView();
@@ -1040,11 +985,7 @@
         function attachHorizontalSwipe(boardId, orderArray, getCurrentTab, setTabFn) {
             const board = document.getElementById(boardId);
             if (!board) return;
-
-            let startX = 0;
-            let startY = 0;
-            let startTime = 0;
-            let ignoreSwipe = false;
+            let startX = 0, startY = 0, startTime = 0, ignoreSwipe = false;
 
             board.addEventListener('touchstart', (e) => {
                 if (!isMobileViewport() || e.touches.length !== 1 || e.target.closest('input, select, textarea, .global-tag-bar')) {
@@ -1062,7 +1003,6 @@
                 const dx = e.changedTouches[0].clientX - startX;
                 const dy = e.changedTouches[0].clientY - startY;
                 const dt = Date.now() - startTime;
-
                 if (dt < 500 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) {
                     const currIdx = orderArray.indexOf(getCurrentTab());
                     if (dx < 0 && currIdx < orderArray.length - 1) setTabFn(orderArray[currIdx + 1]);
@@ -1072,25 +1012,21 @@
         }
 
         // =========================================================================
-        // 5. MODULE 1: TO-DOS & UNIVERSAL TAGS
+        // 5. MODULE 1: TO-DOS, SEASONAL LISTS & UNIVERSAL TAGS
         // =========================================================================
         function getTodoTagMap() {
             const map = new Map();
             state.todoTags.forEach(raw => {
                 const clean = String(raw || '').trim();
-                if (!clean) return;
                 const key = clean.toLowerCase();
-                if (!map.has(key)) map.set(key, { key, label: clean, count: 0 });
+                if (clean && !map.has(key)) map.set(key, { key, label: clean, count: 0 });
             });
 
             let untaggedCount = 0;
             state.todos.forEach(t => {
                 if (t.isArchived) return;
                 const clean = String(t.tag || '').trim();
-                if (!clean) {
-                    untaggedCount++;
-                    return;
-                }
+                if (!clean) { untaggedCount++; return; }
                 const key = clean.toLowerCase();
                 if (!map.has(key)) map.set(key, { key, label: clean, count: 1 });
                 else map.get(key).count++;
@@ -1101,37 +1037,52 @@
 
         function isTodoTagHidden(tagRaw) {
             const clean = String(tagRaw || '').trim();
-            const key = clean ? clean.toLowerCase() : UNTAGGED_KEY;
-            return state.hiddenTodoTags.includes(key);
+            return state.hiddenTodoTags.includes(clean ? clean.toLowerCase() : UNTAGGED_KEY);
         }
 
         function ensureTodoTagRegisteredAndVisible(tagRaw) {
             const clean = String(tagRaw || '').trim();
             const key = clean ? clean.toLowerCase() : UNTAGGED_KEY;
-
             if (clean) {
                 allocateTagColorIndex(clean, state.tagColorIndices);
-                const exists = state.todoTags.some(t => t.trim().toLowerCase() === key);
-                if (!exists) state.todoTags.push(clean);
+                if (!state.todoTags.some(t => t.trim().toLowerCase() === key)) state.todoTags.push(clean);
             }
             state.hiddenTodoTags = state.hiddenTodoTags.filter(h => h !== key);
         }
 
-        window.setMobileTodoTab = function(colId) {
-            if (!TODO_COLUMN_ORDER.includes(colId)) return;
-            state.mobileTodoTab = colId;
+        window.toggleSeasonGroup = function(seasonId) {
+            if (!isSeasonalPriority(seasonId)) return;
+            state.seasonExpanded[seasonId] = !state.seasonExpanded[seasonId];
+            window.renderTodos();
+        };
+
+        window.setMobileTodoTab = function(tabId) {
+            if (!TODO_TAB_ORDER.includes(tabId)) return;
+            state.mobileTodoTab = tabId;
             state.expandedMobileTodoId = null;
             const prioSelect = document.getElementById('newTodoPriority');
-            if (prioSelect) prioSelect.value = colId;
+            if (prioSelect) {
+                if (tabId === 'seasonal') {
+                    if (!isSeasonalPriority(prioSelect.value)) prioSelect.value = getCurrentSeason();
+                } else {
+                    prioSelect.value = tabId;
+                }
+            }
             window.refreshTagDatalist();
             window.renderTodos();
         };
 
         window.handlePrioritySelectChange = function(val) {
             window.refreshTagDatalist();
-            if (isMobileViewport() && TODO_COLUMN_ORDER.includes(val) && state.mobileTodoTab !== val) {
-                state.mobileTodoTab = val;
-                state.expandedMobileTodoId = null;
+            if (isSeasonalPriority(val)) state.seasonExpanded[val] = true;
+            if (isMobileViewport()) {
+                const targetTab = isSeasonalPriority(val) ? 'seasonal' : val;
+                if (TODO_TAB_ORDER.includes(targetTab)) {
+                    state.mobileTodoTab = targetTab;
+                    state.expandedMobileTodoId = null;
+                    window.renderTodos();
+                }
+            } else if (isSeasonalPriority(val)) {
                 window.renderTodos();
             }
         };
@@ -1139,18 +1090,14 @@
         window.refreshTagDatalist = function() {
             const datalist = document.getElementById('todoTagSuggestions');
             if (!datalist) return;
-            const { tags } = getTodoTagMap();
-            datalist.innerHTML = tags.map(t => `<option value="${escapeHTML(t.label)}">`).join('');
+            datalist.innerHTML = getTodoTagMap().tags.map(t => `<option value="${escapeHTML(t.label)}">`).join('');
         };
 
         // Tag Filter / Inline Rename / Delete
         window.handleTodoTagPillClick = function(tagLabel, event) {
             if (event) event.stopPropagation();
             const clean = String(tagLabel || '').trim();
-            if (!clean || clean === UNTAGGED_KEY) {
-                window.toggleTodoTag(UNTAGGED_KEY);
-                return;
-            }
+            if (!clean || clean === UNTAGGED_KEY) { window.toggleTodoTag(UNTAGGED_KEY); return; }
             const key = clean.toLowerCase();
 
             if (pendingTagPillClick && pendingTagPillClick.key === key) {
@@ -1158,28 +1105,20 @@
                 window.startEditingTodoTag(clean);
                 return;
             }
-
             if (pendingTagPillClick) {
                 const prevLabel = pendingTagPillClick.label;
                 clearPendingTagClick();
                 window.toggleTodoTag(prevLabel);
             }
-
             pendingTagPillClick = {
                 key,
                 label: clean,
-                timer: setTimeout(() => {
-                    pendingTagPillClick = null;
-                    window.toggleTodoTag(clean);
-                }, 230)
+                timer: setTimeout(() => { pendingTagPillClick = null; window.toggleTodoTag(clean); }, 230)
             };
         };
 
         window.handleTodoTagPillDblClick = function(tagLabel, event) {
-            if (event) {
-                event.preventDefault();
-                event.stopPropagation();
-            }
+            if (event) { event.preventDefault(); event.stopPropagation(); }
             const clean = String(tagLabel || '').trim();
             if (!clean || clean === UNTAGGED_KEY) return;
             clearPendingTagClick();
@@ -1189,18 +1128,13 @@
         window.startEditingTodoTag = function(tagLabel) {
             const clean = String(tagLabel || '').trim();
             if (!clean || clean === UNTAGGED_KEY || state.editingTodoTag === clean) return;
-
             clearPendingTagClick();
             state.isAddingTodoTag = false;
             state.editingTodoTag = clean;
             window.renderTodos();
-
             setTimeout(() => {
                 const inp = document.getElementById('inlineEditTodoTagInput');
-                if (inp) {
-                    inp.focus();
-                    inp.select();
-                }
+                if (inp) { inp.focus(); inp.select(); }
             }, 20);
         };
 
@@ -1227,25 +1161,19 @@
             } else {
                 let replaced = false;
                 state.todoTags = currentOrderedLabels.map(lbl => {
-                    if (lbl.toLowerCase() === oldKey) {
-                        replaced = true;
-                        return newLabel;
-                    }
+                    if (lbl.toLowerCase() === oldKey) { replaced = true; return newLabel; }
                     return lbl;
                 });
                 if (!replaced) state.todoTags.push(newLabel);
             }
 
-            state.todos.forEach(t => {
-                if (t.tag.trim().toLowerCase() === oldKey) t.tag = newLabel;
-            });
+            state.todos.forEach(t => { if (t.tag.trim().toLowerCase() === oldKey) t.tag = newLabel; });
 
             if (oldKey !== newKey) {
                 if (!targetAlreadyExists && typeof state.tagColorIndices[oldKey] === 'number') {
                     state.tagColorIndices[newKey] = state.tagColorIndices[oldKey];
                 }
                 delete state.tagColorIndices[oldKey];
-
                 const wasHidden = state.hiddenTodoTags.includes(oldKey);
                 state.hiddenTodoTags = state.hiddenTodoTags.filter(h => h !== oldKey);
                 if (wasHidden && !targetAlreadyExists && !state.hiddenTodoTags.includes(newKey)) {
@@ -1261,25 +1189,17 @@
             if (e) e.preventDefault();
             const oldLabel = state.editingTodoTag;
             if (!oldLabel) return;
-
             const inp = document.getElementById('inlineEditTodoTagInput');
             const newVal = inp ? inp.value.trim() : '';
             state.editingTodoTag = null;
-
             if (newVal && newVal !== oldLabel) applyRenameTodoTag(oldLabel, newVal);
             window.renderTodos();
         };
 
-        window.handleEditTodoTagBlur = function() {
-            if (!state.editingTodoTag) return;
-            window.submitEditTodoTag(null);
-        };
+        window.handleEditTodoTagBlur = () => { if (state.editingTodoTag) window.submitEditTodoTag(null); };
 
         window.deleteEditingTodoTag = function(event) {
-            if (event) {
-                event.preventDefault();
-                event.stopPropagation();
-            }
+            if (event) { event.preventDefault(); event.stopPropagation(); }
             const targetLabel = state.editingTodoTag;
             if (!targetLabel) return;
             const key = targetLabel.trim().toLowerCase();
@@ -1289,33 +1209,26 @@
             state.hiddenTodoTags = state.hiddenTodoTags.filter(h => h !== key);
             delete state.tagColorIndices[key];
 
-            let clearedActiveCount = 0;
+            let clearedCount = 0;
             state.todos.forEach(t => {
                 if (t.tag.trim().toLowerCase() === key) {
-                    if (!t.isArchived) clearedActiveCount++;
+                    if (!t.isArchived) clearedCount++;
                     t.tag = '';
                 }
             });
-
-            if (clearedActiveCount > 0) ensureTodoTagRegisteredAndVisible('');
+            if (clearedCount > 0) ensureTodoTagRegisteredAndVisible('');
 
             saveDataToFirebase();
             window.renderTodos();
-            window.showToast(
-                clearedActiveCount > 0
-                    ? `Deleted "${targetLabel}" (untagged ${clearedActiveCount} task${clearedActiveCount > 1 ? 's' : ''})`
-                    : `Deleted tag "${targetLabel}"`
-            );
+            window.showToast(clearedCount > 0 ? `Deleted "${targetLabel}" (untagged ${clearedCount} task${clearedCount > 1 ? 's' : ''})` : `Deleted tag "${targetLabel}"`);
         };
 
         window.toggleTodoTag = function(tagKeyOrLabel) {
             const key = String(tagKeyOrLabel || '').trim().toLowerCase();
             if (!key) return;
-            if (state.hiddenTodoTags.includes(key)) {
-                state.hiddenTodoTags = state.hiddenTodoTags.filter(h => h !== key);
-            } else {
-                state.hiddenTodoTags.push(key);
-            }
+            state.hiddenTodoTags = state.hiddenTodoTags.includes(key)
+                ? state.hiddenTodoTags.filter(h => h !== key)
+                : [...state.hiddenTodoTags, key];
             saveDataToFirebase();
             window.renderTodos();
         };
@@ -1323,9 +1236,7 @@
         window.toggleAllTodoTags = function(hideAll) {
             if (hideAll) {
                 const { tags, untaggedCount } = getTodoTagMap();
-                const allKeys = tags.map(t => t.key);
-                if (untaggedCount > 0) allKeys.push(UNTAGGED_KEY);
-                state.hiddenTodoTags = allKeys;
+                state.hiddenTodoTags = [...tags.map(t => t.key), ...(untaggedCount > 0 ? [UNTAGGED_KEY] : [])];
             } else {
                 state.hiddenTodoTags = [];
             }
@@ -1338,10 +1249,7 @@
             state.editingTodoTag = null;
             state.isAddingTodoTag = true;
             window.renderTodos();
-            setTimeout(() => {
-                const inp = document.getElementById('inlineTodoTagInput');
-                if (inp) inp.focus();
-            }, 20);
+            setTimeout(() => document.getElementById('inlineTodoTagInput')?.focus(), 20);
         };
 
         window.cancelNewTodoTag = function() {
@@ -1353,8 +1261,7 @@
         window.submitNewTodoTag = function(e) {
             if (e) e.preventDefault();
             if (!state.isAddingTodoTag) return;
-            const inp = document.getElementById('inlineTodoTagInput');
-            const val = inp ? inp.value.trim() : '';
+            const val = (document.getElementById('inlineTodoTagInput')?.value || '').trim();
             state.isAddingTodoTag = false;
             if (val) {
                 ensureTodoTagRegisteredAndVisible(val);
@@ -1363,10 +1270,7 @@
             window.renderTodos();
         };
 
-        window.handleNewTodoTagBlur = function() {
-            if (!state.isAddingTodoTag) return;
-            window.submitNewTodoTag(null);
-        };
+        window.handleNewTodoTagBlur = () => { if (state.isAddingTodoTag) window.submitNewTodoTag(null); };
 
         // Tag Drag-and-Drop
         window.handleTagDragStart = function(e, tagLabel) {
@@ -1393,23 +1297,18 @@
         };
 
         window.handleTodoCardDragLeave = function(e) {
-            if (!e.currentTarget.contains(e.relatedTarget)) {
-                e.currentTarget.classList.remove('tag-drop-target');
-            }
+            if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('tag-drop-target');
         };
 
         window.handleTodoCardDrop = function(e, todoId) {
             e.currentTarget.classList.remove('tag-drop-target');
             if (!activeDragContext || activeDragContext.type !== 'tag') return;
-
             e.preventDefault();
             e.stopPropagation();
             const item = state.todos.find(t => String(t.id) === String(todoId));
             if (!item) return;
-
             item.tag = activeDragContext.tag === UNTAGGED_KEY ? '' : activeDragContext.tag;
             ensureTodoTagRegisteredAndVisible(item.tag);
-
             activeDragContext = null;
             saveDataToFirebase();
             window.renderTodos();
@@ -1421,16 +1320,14 @@
             e.stopPropagation();
             const item = state.todos.find(t => String(t.id) === activeDragContext.id);
             if (!item) return;
-
             item.tag = tagLabel === UNTAGGED_KEY ? '' : tagLabel;
             ensureTodoTagRegisteredAndVisible(item.tag);
-
             activeDragContext = null;
             saveDataToFirebase();
             window.renderTodos();
         };
 
-        // To-Do CRUD & Inline/Mobile Editing
+        // To-Do CRUD, Seasonal Checkoff & Promotion
         document.getElementById('formTodo').addEventListener('submit', (e) => {
             e.preventDefault();
             const textInput = document.getElementById('newTodoText');
@@ -1439,7 +1336,6 @@
 
             const prio = priorityInput.value;
             const tagVal = tagInput.value.trim();
-
             ensureTodoTagRegisteredAndVisible(tagVal);
 
             state.todos.push({
@@ -1447,13 +1343,15 @@
                 text: textInput.value.trim(),
                 priority: prio,
                 tag: tagVal,
+                completedCycle: '',
                 isCompleted: false,
                 isWaiting: false,
                 isArchived: false,
                 order: state.todos.filter(t => t.priority === prio && !t.isArchived).length
             });
 
-            if (isMobileViewport()) state.mobileTodoTab = prio;
+            if (isSeasonalPriority(prio)) state.seasonExpanded[prio] = true;
+            if (isMobileViewport()) state.mobileTodoTab = isSeasonalPriority(prio) ? 'seasonal' : prio;
 
             textInput.value = '';
             tagInput.value = '';
@@ -1464,17 +1362,52 @@
         window.toggleTodoCycle = function(id) {
             const todo = state.todos.find(t => t.id === id);
             if (!todo) return;
-            if (!todo.isWaiting && !todo.isCompleted) {
-                todo.isWaiting = true;
-            } else if (todo.isWaiting) {
+
+            if (isSeasonalPriority(todo.priority)) {
+                const cycleKey = getSeasonCycleKey(todo.priority);
+                const nowDone = todo.completedCycle !== cycleKey;
+                todo.completedCycle = nowDone ? cycleKey : '';
                 todo.isWaiting = false;
-                todo.isCompleted = true;
-            } else {
                 todo.isCompleted = false;
-                todo.isWaiting = false;
+                if (nowDone) {
+                    const resetMonth = todo.priority === 'warm' ? 'April' : 'November';
+                    window.showToast(`Marked done for this season (resets ${resetMonth})`);
+                }
+            } else {
+                if (!todo.isWaiting && !todo.isCompleted) {
+                    todo.isWaiting = true;
+                } else if (todo.isWaiting) {
+                    todo.isWaiting = false;
+                    todo.isCompleted = true;
+                } else {
+                    todo.isCompleted = false;
+                    todo.isWaiting = false;
+                }
             }
             saveDataToFirebase();
             window.renderTodos();
+        };
+
+        window.copySeasonalToHigh = function(id, event) {
+            if (event) event.stopPropagation();
+            const src = state.todos.find(t => String(t.id) === String(id));
+            if (!src) return;
+            state.todos.push({
+                id: 'htodo_' + Date.now(),
+                text: src.text,
+                priority: 'high',
+                tag: src.tag,
+                completedCycle: '',
+                isCompleted: false,
+                isWaiting: false,
+                isArchived: false,
+                order: state.todos.filter(t => t.priority === 'high' && !t.isArchived).length
+            });
+            ensureTodoTagRegisteredAndVisible(src.tag);
+            if (state.expandedMobileTodoId === id) state.expandedMobileTodoId = null;
+            saveDataToFirebase();
+            window.renderTodos();
+            window.showToast(`Copied "${src.text}" to High Priority`);
         };
 
         window.clearTodoTag = function(todoId, event) {
@@ -1489,7 +1422,7 @@
 
         window.archiveTodo = function(id) {
             const todo = state.todos.find(t => t.id === id);
-            if (!todo) return;
+            if (!todo || isSeasonalPriority(todo.priority)) return;
             todo.isArchived = true;
             if (state.expandedMobileTodoId === id) state.expandedMobileTodoId = null;
             saveDataToFirebase();
@@ -1514,40 +1447,47 @@
             window.showToast(`Deleted ${count} archived task${count > 1 ? 's' : ''}`);
         };
 
-        window.deleteTodo = function(id) {
-            deleteEntity('todos', id);
-        };
+        window.deleteTodo = (id) => deleteEntity('todos', id);
+
+        function applyPriorityTransition(item, newPrio, prevPrio) {
+            ensureTodoTagRegisteredAndVisible(item.tag);
+            if (isSeasonalPriority(newPrio)) {
+                state.seasonExpanded[newPrio] = true;
+                if (item.isCompleted || (isSeasonalPriority(prevPrio) && item.completedCycle === getSeasonCycleKey(prevPrio))) {
+                    item.completedCycle = getSeasonCycleKey(newPrio);
+                } else if (prevPrio !== newPrio) {
+                    item.completedCycle = '';
+                }
+                item.isCompleted = false;
+                item.isWaiting = false;
+            } else {
+                item.completedCycle = '';
+            }
+        }
 
         window.dropTodoItem = function(e) {
             processGenericDrop({
                 event: e,
                 expectedDragType: 'todo',
-                columnSelector: '.todo-column',
+                columnSelector: '.todo-dropzone',
                 targetKey: 'priority',
                 collectionName: 'todos',
                 cardSelector: '.todo-card',
                 statusAttr: 'priority',
-                onUpdate: (item) => ensureTodoTagRegisteredAndVisible(item.tag)
+                onUpdate: applyPriorityTransition
             });
         };
 
         window.editTodoInline = function(e, id) {
-            if (e && (e.target.closest('button') || e.target.closest('.todo-tag-badge') || e.target.closest('.mobile-todo-drawer'))) return;
-
-            if (isMobileViewport()) {
-                window.toggleMobileTodoDrawer(id, e);
-                return;
-            }
+            if (e && e.target.closest('button, .todo-tag-badge, .mobile-todo-drawer')) return;
+            if (isMobileViewport()) { window.toggleMobileTodoDrawer(id, e); return; }
 
             const card = document.getElementById('htodo_' + id);
             const todo = state.todos.find(t => String(t.id) === String(id));
-            if (!card || !todo) return;
-
-            const span = card.querySelector('.todo-text-span');
-            if (!span) return;
+            const span = card?.querySelector('.todo-text-span');
+            if (!card || !todo || !span) return;
 
             card.setAttribute('draggable', 'false');
-
             const input = document.createElement('input');
             input.type = 'text';
             input.value = todo.text;
@@ -1561,7 +1501,6 @@
             const finishEdit = (shouldSave) => {
                 if (finished) return;
                 finished = true;
-
                 if (shouldSave) {
                     const trimmed = input.value.trim();
                     if (trimmed && trimmed !== todo.text) {
@@ -1569,7 +1508,6 @@
                         saveDataToFirebase();
                     }
                 }
-
                 span.textContent = todo.text;
                 span.title = todo.text;
                 if (input.parentNode) input.replaceWith(span);
@@ -1600,90 +1538,66 @@
         function syncPendingMobileText(todoId) {
             const inp = document.getElementById('mobileEditInput_' + todoId);
             const todo = state.todos.find(t => String(t.id) === String(todoId));
-            if (!inp || !todo) return false;
-            const trimmed = inp.value.trim();
-            if (trimmed && trimmed !== todo.text) {
+            const trimmed = inp ? inp.value.trim() : '';
+            if (todo && trimmed && trimmed !== todo.text) {
                 todo.text = trimmed;
                 return true;
             }
             return false;
         }
 
+        function mutateMobileTodo(todoId, mutator, closeDrawer = false) {
+            const todo = state.todos.find(t => String(t.id) === String(todoId));
+            if (!todo) return;
+            syncPendingMobileText(todoId);
+            mutator(todo);
+            if (closeDrawer) state.expandedMobileTodoId = null;
+            saveDataToFirebase();
+            window.renderTodos();
+        }
+
         window.toggleMobileTodoDrawer = function(todoId, event) {
             if (event) event.stopPropagation();
-            if (state.expandedMobileTodoId && state.expandedMobileTodoId !== todoId) {
-                if (syncPendingMobileText(state.expandedMobileTodoId)) saveDataToFirebase();
-            }
-            if (state.expandedMobileTodoId === todoId) {
-                if (syncPendingMobileText(todoId)) saveDataToFirebase();
-                state.expandedMobileTodoId = null;
-            } else {
-                state.expandedMobileTodoId = todoId;
-            }
+            if (state.expandedMobileTodoId && syncPendingMobileText(state.expandedMobileTodoId)) saveDataToFirebase();
+            state.expandedMobileTodoId = state.expandedMobileTodoId === todoId ? null : todoId;
             window.renderTodos();
         };
 
         window.saveMobileTodoDrawer = function(e, todoId) {
             if (e) e.preventDefault();
-            syncPendingMobileText(todoId);
-            state.expandedMobileTodoId = null;
-            saveDataToFirebase();
-            window.renderTodos();
+            mutateMobileTodo(todoId, () => {}, true);
         };
 
         window.moveTodoColumnMobile = function(todoId, newColId) {
-            const todo = state.todos.find(t => String(t.id) === String(todoId));
-            if (!todo || !TODO_COLUMN_ORDER.includes(newColId)) return;
-
-            syncPendingMobileText(todoId);
-            if (todo.priority === newColId) return;
-
-            todo.priority = newColId;
-            todo.order = state.todos.filter(t => t.priority === newColId && !t.isArchived && String(t.id) !== String(todoId)).length;
-            ensureTodoTagRegisteredAndVisible(todo.tag);
-
-            state.expandedMobileTodoId = null;
-            saveDataToFirebase();
-            window.renderTodos();
-
-            const colNames = { high: 'High Priority', med: 'Medium Priority', low: 'Low Priority', long: 'Long-Term' };
-            window.showToast(`Moved to ${colNames[newColId]}`);
+            if (!TODO_PRIORITIES.includes(newColId)) return;
+            const colNames = { high: 'High Priority', med: 'Medium Priority', warm: 'Warm Weather', cold: 'Cold Weather', long: 'Long-Term' };
+            mutateMobileTodo(todoId, (todo) => {
+                if (todo.priority === newColId) return;
+                const prev = todo.priority;
+                todo.priority = newColId;
+                todo.order = state.todos.filter(t => t.priority === newColId && !t.isArchived && String(t.id) !== String(todoId)).length;
+                applyPriorityTransition(todo, newColId, prev);
+                window.showToast(`Moved to ${colNames[newColId]}`);
+            }, true);
         };
 
         window.toggleTagFromMobileDrawer = function(todoId, tagLabel) {
-            const todo = state.todos.find(t => String(t.id) === String(todoId));
-            if (!todo) return;
-
-            syncPendingMobileText(todoId);
-            const currentClean = todo.tag.trim().toLowerCase();
-            const targetClean = String(tagLabel || '').trim();
-
-            if (!targetClean || currentClean === targetClean.toLowerCase()) {
-                todo.tag = '';
-                ensureTodoTagRegisteredAndVisible('');
-            } else {
-                todo.tag = targetClean;
-                ensureTodoTagRegisteredAndVisible(targetClean);
-            }
-
-            saveDataToFirebase();
-            window.renderTodos();
+            mutateMobileTodo(todoId, (todo) => {
+                const targetClean = String(tagLabel || '').trim();
+                const isSame = todo.tag.trim().toLowerCase() === targetClean.toLowerCase();
+                todo.tag = (!targetClean || isSame) ? '' : targetClean;
+                ensureTodoTagRegisteredAndVisible(todo.tag);
+            });
         };
 
         window.applyNewCustomTagMobile = function(e, todoId) {
             e.preventDefault();
-            const todo = state.todos.find(t => String(t.id) === String(todoId));
-            const inp = document.getElementById('mobileNewTagInput_' + todoId);
-            if (!todo || !inp) return;
-
-            syncPendingMobileText(todoId);
-            const newTag = inp.value.trim();
+            const newTag = (document.getElementById('mobileNewTagInput_' + todoId)?.value || '').trim();
             if (!newTag) return;
-
-            todo.tag = newTag;
-            ensureTodoTagRegisteredAndVisible(newTag);
-            saveDataToFirebase();
-            window.renderTodos();
+            mutateMobileTodo(todoId, (todo) => {
+                todo.tag = newTag;
+                ensureTodoTagRegisteredAndVisible(newTag);
+            });
         };
 
         function buildGlobalTodoTagsBarHtml() {
@@ -1694,158 +1608,112 @@
 
             tags.forEach(t => {
                 const theme = getTagColor(t.label);
-
                 if (editingKey && t.key === editingKey) {
                     pillsHtml += `
-                        <form onsubmit="window.submitEditTodoTag(event)"
-                              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-2 ${theme.border} bg-white shadow-sm">
+                        <form onsubmit="window.submitEditTodoTag(event)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-2 ${theme.border} bg-white shadow-sm">
                             <span class="w-1.5 h-1.5 rounded-full ${theme.dot} shrink-0"></span>
-                            <input id="inlineEditTodoTagInput"
-                                   type="text"
-                                   value="${escapeHTML(t.label)}"
-                                   onblur="window.handleEditTodoTagBlur()"
-                                   onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelEditTodoTag();}"
-                                   class="w-28 sm:w-24 px-1 py-0 text-base sm:text-[11px] font-bold text-gray-800 bg-transparent focus:outline-none">
-                            <button type="submit" onmousedown="event.preventDefault()" class="text-emerald-600 hover:text-emerald-800 text-xs sm:text-[10px] px-1" title="Save tag name">
-                                <i class="fa-solid fa-check"></i>
-                            </button>
-                            <button type="button" onmousedown="event.preventDefault()" onclick="window.deleteEditingTodoTag(event)" class="text-red-500 hover:text-red-700 text-xs sm:text-[10px] px-1" title="Delete tag">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                            <button type="button" onmousedown="event.preventDefault()" onclick="window.cancelEditTodoTag()" class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-0.5" title="Cancel">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </form>
-                    `;
+                            <input id="inlineEditTodoTagInput" type="text" value="${escapeHTML(t.label)}" onblur="window.handleEditTodoTagBlur()" onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelEditTodoTag();}" class="w-28 sm:w-24 px-1 py-0 text-base sm:text-[11px] font-bold text-gray-800 bg-transparent focus:outline-none">
+                            <button type="submit" onmousedown="event.preventDefault()" class="text-emerald-600 hover:text-emerald-800 text-xs sm:text-[10px] px-1" title="Save"><i class="fa-solid fa-check"></i></button>
+                            <button type="button" onmousedown="event.preventDefault()" onclick="window.deleteEditingTodoTag(event)" class="text-red-500 hover:text-red-700 text-xs sm:text-[10px] px-1" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                            <button type="button" onmousedown="event.preventDefault()" onclick="window.cancelEditTodoTag()" class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-0.5" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+                        </form>`;
                     return;
                 }
 
                 const hidden = isTodoTagHidden(t.label);
-                const pillStyle = hidden
-                    ? 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300 hover:text-gray-600'
-                    : `${theme.bg} ${theme.text} ${theme.border} shadow-sm`;
-
+                const pillStyle = hidden ? 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300 hover:text-gray-600' : `${theme.bg} ${theme.text} ${theme.border} shadow-sm`;
                 pillsHtml += `
-                    <div draggable="${canDrag ? 'true' : 'false'}"
-                         data-tag="${escapeHTML(t.label)}"
-                         ondragstart="window.handleTagDragStart(event, this.dataset.tag)"
-                         ondragend="window.handleTagDragEnd(event)"
-                         onclick="window.handleTodoTagPillClick(this.dataset.tag, event)"
-                         ondblclick="window.handleTodoTagPillDblClick(this.dataset.tag, event)"
-                         ondragover="window.handleDragOver(event)"
-                         ondrop="window.dropTodoOnGlobalTag(event, this.dataset.tag)"
+                    <div draggable="${canDrag ? 'true' : 'false'}" data-tag="${escapeHTML(t.label)}"
+                         ondragstart="window.handleTagDragStart(event, this.dataset.tag)" ondragend="window.handleTagDragEnd(event)"
+                         onclick="window.handleTodoTagPillClick(this.dataset.tag, event)" ondblclick="window.handleTodoTagPillDblClick(this.dataset.tag, event)"
+                         ondragover="window.handleDragOver(event)" ondrop="window.dropTodoOnGlobalTag(event, this.dataset.tag)"
                          class="todo-tag-pill inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
                          title="Click to filter, double-click to rename/delete, or drag onto any task">
                         <span class="w-1.5 h-1.5 rounded-full ${theme.dot} ${hidden ? 'opacity-45' : ''} shrink-0"></span>
                         <span class="${hidden ? 'line-through decoration-gray-300' : ''}">${escapeHTML(t.label)}</span>
                         <span class="text-[9px] opacity-70">${t.count}</span>
-                    </div>
-                `;
+                    </div>`;
             });
 
             if (untaggedCount > 0 && tags.length > 0) {
                 const hidden = isTodoTagHidden('');
-                const pillStyle = hidden
-                    ? 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300'
-                    : 'bg-gray-200/80 text-gray-700 border-gray-300';
+                const pillStyle = hidden ? 'bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300' : 'bg-gray-200/80 text-gray-700 border-gray-300';
                 pillsHtml += `
-                    <div draggable="${canDrag ? 'true' : 'false'}"
-                         data-tag="${UNTAGGED_KEY}"
-                         ondragstart="window.handleTagDragStart(event, this.dataset.tag)"
-                         ondragend="window.handleTagDragEnd(event)"
-                         onclick="window.toggleTodoTag(this.dataset.tag)"
-                         ondragover="window.handleDragOver(event)"
-                         ondrop="window.dropTodoOnGlobalTag(event, this.dataset.tag)"
+                    <div draggable="${canDrag ? 'true' : 'false'}" data-tag="${UNTAGGED_KEY}"
+                         ondragstart="window.handleTagDragStart(event, this.dataset.tag)" ondragend="window.handleTagDragEnd(event)"
+                         onclick="window.toggleTodoTag(this.dataset.tag)" ondragover="window.handleDragOver(event)" ondrop="window.dropTodoOnGlobalTag(event, this.dataset.tag)"
                          class="todo-tag-pill inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border cursor-pointer select-none transition-all ${pillStyle}"
-                         title="Click to toggle untagged items across all columns (or drag onto a card to clear its tag)">
+                         title="Toggle untagged items (or drag onto a card to clear its tag)">
                         <span class="${hidden ? 'line-through' : ''}">Untagged</span>
                         <span class="text-[9px] opacity-70">${untaggedCount}</span>
-                    </div>
-                `;
+                    </div>`;
             }
 
             const totalToggleGroups = tags.length + (untaggedCount > 0 && tags.length > 0 ? 1 : 0);
             const anyVisible = tags.some(t => !isTodoTagHidden(t.label)) || (untaggedCount > 0 && !isTodoTagHidden(''));
-
             const controlsHtml = state.isAddingTodoTag
-                ? `
-                    <form onsubmit="window.submitNewTodoTag(event)" class="inline-flex items-center gap-1">
+                ? `<form onsubmit="window.submitNewTodoTag(event)" class="inline-flex items-center gap-1">
                         <input id="inlineTodoTagInput" type="text" placeholder="New tag..." onblur="window.handleNewTodoTagBlur()" onkeydown="if(event.key==='Escape'){event.preventDefault();window.cancelNewTodoTag();}" class="w-28 sm:w-24 px-2.5 py-0.5 text-base sm:text-[10px] font-semibold bg-white border border-emerald-400 rounded-full focus:outline-none focus:ring-1 focus:ring-emerald-500">
-                        <button type="submit" onmousedown="event.preventDefault()" class="text-emerald-600 hover:text-emerald-800 text-xs sm:text-[10px] px-1.5 py-0.5" title="Save Tag"><i class="fa-solid fa-check"></i></button>
-                        <button type="button" onmousedown="event.preventDefault()" onclick="window.cancelNewTodoTag()" class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-1 py-0.5" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
-                    </form>
-                `
-                : `
-                    <button type="button" onclick="window.showNewTodoTagInput()" class="text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border border-dashed border-emerald-400 text-emerald-700 hover:bg-emerald-50 transition-colors" title="Create a new toggleable tag">
-                        + Tag
-                    </button>
-                    ${totalToggleGroups >= 2 ? `
-                        <button type="button" onclick="window.toggleAllTodoTags(${anyVisible})" class="text-[11px] sm:text-[10px] font-semibold text-emerald-700 hover:text-emerald-900 px-1.5 py-0.5 transition-colors">
-                            ${anyVisible ? 'Hide All' : 'Show All'}
-                        </button>
-                    ` : ''}
-                `;
+                        <button type="submit" onmousedown="event.preventDefault()" class="text-emerald-600 hover:text-emerald-800 text-xs sm:text-[10px] px-1.5 py-0.5"><i class="fa-solid fa-check"></i></button>
+                        <button type="button" onmousedown="event.preventDefault()" onclick="window.cancelNewTodoTag()" class="text-gray-400 hover:text-gray-600 text-xs sm:text-[10px] px-1 py-0.5"><i class="fa-solid fa-xmark"></i></button>
+                   </form>`
+                : `<button type="button" onclick="window.showNewTodoTagInput()" class="text-[11px] sm:text-[10px] font-bold px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full border border-dashed border-emerald-400 text-emerald-700 hover:bg-emerald-50 transition-colors">+ Tag</button>
+                   ${totalToggleGroups >= 2 ? `<button type="button" onclick="window.toggleAllTodoTags(${anyVisible})" class="text-[11px] sm:text-[10px] font-semibold text-emerald-700 hover:text-emerald-900 px-1.5 py-0.5 transition-colors">${anyVisible ? 'Hide All' : 'Show All'}</button>` : ''}`;
 
             return `
                 <div class="global-tag-bar bg-white px-3 py-2 rounded-xl border border-gray-200 shadow-sm w-full max-w-4xl flex flex-wrap items-center gap-1.5">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mr-1 flex items-center gap-1 select-none" title="Double-click any tag pill to rename or delete it">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mr-1 flex items-center gap-1 select-none" title="Double-click any tag pill to rename or delete">
                         <i class="fa-solid fa-tags text-emerald-500"></i> Tags
                     </span>
                     ${pillsHtml}
                     ${controlsHtml}
-                </div>
-            `;
+                </div>`;
         }
 
         function buildMobileCardDrawerHtml(t) {
             const moveOptions = [
                 { id: 'high', label: 'High', activeCls: 'bg-red-600 text-white border-red-600', idleCls: 'bg-white text-red-700 border-red-200' },
                 { id: 'med',  label: 'Med',  activeCls: 'bg-amber-500 text-white border-amber-500', idleCls: 'bg-white text-amber-800 border-amber-200' },
-                { id: 'low',  label: 'Low',  activeCls: 'bg-blue-600 text-white border-blue-600', idleCls: 'bg-white text-blue-700 border-blue-200' },
+                { id: 'warm', label: 'Warm', activeCls: 'bg-orange-500 text-white border-orange-500', idleCls: 'bg-white text-orange-700 border-orange-200' },
+                { id: 'cold', label: 'Cold', activeCls: 'bg-sky-600 text-white border-sky-600', idleCls: 'bg-white text-sky-700 border-sky-200' },
                 { id: 'long', label: 'Long', activeCls: 'bg-indigo-600 text-white border-indigo-600', idleCls: 'bg-white text-indigo-700 border-indigo-200' }
             ];
 
-            const movePillsHtml = moveOptions.map(opt => {
-                const isCurr = t.priority === opt.id;
-                return `
-                    <button type="button" data-id="${escapeHTML(t.id)}" data-col="${opt.id}"
-                            onclick="window.moveTodoColumnMobile(this.dataset.id, this.dataset.col)"
-                            class="flex-1 py-1.5 rounded-lg border text-[11px] font-bold transition-all ${isCurr ? opt.activeCls + ' shadow-sm' : opt.idleCls}">
-                        ${opt.label}
-                    </button>
-                `;
-            }).join('');
+            const movePillsHtml = moveOptions.map(opt => `
+                <button type="button" data-id="${escapeHTML(t.id)}" data-col="${opt.id}" onclick="window.moveTodoColumnMobile(this.dataset.id, this.dataset.col)"
+                        class="flex-1 py-1.5 rounded-lg border text-[11px] font-bold transition-all ${t.priority === opt.id ? opt.activeCls + ' shadow-sm' : opt.idleCls}">
+                    ${opt.label}
+                </button>`).join('');
 
             const availableTags = getTodoTagMap().tags.map(tagObj => tagObj.label);
             const activeTagKey = t.tag.trim().toLowerCase();
-
             const tagPillsHtml = availableTags.map(label => {
                 const theme = getTagColor(label);
                 const isSelected = activeTagKey === label.toLowerCase();
                 return `
-                    <button type="button" data-id="${escapeHTML(t.id)}" data-tag="${escapeHTML(label)}"
-                            onclick="window.toggleTagFromMobileDrawer(this.dataset.id, this.dataset.tag)"
+                    <button type="button" data-id="${escapeHTML(t.id)}" data-tag="${escapeHTML(label)}" onclick="window.toggleTagFromMobileDrawer(this.dataset.id, this.dataset.tag)"
                             class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border ${theme.bg} ${theme.text} ${theme.border} ${isSelected ? 'ring-2 ring-offset-1 ring-gray-800' : 'opacity-85'} transition-all">
                         <span class="w-1.5 h-1.5 rounded-full ${theme.dot}"></span>
                         <span>${escapeHTML(label)}</span>
                         ${isSelected ? '<i class="fa-solid fa-check text-[9px] ml-0.5"></i>' : ''}
-                    </button>
-                `;
+                    </button>`;
             }).join('');
 
             return `
                 <div class="mobile-todo-drawer md:hidden mt-2.5 pt-2.5 border-t border-gray-100 space-y-2.5 fade-in">
                     <form data-id="${escapeHTML(t.id)}" onsubmit="window.saveMobileTodoDrawer(event, this.dataset.id)" class="flex items-center gap-1.5">
-                        <input id="mobileEditInput_${escapeHTML(t.id)}" type="text" value="${escapeHTML(t.text)}"
-                               class="flex-1 min-w-0 px-2.5 py-1.5 text-base font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-500">
+                        <input id="mobileEditInput_${escapeHTML(t.id)}" type="text" value="${escapeHTML(t.text)}" class="flex-1 min-w-0 px-2.5 py-1.5 text-base font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-500">
                         <button type="submit" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg shrink-0 shadow-sm">Save</button>
                     </form>
-
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 w-10 shrink-0">Move</span>
-                        <div class="flex-1 flex items-center gap-1.5">${movePillsHtml}</div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 w-9 shrink-0">Move</span>
+                        <div class="flex-1 flex items-center gap-1">${movePillsHtml}</div>
                     </div>
-
+                    ${isSeasonalPriority(t.priority) ? `
+                        <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.copySeasonalToHigh(this.dataset.id, event)"
+                                class="w-full py-1.5 px-3 rounded-lg border border-red-200 bg-red-50/70 text-red-700 text-[11px] font-bold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-[10px]"></i> Copy to High Priority (keep in ${t.priority === 'warm' ? 'Warm' : 'Cold'} list)
+                        </button>` : ''}
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Tag (tap to apply)</span>
@@ -1853,20 +1721,179 @@
                         </div>
                         ${availableTags.length > 0 ? `<div class="flex flex-wrap gap-1.5">${tagPillsHtml}</div>` : ''}
                         <form data-id="${escapeHTML(t.id)}" onsubmit="window.applyNewCustomTagMobile(event, this.dataset.id)" class="flex items-center gap-1.5 pt-0.5">
-                            <input id="mobileNewTagInput_${escapeHTML(t.id)}" type="text" placeholder="Or type a new tag..."
-                                   class="flex-1 min-w-0 px-2.5 py-1 text-base bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-400">
+                            <input id="mobileNewTagInput_${escapeHTML(t.id)}" type="text" placeholder="Or type a new tag..." class="flex-1 min-w-0 px-2.5 py-1 text-base bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-400">
                             <button type="submit" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold rounded-lg shrink-0">+ Tag</button>
                         </form>
                     </div>
-
                     <div class="flex items-center justify-between pt-1 border-t border-gray-100">
                         <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.deleteTodo(this.dataset.id)" class="px-2.5 py-1 text-xs font-semibold text-red-600 bg-red-50 rounded-lg flex items-center gap-1.5">
                             <i class="fa-solid fa-trash-can text-[11px]"></i> Delete
                         </button>
                         <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.toggleMobileTodoDrawer(this.dataset.id, event)" class="px-3 py-1 text-xs font-bold text-gray-600 bg-gray-100 rounded-lg">Done</button>
                     </div>
-                </div>
-            `;
+                </div>`;
+        }
+
+        function buildTodoCardHtml(t, accentClass, isMobile, now) {
+            const seasonal = isSeasonalPriority(t.priority);
+            const doneForSeason = seasonal && isTodoDoneForSeason(t, now);
+            let iconClass = 'fa-regular fa-circle text-gray-300 hover:text-emerald-500';
+            let cardBg = '';
+            let textClass = 'text-gray-800';
+            let badgeHtml = '';
+
+            if (seasonal) {
+                if (doneForSeason) {
+                    iconClass = 'fa-solid fa-circle-check text-teal-500 hover:text-gray-400';
+                    cardBg = 'bg-slate-50/90 opacity-75';
+                    textClass = 'text-gray-400 line-through';
+                    badgeHtml = `<span class="text-[9px] font-bold bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded border border-teal-200 shrink-0" title="Completed this season — resets automatically next year">Done</span>`;
+                }
+            } else if (t.isWaiting) {
+                iconClass = 'fa-solid fa-clock text-amber-500 hover:text-green-500';
+                cardBg = 'bg-amber-50/60 border-amber-200';
+                textClass = 'text-amber-900';
+                badgeHtml = `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded border border-amber-200 shrink-0">Waiting</span>`;
+            } else if (t.isCompleted) {
+                iconClass = 'fa-solid fa-circle-check text-emerald-500 hover:text-gray-400';
+                cardBg = 'bg-gray-50/80';
+                textClass = 'text-gray-400 line-through';
+            }
+
+            let tagPillHtml = '';
+            if (t.tag) {
+                const theme = getTagColor(t.tag);
+                tagPillHtml = `
+                    <span class="todo-tag-badge group/tag inline-flex items-center gap-1 text-[9px] font-bold ${theme.bg} ${theme.text} border ${theme.border} px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">
+                        <span>${escapeHTML(t.tag)}</span>
+                        <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.clearTodoTag(this.dataset.id, event)" class="hidden md:group-hover/tag:inline-block opacity-60 hover:opacity-100 leading-none" title="Remove tag">&times;</button>
+                    </span>`;
+            }
+
+            const isDrawerOpen = isMobile && state.expandedMobileTodoId === t.id;
+            const cycleTitle = seasonal ? 'Toggle done for this season (stays in list & resets yearly)' : 'Cycle: To Do -> Waiting -> Completed';
+
+            return `
+                <div id="htodo_${escapeHTML(t.id)}" data-id="${escapeHTML(t.id)}" draggable="${isMobile ? 'false' : 'true'}"
+                     ondblclick="window.editTodoInline(event, this.dataset.id)" ontouchend="window.handleTodoTouchEnd(event, this.dataset.id)"
+                     ondragstart="window.handleDragStart(event, 'todo', this.dataset.id)" ondragend="window.handleDragEnd(event)"
+                     ondragover="window.handleTodoCardDragOver(event)" ondragleave="window.handleTodoCardDragLeave(event)" ondrop="window.handleTodoCardDrop(event, this.dataset.id)"
+                     title="Double-click to edit inline"
+                     class="todo-card group bg-white px-2.5 py-2.5 md:py-2 rounded-xl md:rounded-lg shadow-sm border border-gray-100 border-l-4 ${accentClass} hover:shadow transition-all duration-150 ${cardBg}">
+                    <div class="flex items-start md:items-center gap-2">
+                        <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.toggleTodoCycle(this.dataset.id)" class="w-7 h-7 -ml-1 -my-0.5 md:w-auto md:h-auto md:ml-0 md:my-0 flex items-center justify-center rounded-full active:bg-gray-100 transition-colors shrink-0" title="${cycleTitle}">
+                            <i class="${iconClass} text-lg md:text-base"></i>
+                        </button>
+                        <span class="todo-text-span text-[13px] md:text-xs font-medium ${textClass} flex-1 leading-snug break-words md:truncate select-none pt-0.5 md:pt-0" title="${escapeHTML(t.text)}">${escapeHTML(t.text)}</span>
+                        ${tagPillHtml}
+                        ${badgeHtml}
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            ${(!seasonal && t.isCompleted) ? `
+                                <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.archiveTodo(this.dataset.id)" class="text-emerald-600 md:text-gray-400 hover:text-emerald-600 transition-colors px-1.5 py-1 md:p-1 bg-emerald-50 md:bg-gray-50 hover:bg-emerald-50 rounded text-[11px]" title="Archive">
+                                    <i class="fa-solid fa-box-archive"></i>
+                                </button>` : ''}
+                            ${(seasonal && !doneForSeason) ? `
+                                <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.copySeasonalToHigh(this.dataset.id, event)" class="hidden md:inline-flex opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-opacity p-1 rounded" title="Copy to High Priority for this week">
+                                    <i class="fa-solid fa-bolt text-[11px]"></i>
+                                </button>` : ''}
+                            <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.toggleMobileTodoDrawer(this.dataset.id, event)" class="md:hidden w-7 h-7 -mr-1 flex items-center justify-center rounded-lg ${isDrawerOpen ? 'bg-emerald-50 text-emerald-700' : 'text-gray-400 active:bg-gray-100'}" title="Edit, Move, or Tag">
+                                <i class="fa-solid ${isDrawerOpen ? 'fa-chevron-up' : 'fa-ellipsis-vertical'} text-xs"></i>
+                            </button>
+                            <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.deleteTodo(this.dataset.id)" class="hidden md:inline-flex opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-opacity p-1 rounded" title="Delete permanently">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    ${isDrawerOpen ? buildMobileCardDrawerHtml(t) : ''}
+                </div>`;
+        }
+
+        function buildSeasonalColumnHtml(isMobile, hasTagFilterActive, now) {
+            const currSeason = getCurrentSeason(now);
+            const seasonDefs = {
+                warm: {
+                    id: 'warm', name: 'Warm Weather', range: 'Apr–Oct',
+                    icon: 'fa-solid fa-sun text-amber-500',
+                    boxBorder: 'border-orange-200/90', headerBg: 'bg-gradient-to-r from-amber-50 to-orange-50/70',
+                    headerText: 'text-orange-900', bodyBg: 'bg-orange-50/25', accent: 'border-l-orange-400',
+                    activePill: 'bg-orange-100 text-orange-800 border-orange-300'
+                },
+                cold: {
+                    id: 'cold', name: 'Cold Weather', range: 'Nov–Mar',
+                    icon: 'fa-regular fa-snowflake text-sky-500',
+                    boxBorder: 'border-sky-200/90', headerBg: 'bg-gradient-to-r from-sky-50 to-cyan-50/70',
+                    headerText: 'text-sky-900', bodyBg: 'bg-sky-50/25', accent: 'border-l-sky-500',
+                    activePill: 'bg-sky-100 text-sky-800 border-sky-300'
+                }
+            };
+
+            const orderedSeasons = currSeason === 'warm' ? ['warm', 'cold'] : ['cold', 'warm'];
+            const allSeasonal = state.todos.filter(t => isSeasonalPriority(t.priority) && !t.isArchived);
+            const visSeasonal = allSeasonal.filter(t => !isTodoTagHidden(t.tag));
+            const totalLabel = (visSeasonal.length !== allSeasonal.length) ? `${visSeasonal.length} / ${allSeasonal.length}` : `${allSeasonal.length}`;
+
+            const subGroupsHtml = orderedSeasons.map(sKey => {
+                const def = seasonDefs[sKey];
+                const isCurr = currSeason === sKey;
+                const isExpanded = Boolean(state.seasonExpanded[sKey]);
+                const allInGroup = allSeasonal.filter(t => t.priority === sKey);
+                const visInGroup = allInGroup
+                    .filter(t => !isTodoTagHidden(t.tag))
+                    .sort((a, b) => (Number(isTodoDoneForSeason(a, now)) - Number(isTodoDoneForSeason(b, now))) || ((a.order || 0) - (b.order || 0)));
+
+                const doneCount = visInGroup.filter(t => isTodoDoneForSeason(t, now)).length;
+                const countText = (hasTagFilterActive && visInGroup.length !== allInGroup.length)
+                    ? `${visInGroup.length}/${allInGroup.length}`
+                    : `${allInGroup.length}`;
+
+                const cardsHtml = visInGroup.map(t => buildTodoCardHtml(t, def.accent, isMobile, now)).join('');
+                const emptyMsg = (allInGroup.length > 0 && visInGroup.length === 0)
+                    ? 'Filtered out by active tags'
+                    : `Drop ${def.name.toLowerCase()} ideas here`;
+
+                return `
+                    <div class="todo-dropzone season-dropzone rounded-xl border ${def.boxBorder} bg-white overflow-hidden shadow-sm transition-all"
+                         data-priority="${def.id}" ondragover="window.handleDragOver(event)" ondrop="window.dropTodoItem(event)">
+                        <button type="button" onclick="window.toggleSeasonGroup('${def.id}')"
+                                class="w-full px-3 py-2 flex items-center justify-between gap-2 ${def.headerBg} hover:brightness-95 transition-all text-left">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <i class="${def.icon} text-xs shrink-0"></i>
+                                <span class="font-bold text-xs ${def.headerText} truncate">${def.name}</span>
+                                <span class="text-[10px] font-semibold text-gray-400 shrink-0">${def.range}</span>
+                                ${isCurr ? `<span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${def.activePill} shrink-0">Now</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${doneCount > 0 ? `<span class="text-[10px] font-bold text-teal-600" title="${doneCount} completed this season"><i class="fa-solid fa-check mr-0.5"></i>${doneCount}</span>` : ''}
+                                <span class="text-[11px] font-bold text-gray-500 bg-white/80 px-1.5 py-0.5 rounded-md border border-gray-200/70">${countText}</span>
+                                <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px] text-gray-400 w-3 text-center"></i>
+                            </div>
+                        </button>
+                        ${isExpanded ? `
+                            <div class="p-2 flex flex-col gap-1.5 ${def.bodyBg} border-t border-gray-100">
+                                ${cardsHtml}
+                                ${visInGroup.length === 0 ? `<div class="text-center text-[11px] text-gray-400 italic py-4">${emptyMsg}</div>` : ''}
+                            </div>` : ''}
+                    </div>`;
+            }).join('');
+
+            const mobileVisCls = state.mobileTodoTab === 'seasonal' ? 'flex' : 'hidden md:flex';
+            const seasonBadge = currSeason === 'warm'
+                ? '<i class="fa-solid fa-sun text-amber-500 mr-1"></i>Warm Now'
+                : '<i class="fa-regular fa-snowflake text-sky-500 mr-1"></i>Cold Now';
+
+            return `
+                <div class="min-w-0 ${mobileVisCls} flex-col bg-white rounded-2xl border border-teal-200 shadow-sm">
+                    <div class="px-3.5 py-2.5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 rounded-t-2xl">
+                        <div class="flex items-center gap-1.5">
+                            <h3 class="font-bold text-xs px-2.5 py-0.5 rounded-full text-teal-800 bg-teal-100">Seasonal</h3>
+                            <span class="text-[10px] font-semibold text-gray-500">${seasonBadge}</span>
+                        </div>
+                        <span class="text-gray-400 text-xs font-bold">${totalLabel}</span>
+                    </div>
+                    <div class="p-2 flex flex-col gap-2.5 bg-teal-50/20 rounded-b-2xl">
+                        ${subGroupsHtml}
+                    </div>
+                </div>`;
         }
 
         window.renderTodos = function() {
@@ -1882,156 +1909,89 @@
             window.refreshTagDatalist();
             if (globalTagBar) globalTagBar.innerHTML = buildGlobalTodoTagsBarHtml();
 
+            const now = new Date();
+            const currSeason = getCurrentSeason(now);
             const isMobile = isMobileViewport();
             const hasTagFilterActive = state.hiddenTodoTags.length > 0;
 
-            const columns = [
-                { id: 'high', shortName: 'High', name: 'High Priority', dot: 'bg-red-500', activeTab: 'bg-white text-red-800 shadow-sm ring-1 ring-red-200', bg: 'bg-red-50/40', border: 'border-red-200', header: 'text-red-800 bg-red-100', accent: 'border-l-red-500' },
-                { id: 'med',  shortName: 'Med',  name: 'Medium Priority', dot: 'bg-amber-500', activeTab: 'bg-white text-amber-900 shadow-sm ring-1 ring-amber-200', bg: 'bg-amber-50/40', border: 'border-amber-200', header: 'text-amber-800 bg-amber-100', accent: 'border-l-amber-500' },
-                { id: 'low',  shortName: 'Low',  name: 'Low Priority', dot: 'bg-blue-500', activeTab: 'bg-white text-blue-800 shadow-sm ring-1 ring-blue-200', bg: 'bg-blue-50/40', border: 'border-blue-200', header: 'text-blue-800 bg-blue-100', accent: 'border-l-blue-500' },
-                { id: 'long', shortName: 'Long', name: 'Long-Term', dot: 'bg-indigo-500', activeTab: 'bg-white text-indigo-800 shadow-sm ring-1 ring-indigo-200', bg: 'bg-indigo-50/40', border: 'border-indigo-200', header: 'text-indigo-800 bg-indigo-100', accent: 'border-l-indigo-500' }
-            ];
-
             state.todos.sort((a, b) => (a.order || 0) - (b.order || 0));
 
-            if (mobileTabs) {
-                mobileTabs.innerHTML = columns.map(col => {
-                    const allInCol = state.todos.filter(t => t.priority === col.id && !t.isArchived);
-                    const visInCol = allInCol.filter(t => !isTodoTagHidden(t.tag));
-                    const isActive = state.mobileTodoTab === col.id;
-                    const tabCountText = (hasTagFilterActive && visInCol.length !== allInCol.length)
-                        ? `${visInCol.length}/${allInCol.length}`
-                        : `${visInCol.length}`;
-                    const zeroFilteredDim = (hasTagFilterActive && visInCol.length === 0 && !isActive) ? 'opacity-50' : '';
+            const tabDefs = [
+                { id: 'high',     shortName: 'High',     dot: 'bg-red-500',    activeTab: 'bg-white text-red-800 shadow-sm ring-1 ring-red-200',       match: t => t.priority === 'high' },
+                { id: 'med',      shortName: 'Med',      dot: 'bg-amber-500',  activeTab: 'bg-white text-amber-900 shadow-sm ring-1 ring-amber-200',   match: t => t.priority === 'med' },
+                { id: 'seasonal', shortName: 'Seasonal', dot: currSeason === 'warm' ? 'bg-orange-400' : 'bg-sky-500', activeTab: 'bg-white text-teal-800 shadow-sm ring-1 ring-teal-200', match: t => isSeasonalPriority(t.priority) },
+                { id: 'long',     shortName: 'Long',     dot: 'bg-indigo-500', activeTab: 'bg-white text-indigo-800 shadow-sm ring-1 ring-indigo-200', match: t => t.priority === 'long' }
+            ];
 
+            if (mobileTabs) {
+                mobileTabs.innerHTML = tabDefs.map(tab => {
+                    const allInTab = state.todos.filter(t => !t.isArchived && tab.match(t));
+                    const visInTab = allInTab.filter(t => !isTodoTagHidden(t.tag));
+                    const isActive = state.mobileTodoTab === tab.id;
+                    const countText = (hasTagFilterActive && visInTab.length !== allInTab.length) ? `${visInTab.length}/${allInTab.length}` : `${visInTab.length}`;
+                    const dimCls = (hasTagFilterActive && visInTab.length === 0 && !isActive) ? 'opacity-50' : '';
                     return `
-                        <button type="button" onclick="window.setMobileTodoTab('${col.id}')"
-                                class="py-2 px-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${isActive ? col.activeTab : 'text-slate-600 hover:text-slate-900'} ${zeroFilteredDim}">
-                            <span class="w-1.5 h-1.5 rounded-full ${col.dot} shrink-0"></span>
-                            <span>${col.shortName}</span>
-                            <span class="text-[10px] ${isActive ? 'opacity-90 font-extrabold' : 'opacity-60'}">${tabCountText}</span>
-                        </button>
-                    `;
+                        <button type="button" onclick="window.setMobileTodoTab('${tab.id}')"
+                                class="py-2 px-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${isActive ? tab.activeTab : 'text-slate-600 hover:text-slate-900'} ${dimCls}">
+                            <span class="w-1.5 h-1.5 rounded-full ${tab.dot} shrink-0"></span>
+                            <span class="truncate">${tab.shortName}</span>
+                            <span class="text-[10px] ${isActive ? 'opacity-90 font-extrabold' : 'opacity-60'}">${countText}</span>
+                        </button>`;
                 }).join('');
             }
 
-            columns.forEach(col => {
+            const standardCols = {
+                high: { id: 'high', name: 'High Priority',   bg: 'bg-red-50/40',    border: 'border-red-200',    header: 'text-red-800 bg-red-100',       accent: 'border-l-red-500' },
+                med:  { id: 'med',  name: 'Medium Priority', bg: 'bg-amber-50/40',  border: 'border-amber-200',  header: 'text-amber-800 bg-amber-100',   accent: 'border-l-amber-500' },
+                long: { id: 'long', name: 'Long-Term',       bg: 'bg-indigo-50/40', border: 'border-indigo-200', header: 'text-indigo-800 bg-indigo-100', accent: 'border-l-indigo-500' }
+            };
+
+            const renderStandardCol = (col) => {
                 const allInCol = state.todos.filter(t => t.priority === col.id && !t.isArchived);
                 const visibleInCol = allInCol.filter(t => !isTodoTagHidden(t.tag));
+                const cardsHtml = visibleInCol.map(t => buildTodoCardHtml(t, col.accent, isMobile, now)).join('');
+                const countLabel = (visibleInCol.length !== allInCol.length) ? `${visibleInCol.length} / ${allInCol.length}` : `${allInCol.length}`;
+                const emptyMsg = (allInCol.length > 0 && visibleInCol.length === 0) ? 'Filtered out by active tags above' : (isMobile ? 'No tasks in this column yet' : 'Drop tasks here');
+                const mobileVisCls = (state.mobileTodoTab === col.id) ? 'flex' : 'hidden md:flex';
 
-                const cardsHtml = visibleInCol.map(t => {
-                    let iconClass = 'fa-regular fa-circle text-gray-300 hover:text-emerald-500';
-                    let cardBg = '';
-                    let textClass = 'text-gray-800';
-                    let badgeHtml = '';
-
-                    if (t.isWaiting) {
-                        iconClass = 'fa-solid fa-clock text-amber-500 hover:text-green-500';
-                        cardBg = 'bg-amber-50/60 border-amber-200';
-                        textClass = 'text-amber-900';
-                        badgeHtml = `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded border border-amber-200 shrink-0">Waiting</span>`;
-                    } else if (t.isCompleted) {
-                        iconClass = 'fa-solid fa-circle-check text-emerald-500 hover:text-gray-400';
-                        cardBg = 'bg-gray-50/80';
-                        textClass = 'text-gray-400 line-through';
-                    }
-
-                    let tagPillHtml = '';
-                    if (t.tag) {
-                        const theme = getTagColor(t.tag);
-                        tagPillHtml = `
-                            <span class="todo-tag-badge group/tag inline-flex items-center gap-1 text-[9px] font-bold ${theme.bg} ${theme.text} border ${theme.border} px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">
-                                <span>${escapeHTML(t.tag)}</span>
-                                <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.clearTodoTag(this.dataset.id, event)" class="hidden md:group-hover/tag:inline-block opacity-60 hover:opacity-100 leading-none" title="Remove tag">&times;</button>
-                            </span>
-                        `;
-                    }
-
-                    const isDrawerOpen = isMobile && state.expandedMobileTodoId === t.id;
-
-                    return `
-                        <div id="htodo_${escapeHTML(t.id)}"
-                             data-id="${escapeHTML(t.id)}"
-                             draggable="${isMobile ? 'false' : 'true'}"
-                             ondblclick="window.editTodoInline(event, this.dataset.id)"
-                             ontouchend="window.handleTodoTouchEnd(event, this.dataset.id)"
-                             ondragstart="window.handleDragStart(event, 'todo', this.dataset.id)"
-                             ondragend="window.handleDragEnd(event)"
-                             ondragover="window.handleTodoCardDragOver(event)"
-                             ondragleave="window.handleTodoCardDragLeave(event)"
-                             ondrop="window.handleTodoCardDrop(event, this.dataset.id)"
-                             title="Double-click to edit inline"
-                             class="todo-card group bg-white px-2.5 py-2.5 md:py-2 rounded-xl md:rounded-lg shadow-sm border border-gray-100 border-l-4 ${col.accent} hover:shadow transition-all duration-150 ${cardBg}">
-                            <div class="flex items-start md:items-center gap-2">
-                                <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.toggleTodoCycle(this.dataset.id)" class="w-7 h-7 -ml-1 -my-0.5 md:w-auto md:h-auto md:ml-0 md:my-0 flex items-center justify-center rounded-full active:bg-gray-100 transition-colors shrink-0" title="Cycle: To Do -> Waiting -> Completed">
-                                    <i class="${iconClass} text-lg md:text-base"></i>
-                                </button>
-                                <span class="todo-text-span text-[13px] md:text-xs font-medium ${textClass} flex-1 leading-snug break-words md:truncate select-none pt-0.5 md:pt-0" title="${escapeHTML(t.text)}">${escapeHTML(t.text)}</span>
-                                ${tagPillHtml}
-                                ${badgeHtml}
-                                <div class="flex items-center gap-0.5 shrink-0">
-                                    ${t.isCompleted ? `
-                                        <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.archiveTodo(this.dataset.id)" class="text-emerald-600 md:text-gray-400 hover:text-emerald-600 transition-colors px-1.5 py-1 md:p-1 bg-emerald-50 md:bg-gray-50 hover:bg-emerald-50 rounded text-[11px]" title="Archive">
-                                            <i class="fa-solid fa-box-archive"></i>
-                                        </button>
-                                    ` : ''}
-                                    <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.toggleMobileTodoDrawer(this.dataset.id, event)" class="md:hidden w-7 h-7 -mr-1 flex items-center justify-center rounded-lg ${isDrawerOpen ? 'bg-emerald-50 text-emerald-700' : 'text-gray-400 active:bg-gray-100'}" title="Edit, Move, or Tag">
-                                        <i class="fa-solid ${isDrawerOpen ? 'fa-chevron-up' : 'fa-ellipsis-vertical'} text-xs"></i>
-                                    </button>
-                                    <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.deleteTodo(this.dataset.id)" class="hidden md:inline-flex opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-opacity p-1 rounded" title="Delete">
-                                        <i class="fa-solid fa-xmark text-xs"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            ${isDrawerOpen ? buildMobileCardDrawerHtml(t) : ''}
-                        </div>
-                    `;
-                }).join('');
-
-                const countLabel = (visibleInCol.length !== allInCol.length)
-                    ? `${visibleInCol.length} / ${allInCol.length}`
-                    : `${allInCol.length}`;
-
-                const emptyMsg = (allInCol.length > 0 && visibleInCol.length === 0)
-                    ? 'Filtered out by active tags above'
-                    : (isMobile ? 'No tasks in this column yet' : 'Drop tasks here');
-
-                const mobileVisibilityCls = (state.mobileTodoTab === col.id) ? 'flex' : 'hidden md:flex';
-
-                activeBoard.innerHTML += `
-                    <div class="min-w-0 ${mobileVisibilityCls} flex-col bg-white rounded-2xl border ${col.border} shadow-sm">
+                return `
+                    <div class="min-w-0 ${mobileVisCls} flex-col bg-white rounded-2xl border ${col.border} shadow-sm">
                         <div class="px-3.5 py-2.5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 rounded-t-2xl">
                             <h3 class="font-bold text-xs px-2.5 py-0.5 rounded-full ${col.header}">${col.name}</h3>
                             <span class="text-gray-400 text-xs font-bold">${countLabel}</span>
                         </div>
-                        <div class="todo-column p-2.5 flex flex-col gap-2 ${col.bg} rounded-b-2xl" data-priority="${col.id}" ondragover="window.handleDragOver(event)" ondrop="window.dropTodoItem(event)">
+                        <div class="todo-column todo-dropzone p-2.5 flex flex-col gap-2 ${col.bg} rounded-b-2xl" data-priority="${col.id}" ondragover="window.handleDragOver(event)" ondrop="window.dropTodoItem(event)">
                             ${cardsHtml}
                             ${visibleInCol.length === 0 ? `<div class="text-center text-xs text-gray-400 italic py-6">${emptyMsg}</div>` : ''}
                         </div>
-                    </div>
-                `;
-            });
+                    </div>`;
+            };
+
+            activeBoard.innerHTML =
+                renderStandardCol(standardCols.high) +
+                renderStandardCol(standardCols.med) +
+                buildSeasonalColumnHtml(isMobile, hasTagFilterActive, now) +
+                renderStandardCol(standardCols.long);
 
             const archived = state.todos.filter(t => t.isArchived);
-            const btnDeleteAll = document.getElementById('btnDeleteAllArchived');
-            if (btnDeleteAll) btnDeleteAll.classList.toggle('hidden', archived.length === 0);
+            document.getElementById('btnDeleteAllArchived')?.classList.toggle('hidden', archived.length === 0);
 
-            archived.forEach(t => {
-                const theme = t.tag ? getTagColor(t.tag) : null;
-                archiveList.innerHTML += `
-                    <div class="flex items-center gap-2.5 bg-gray-50 px-3 py-2 sm:py-1.5 rounded-lg border border-gray-200">
-                        <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.unarchiveTodo(this.dataset.id)" class="text-emerald-500 hover:text-emerald-700 transition-colors shrink-0 p-1" title="Restore Task">
-                            <i class="fa-solid fa-box-open text-xs"></i>
-                        </button>
-                        <span class="text-xs text-gray-500 line-through flex-1 break-words">${escapeHTML(t.text)}</span>
-                        ${t.tag ? `<span class="text-[9px] font-bold ${theme.bg} ${theme.text} border ${theme.border} px-1.5 py-0.5 rounded uppercase shrink-0">${escapeHTML(t.tag)}</span>` : ''}
-                        <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.deleteTodo(this.dataset.id)" class="text-gray-400 hover:text-red-500 p-1 shrink-0" title="Delete Task">
-                            <i class="fa-solid fa-trash text-[11px]"></i>
-                        </button>
-                    </div>
-                `;
-            });
-            if (archived.length === 0) archiveList.innerHTML = `<div class="text-xs text-gray-400 italic">No archived tasks.</div>`;
+            archiveList.innerHTML = archived.length === 0
+                ? `<div class="text-xs text-gray-400 italic">No archived tasks.</div>`
+                : archived.map(t => {
+                    const theme = t.tag ? getTagColor(t.tag) : null;
+                    return `
+                        <div class="flex items-center gap-2.5 bg-gray-50 px-3 py-2 sm:py-1.5 rounded-lg border border-gray-200">
+                            <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.unarchiveTodo(this.dataset.id)" class="text-emerald-500 hover:text-emerald-700 transition-colors shrink-0 p-1" title="Restore Task">
+                                <i class="fa-solid fa-box-open text-xs"></i>
+                            </button>
+                            <span class="text-xs text-gray-500 line-through flex-1 break-words">${escapeHTML(t.text)}</span>
+                            ${t.tag ? `<span class="text-[9px] font-bold ${theme.bg} ${theme.text} border ${theme.border} px-1.5 py-0.5 rounded uppercase shrink-0">${escapeHTML(t.tag)}</span>` : ''}
+                            <button type="button" data-id="${escapeHTML(t.id)}" onclick="window.deleteTodo(this.dataset.id)" class="text-gray-400 hover:text-red-500 p-1 shrink-0" title="Delete Task">
+                                <i class="fa-solid fa-trash text-[11px]"></i>
+                            </button>
+                        </div>`;
+                }).join('');
         };
 
         // =========================================================================
@@ -2052,9 +2012,7 @@
                 cardSelector: '.repair-card',
                 statusAttr: 'status',
                 onUpdate: (item, newStatus) => {
-                    if (newStatus === 'Complete' && !item.completedDate) {
-                        item.completedDate = getLocalTodayStr();
-                    }
+                    if (newStatus === 'Complete' && !item.completedDate) item.completedDate = getLocalTodayStr();
                 }
             });
         };
@@ -2065,11 +2023,9 @@
             const existing = existingId ? state.repairs.find(x => x.id === existingId) : null;
             const newStatus = document.getElementById('repairStatus').value;
             let compDate = document.getElementById('repairCompletedDate').value;
-
             if (newStatus !== 'Complete') compDate = '';
             else if (!compDate) compDate = getLocalTodayStr();
 
-            const keepOrder = existing && existing.status === newStatus;
             const repairData = {
                 id: existingId || 'repair_' + Date.now(),
                 title: document.getElementById('repairTitle').value.trim(),
@@ -2079,7 +2035,7 @@
                 type: document.getElementById('repairType').value,
                 completedDate: compDate,
                 notes: document.getElementById('repairNotes').value.trim(),
-                order: keepOrder ? (existing.order ?? 0) : state.repairs.filter(r => r.status === newStatus).length
+                order: (existing && existing.status === newStatus) ? (existing.order ?? 0) : state.repairs.filter(r => r.status === newStatus).length
             };
 
             if (existing) {
@@ -2094,9 +2050,7 @@
             window.renderRepairs();
         });
 
-        window.deleteRepair = function() {
-            deleteEntity('repairs', document.getElementById('repairId').value);
-        };
+        window.deleteRepair = () => deleteEntity('repairs', document.getElementById('repairId').value);
 
         window.renderRepairs = function() {
             const board = document.getElementById('repairsBoard');
@@ -2104,22 +2058,13 @@
             board.innerHTML = '';
 
             const categories = [...new Set(state.repairs.map(r => r.category).filter(Boolean))].sort();
-            if (state.currentRepairFilter !== 'All' && !categories.includes(state.currentRepairFilter)) {
-                state.currentRepairFilter = 'All';
-            }
+            if (state.currentRepairFilter !== 'All' && !categories.includes(state.currentRepairFilter)) state.currentRepairFilter = 'All';
 
-            const filterSelect = document.getElementById('repairCategoryFilter');
-            filterSelect.innerHTML = `<option value="All">All Categories</option>` +
+            document.getElementById('repairCategoryFilter').innerHTML = `<option value="All">All Categories</option>` +
                 categories.map(c => `<option value="${escapeHTML(c)}" ${c === state.currentRepairFilter ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
 
-            const filtered = state.currentRepairFilter === 'All'
-                ? state.repairs
-                : state.repairs.filter(r => r.category === state.currentRepairFilter);
-
-            const activeCost = filtered
-                .filter(r => r.status !== 'Complete')
-                .reduce((sum, r) => sum + (parseFloat(r.cost) || 0), 0);
-
+            const filtered = state.currentRepairFilter === 'All' ? state.repairs : state.repairs.filter(r => r.category === state.currentRepairFilter);
+            const activeCost = filtered.filter(r => r.status !== 'Complete').reduce((sum, r) => sum + (parseFloat(r.cost) || 0), 0);
             const costBadge = document.getElementById('repairEstimatedCostBadge');
             if (costBadge) costBadge.innerHTML = `<i class="fa-solid fa-coins mr-1"></i> Active Est. Cost: ${formatCurrency(activeCost)}`;
 
@@ -2130,17 +2075,12 @@
             ];
 
             columns.forEach(col => {
-                const colItems = filtered
-                    .filter(r => r.status === col.id)
-                    .sort((a, b) => (a.order || 0) - (b.order || 0));
-
+                const colItems = filtered.filter(r => r.status === col.id).sort((a, b) => (a.order || 0) - (b.order || 0));
                 const colCost = colItems.reduce((sum, r) => sum + (parseFloat(r.cost) || 0), 0);
-
                 const cardsHtml = colItems.map(r => `
                     <div id="repair_${escapeHTML(r.id)}" data-id="${escapeHTML(r.id)}" draggable="true"
                          ondblclick="window.openModal('repairModal', this.dataset.id)"
-                         ondragstart="window.handleDragStart(event, 'repair', this.dataset.id)"
-                         ondragend="window.handleDragEnd(event)"
+                         ondragstart="window.handleDragStart(event, 'repair', this.dataset.id)" ondragend="window.handleDragEnd(event)"
                          class="repair-card bg-white px-3 py-2.5 rounded-xl shadow-sm border border-gray-200 hover:border-emerald-400 hover:shadow transition-all duration-150 group relative">
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <div class="flex items-center gap-1.5 min-w-0">
@@ -2149,20 +2089,16 @@
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <span class="text-xs font-extrabold text-emerald-700">${formatCurrency(r.cost)}</span>
-                                <button type="button" data-id="${escapeHTML(r.id)}" onclick="window.openModal('repairModal', this.dataset.id)" class="text-gray-400 md:text-gray-300 hover:text-emerald-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity p-1 rounded" title="Edit Repair"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                <button type="button" data-id="${escapeHTML(r.id)}" onclick="window.openModal('repairModal', this.dataset.id)" class="text-gray-400 md:text-gray-300 hover:text-emerald-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity p-1 rounded"><i class="fa-solid fa-pen text-[10px]"></i></button>
                             </div>
                         </div>
-
                         <h4 class="text-xs font-bold text-gray-900 leading-snug">${escapeHTML(r.title)}</h4>
-
                         ${(r.notes || r.completedDate) ? `
                             <div class="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-gray-50 text-[10px] text-gray-400">
                                 <span class="truncate">${r.notes ? `<i class="fa-regular fa-comment-dots mr-1"></i>${escapeHTML(r.notes)}` : ''}</span>
                                 ${r.completedDate ? `<span class="shrink-0 text-emerald-600 font-medium"><i class="fa-solid fa-check mr-0.5"></i>${escapeHTML(r.completedDate)}</span>` : ''}
-                            </div>
-                        ` : ''}
-                    </div>
-                `).join('');
+                            </div>` : ''}
+                    </div>`).join('');
 
                 board.innerHTML += `
                     <div class="flex-1 min-w-[290px] flex flex-col bg-white rounded-2xl p-1 border border-gray-200 shadow-sm overflow-hidden">
@@ -2174,8 +2110,7 @@
                             ${cardsHtml}
                             ${colItems.length === 0 ? `<div class="text-center text-xs text-gray-400 italic py-6">Drop repairs here</div>` : ''}
                         </div>
-                    </div>
-                `;
+                    </div>`;
             });
         };
 
@@ -2185,18 +2120,14 @@
         function initMonthPills() {
             const container = document.getElementById('maintMonthCheckboxes');
             if (!container) return;
-            container.innerHTML = '';
-            for (let m = 1; m <= 12; m++) {
-                container.innerHTML += `
-                    <label class="month-pill cursor-pointer select-none">
-                        <input type="checkbox" name="maintMonth" value="${m}" class="hidden">
-                        <span class="block text-center text-xs font-bold py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-600 hover:border-emerald-300 transition-all">${SHORT_MONTHS[m]}</span>
-                    </label>
-                `;
-            }
+            container.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(m => `
+                <label class="month-pill cursor-pointer select-none">
+                    <input type="checkbox" name="maintMonth" value="${m}" class="hidden">
+                    <span class="block text-center text-xs font-bold py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-600 hover:border-emerald-300 transition-all">${SHORT_MONTHS[m]}</span>
+                </label>`).join('');
         }
 
-        window.applyMonthPreset = function(monthsArray = []) {
+        window.applyMonthPreset = (monthsArray = []) => {
             document.querySelectorAll('input[name="maintMonth"]').forEach(cb => {
                 cb.checked = monthsArray.includes(parseInt(cb.value, 10));
             });
@@ -2217,9 +2148,7 @@
             const idx = months.indexOf(anchorM);
             const prevM = idx > 0 ? months[idx - 1] : months[months.length - 1];
             const prevY = idx > 0 ? anchorY : anchorY - 1;
-            const gapMonths = (anchorY - prevY) * 12 + (anchorM - prevM);
-
-            if (gapMonths >= 2) {
+            if ((anchorY - prevY) * 12 + (anchorM - prevM) >= 2) {
                 const winM = anchorM === 1 ? 12 : anchorM - 1;
                 const winY = anchorM === 1 ? anchorY - 1 : anchorY;
                 return `${winY}-${String(winM).padStart(2, '0')}-01`;
@@ -2227,18 +2156,18 @@
             return `${anchorY}-${String(anchorM).padStart(2, '0')}-01`;
         }
 
-        function getNextAnchorAfter(refY, refM, months) {
-            const laterInYear = months.find(x => x > refM);
-            return laterInYear ? { year: refY, month: laterInYear } : { year: refY + 1, month: months[0] };
-        }
+        const getNextAnchorAfter = (refY, refM, months) => {
+            const later = months.find(x => x > refM);
+            return later ? { year: refY, month: later } : { year: refY + 1, month: months[0] };
+        };
 
-        function formatAnchorShort(anchor, currY) {
-            if (!anchor) return '';
-            const yrSuffix = anchor.year !== currY ? ` '${String(anchor.year).slice(-2)}` : '';
-            return `${SHORT_MONTHS[anchor.month]}${yrSuffix}`;
-        }
+        const formatAnchorShort = (anchor, currY) =>
+            !anchor ? '' : `${SHORT_MONTHS[anchor.month]}${anchor.year !== currY ? ` '${String(anchor.year).slice(-2)}` : ''}`;
 
         function evaluateMaintSchedule(m, now = new Date()) {
+            const res = (status, urgency, badgeText, badgeClass, focusMonth = null, focusType = 'ok', nextLabel = '', cycleKey = '') =>
+                ({ status, urgency, badgeText, badgeClass, focusMonth, focusType, nextLabel, cycleKey });
+
             const months = m.months || [];
             const currY = now.getFullYear();
             const currM = now.getMonth() + 1;
@@ -2248,87 +2177,62 @@
             const lastDone = m.lastDone || '';
 
             if (months.length === 0) {
-                const cycleKey = 'unscheduled';
-                if (m.manualStatus === 'Due') {
-                    return { status: 'Due', urgency: 2, badgeText: 'Pinned Due', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300', focusMonth: null, focusType: 'due', nextLabel: '', cycleKey };
-                }
-                if (lastDone || m.manualStatus === 'Up-To-Date') {
-                    return { status: 'Up-To-Date', urgency: 3, badgeText: 'Up-To-Date', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', focusMonth: null, focusType: 'ok', nextLabel: '', cycleKey };
-                }
-                return { status: 'Unscheduled', urgency: 4, badgeText: 'As Needed', badgeClass: 'bg-gray-100 text-gray-500 border-gray-200', focusMonth: null, focusType: 'none', nextLabel: '', cycleKey };
+                if (m.manualStatus === 'Due') return res('Due', 2, 'Pinned Due', 'bg-amber-100 text-amber-800 border-amber-300', null, 'due', '', 'unscheduled');
+                if (lastDone || m.manualStatus === 'Up-To-Date') return res('Up-To-Date', 3, 'Up-To-Date', 'bg-emerald-100 text-emerald-800 border-emerald-200', null, 'ok', '', 'unscheduled');
+                return res('Unscheduled', 4, 'As Needed', 'bg-gray-100 text-gray-500 border-gray-200', null, 'none', '', 'unscheduled');
             }
 
-            const pastOrCurrInYear = months.filter(x => x <= currM);
-            const latestAnchor = pastOrCurrInYear.length > 0
-                ? { year: currY, month: pastOrCurrInYear[pastOrCurrInYear.length - 1] }
+            const pastOrCurr = months.filter(x => x <= currM);
+            const latestAnchor = pastOrCurr.length > 0
+                ? { year: currY, month: pastOrCurr[pastOrCurr.length - 1] }
                 : { year: currY - 1, month: months[months.length - 1] };
 
             const latestWindowStart = getCycleWindowStart(latestAnchor.year, latestAnchor.month, months);
             const latestCycleKey = `${latestAnchor.year}-${String(latestAnchor.month).padStart(2, '0')}`;
-            const latestSatisfied = Boolean(lastDone && lastDone >= latestWindowStart);
 
-            if (!latestSatisfied) {
-                const isDueCurrentMonth = (latestAnchor.year === currY && latestAnchor.month === currM);
+            if (!(lastDone && lastDone >= latestWindowStart)) {
                 const anchorLabel = formatAnchorShort(latestAnchor, currY);
-
                 if (m.manualStatus === 'Up-To-Date' && m.manualCycleKey === latestCycleKey) {
-                    const nextAnchor = getNextAnchorAfter(currY, currM, months);
-                    return { status: 'Up-To-Date', urgency: 3, badgeText: `Skipped ${anchorLabel}`, badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200', focusMonth: null, focusType: 'ok', nextLabel: formatAnchorShort(nextAnchor, currY), cycleKey: latestCycleKey };
+                    return res('Up-To-Date', 3, `Skipped ${anchorLabel}`, 'bg-emerald-50 text-emerald-700 border-emerald-200', null, 'ok', formatAnchorShort(getNextAnchorAfter(currY, currM, months), currY), latestCycleKey);
                 }
-
-                if (isDueCurrentMonth) {
-                    return { status: 'Due', urgency: 1, badgeText: `Due: ${SHORT_MONTHS[currM]}`, badgeClass: 'bg-amber-100 text-amber-900 border-amber-300', focusMonth: currM, focusType: 'due', nextLabel: '', cycleKey: latestCycleKey };
+                if (latestAnchor.year === currY && latestAnchor.month === currM) {
+                    return res('Due', 1, `Due: ${SHORT_MONTHS[currM]}`, 'bg-amber-100 text-amber-900 border-amber-300', currM, 'due', '', latestCycleKey);
                 }
-
-                return {
-                    status: 'Due',
-                    urgency: 0,
-                    badgeText: lastDone ? `Overdue: ${anchorLabel}` : `Due: ${anchorLabel}`,
-                    badgeClass: lastDone ? 'bg-red-100 text-red-800 border-red-300' : 'bg-amber-100 text-amber-900 border-amber-300',
-                    focusMonth: latestAnchor.month,
-                    focusType: lastDone ? 'overdue' : 'due',
-                    nextLabel: '',
-                    cycleKey: latestCycleKey
-                };
+                return res('Due', 0, lastDone ? `Overdue: ${anchorLabel}` : `Due: ${anchorLabel}`,
+                    lastDone ? 'bg-red-100 text-red-800 border-red-300' : 'bg-amber-100 text-amber-900 border-amber-300',
+                    latestAnchor.month, lastDone ? 'overdue' : 'due', '', latestCycleKey);
             }
 
             if (months.includes(nextM)) {
                 const upcomingAnchor = { year: nextY, month: nextM };
                 const upcomingWindowStart = getCycleWindowStart(upcomingAnchor.year, upcomingAnchor.month, months);
                 const upcomingCycleKey = `${upcomingAnchor.year}-${String(upcomingAnchor.month).padStart(2, '0')}`;
-
                 if (upcomingWindowStart <= todayStr) {
-                    const upcomingSatisfied = Boolean(lastDone && lastDone >= upcomingWindowStart);
-                    const afterNext = getNextAnchorAfter(upcomingAnchor.year, upcomingAnchor.month, months);
-
-                    if (!upcomingSatisfied) {
+                    const afterNextLabel = formatAnchorShort(getNextAnchorAfter(upcomingAnchor.year, upcomingAnchor.month, months), currY);
+                    if (!(lastDone && lastDone >= upcomingWindowStart)) {
                         if (m.manualStatus === 'Up-To-Date' && m.manualCycleKey === upcomingCycleKey) {
-                            return { status: 'Up-To-Date', urgency: 3, badgeText: 'Up-To-Date', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', focusMonth: null, focusType: 'ok', nextLabel: formatAnchorShort(afterNext, currY), cycleKey: upcomingCycleKey };
+                            return res('Up-To-Date', 3, 'Up-To-Date', 'bg-emerald-100 text-emerald-800 border-emerald-200', null, 'ok', afterNextLabel, upcomingCycleKey);
                         }
-                        return { status: 'Due', urgency: 2, badgeText: `Soon: ${SHORT_MONTHS[nextM]}`, badgeClass: 'bg-amber-50 text-amber-800 border-amber-300', focusMonth: nextM, focusType: 'due', nextLabel: '', cycleKey: upcomingCycleKey };
+                        return res('Due', 2, `Soon: ${SHORT_MONTHS[nextM]}`, 'bg-amber-50 text-amber-800 border-amber-300', nextM, 'due', '', upcomingCycleKey);
                     }
-
                     if (m.manualStatus === 'Due' && m.manualCycleKey === upcomingCycleKey) {
-                        return { status: 'Due', urgency: 2, badgeText: 'Pinned Due', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300', focusMonth: nextM, focusType: 'due', nextLabel: '', cycleKey: upcomingCycleKey };
+                        return res('Due', 2, 'Pinned Due', 'bg-amber-100 text-amber-800 border-amber-300', nextM, 'due', '', upcomingCycleKey);
                     }
-                    return { status: 'Up-To-Date', urgency: 3, badgeText: 'Up-To-Date', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', focusMonth: null, focusType: 'ok', nextLabel: formatAnchorShort(afterNext, currY), cycleKey: upcomingCycleKey };
+                    return res('Up-To-Date', 3, 'Up-To-Date', 'bg-emerald-100 text-emerald-800 border-emerald-200', null, 'ok', afterNextLabel, upcomingCycleKey);
                 }
             }
 
             const nextAnchor = getNextAnchorAfter(currY, currM, months);
             const activeCycleKey = `${nextAnchor.year}-${String(nextAnchor.month).padStart(2, '0')}`;
-
             if (m.manualStatus === 'Due' && m.manualCycleKey === activeCycleKey) {
-                return { status: 'Due', urgency: 2, badgeText: 'Pinned Due', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300', focusMonth: nextAnchor.month, focusType: 'due', nextLabel: '', cycleKey: activeCycleKey };
+                return res('Due', 2, 'Pinned Due', 'bg-amber-100 text-amber-800 border-amber-300', nextAnchor.month, 'due', '', activeCycleKey);
             }
-
-            return { status: 'Up-To-Date', urgency: 3, badgeText: 'Up-To-Date', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', focusMonth: null, focusType: 'ok', nextLabel: formatAnchorShort(nextAnchor, currY), cycleKey: activeCycleKey };
+            return res('Up-To-Date', 3, 'Up-To-Date', 'bg-emerald-100 text-emerald-800 border-emerald-200', null, 'ok', formatAnchorShort(nextAnchor, currY), activeCycleKey);
         }
 
         window.dropMaintItem = function(e) {
             e.preventDefault();
             if (!activeDragContext || activeDragContext.type !== 'maint') return;
-
             const column = e.target.closest('.maint-column');
             if (!column) return;
 
@@ -2337,23 +2241,17 @@
             const item = state.maintenance.find(x => String(x.id) === activeDragContext.id);
             if (!item) return;
 
-            const currentEval = evaluateMaintSchedule(item);
-
             if (targetCol === 'Registry') {
-                // Only clear manual override if dragged FROM Due/Up-To-Date back into Master Directory
                 if (activeDragContext.sourceCol && activeDragContext.sourceCol !== 'Registry') {
                     item.manualStatus = 'Auto';
                     item.manualCycleKey = '';
                 }
             } else if (targetCol === 'Due' || targetCol === 'Up-To-Date') {
                 item.manualStatus = targetCol;
-                item.manualCycleKey = currentEval.cycleKey;
+                item.manualCycleKey = evaluateMaintSchedule(item).cycleKey;
             }
 
-            const others = state.maintenance
-                .filter(x => String(x.id) !== String(item.id))
-                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
+            const others = state.maintenance.filter(x => String(x.id) !== String(item.id)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
             if (afterElement) {
                 const insertIdx = others.findIndex(x => String(x.id) === String(afterElement.dataset.id));
                 if (insertIdx > -1) others.splice(insertIdx, 0, item);
@@ -2363,7 +2261,6 @@
             }
 
             others.forEach((x, idx) => { x.order = idx; });
-
             activeDragContext = null;
             saveDataToFirebase();
             window.renderMaintenance();
@@ -2373,9 +2270,7 @@
             e.preventDefault();
             const existingId = document.getElementById('maintId').value;
             const existing = existingId ? state.maintenance.find(x => x.id === existingId) : null;
-            const checkedMonths = [...document.querySelectorAll('input[name="maintMonth"]:checked')]
-                .map(cb => parseInt(cb.value, 10))
-                .sort((a, b) => a - b);
+            const checkedMonths = [...document.querySelectorAll('input[name="maintMonth"]:checked')].map(cb => parseInt(cb.value, 10)).sort((a, b) => a - b);
             const newName = document.getElementById('maintName').value.trim();
             const newCat = document.getElementById('maintCategory').value.trim();
 
@@ -2394,7 +2289,6 @@
             if (existing) {
                 const idx = state.maintenance.findIndex(m => m.id === existingId);
                 if (idx > -1) state.maintenance[idx] = maintData;
-                // Keep historical log labels aligned when a task is renamed
                 state.maintenanceLogs.forEach(l => {
                     if (l.taskId === existingId) {
                         l.taskName = newName;
@@ -2410,15 +2304,12 @@
             window.renderMaintenance();
         });
 
-        window.deleteMaint = function() {
-            deleteEntity('maintenance', document.getElementById('maintId').value);
-        };
+        window.deleteMaint = () => deleteEntity('maintenance', document.getElementById('maintId').value);
 
         window.markMaintDone = function(id, event) {
             if (event) event.stopPropagation();
             const maint = state.maintenance.find(m => m.id === id);
             if (!maint) return;
-
             const today = getLocalTodayStr();
             maint.lastDone = today;
             maint.manualStatus = 'Auto';
@@ -2441,19 +2332,15 @@
         window.deleteMaintLog = function(logId) {
             const deletedLog = state.maintenanceLogs.find(l => l.id === logId);
             state.maintenanceLogs = state.maintenanceLogs.filter(l => l.id !== logId);
-
-            if (deletedLog && deletedLog.taskId) {
+            if (deletedLog?.taskId) {
                 const task = state.maintenance.find(m => m.id === deletedLog.taskId);
                 if (task && task.lastDone === deletedLog.completedDate) {
-                    const remaining = state.maintenanceLogs
-                        .filter(l => l.taskId === task.id && l.completedDate)
-                        .sort((a, b) => b.completedDate.localeCompare(a.completedDate));
+                    const remaining = state.maintenanceLogs.filter(l => l.taskId === task.id && l.completedDate).sort((a, b) => b.completedDate.localeCompare(a.completedDate));
                     task.lastDone = remaining.length > 0 ? remaining[0].completedDate : '';
                     task.manualStatus = 'Auto';
                     task.manualCycleKey = '';
                 }
             }
-
             saveDataToFirebase();
             window.renderMaintLogsModal();
             window.renderMaintenance();
@@ -2464,7 +2351,6 @@
             const taskId = document.getElementById('logTaskSelect').value;
             const dateVal = document.getElementById('logDateInput').value;
             const noteVal = document.getElementById('logNoteInput').value.trim();
-
             const task = state.maintenance.find(m => m.id === taskId);
             if (!task || !dateVal) return;
 
@@ -2504,25 +2390,18 @@
             if (dateInput && !dateInput.value) dateInput.value = getLocalTodayStr();
 
             const logs = [...state.maintenanceLogs].sort((a, b) => (b.completedDate || '').localeCompare(a.completedDate || ''));
-
-            if (logs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400 italic">No completed maintenance entries logged yet. Click Done on any task card to log completions.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = logs.map(l => `
-                <tr class="hover:bg-teal-50/30 transition-colors">
-                    <td class="py-2 px-3 font-bold text-emerald-700 whitespace-nowrap"><i class="fa-regular fa-calendar-check mr-1.5"></i>${escapeHTML(l.completedDate)}</td>
-                    <td class="py-2 px-3 font-semibold text-gray-800">${escapeHTML(l.taskName)}</td>
-                    <td class="py-2 px-3 text-gray-500">${l.category ? `<span class="bg-gray-100 px-1.5 py-0.5 rounded text-[10px] font-bold">${escapeHTML(l.category)}</span>` : '-'}</td>
-                    <td class="py-2 px-3 text-gray-500 max-w-[200px] truncate" title="${escapeHTML(l.notes)}">${escapeHTML(l.notes || '-')}</td>
-                    <td class="py-2 px-3 text-center">
-                        <button type="button" data-id="${escapeHTML(l.id)}" onclick="window.deleteMaintLog(this.dataset.id)" class="text-gray-300 hover:text-red-500 transition-colors p-1" title="Remove Log Entry">
-                            <i class="fa-solid fa-trash-can text-[11px]"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = logs.length === 0
+                ? `<tr><td colspan="5" class="py-8 text-center text-gray-400 italic">No completed maintenance entries logged yet. Click Done on any task card to log completions.</td></tr>`
+                : logs.map(l => `
+                    <tr class="hover:bg-teal-50/30 transition-colors">
+                        <td class="py-2 px-3 font-bold text-emerald-700 whitespace-nowrap"><i class="fa-regular fa-calendar-check mr-1.5"></i>${escapeHTML(l.completedDate)}</td>
+                        <td class="py-2 px-3 font-semibold text-gray-800">${escapeHTML(l.taskName)}</td>
+                        <td class="py-2 px-3 text-gray-500">${l.category ? `<span class="bg-gray-100 px-1.5 py-0.5 rounded text-[10px] font-bold">${escapeHTML(l.category)}</span>` : '-'}</td>
+                        <td class="py-2 px-3 text-gray-500 max-w-[200px] truncate" title="${escapeHTML(l.notes)}">${escapeHTML(l.notes || '-')}</td>
+                        <td class="py-2 px-3 text-center">
+                            <button type="button" data-id="${escapeHTML(l.id)}" onclick="window.deleteMaintLog(this.dataset.id)" class="text-gray-300 hover:text-red-500 transition-colors p-1"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                        </td>
+                    </tr>`).join('');
         };
 
         function buildMaintCardHtml(m, evalInfo, colMode, currM, nextM, isMobile) {
@@ -2531,9 +2410,7 @@
                 ? months.map(num => {
                     let pillClass = 'bg-teal-50 text-teal-700 border-teal-200 font-semibold';
                     if (evalInfo.status === 'Due' && evalInfo.focusMonth === num) {
-                        pillClass = evalInfo.focusType === 'overdue'
-                            ? 'bg-red-100 text-red-800 border-red-300 font-extrabold'
-                            : 'bg-amber-100 text-amber-800 border-amber-300 font-extrabold';
+                        pillClass = evalInfo.focusType === 'overdue' ? 'bg-red-100 text-red-800 border-red-300 font-extrabold' : 'bg-amber-100 text-amber-800 border-amber-300 font-extrabold';
                     } else if (num === currM || num === nextM) {
                         pillClass = 'bg-emerald-50 text-emerald-700 border-emerald-200 font-bold';
                     }
@@ -2546,74 +2423,38 @@
                 ? 'border-red-200 border-l-4 border-l-red-500'
                 : (colMode === 'Due' ? 'border-amber-200 border-l-4 border-l-amber-400' : 'border-gray-200');
 
-            let rightActionsHtml = '';
-            if (colMode === 'Registry') {
-                rightActionsHtml = `
-                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${evalInfo.badgeClass} shrink-0">${escapeHTML(evalInfo.badgeText)}</span>
-                    <button type="button" data-id="${escapeHTML(m.id)}" onclick="window.openModal('maintModal', this.dataset.id)" class="text-gray-400 md:text-gray-300 hover:text-teal-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity p-1 rounded" title="Edit Task & Months">
-                        <i class="fa-solid fa-pen text-[10px]"></i>
-                    </button>
-                `;
-            } else if (colMode === 'Due') {
-                rightActionsHtml = `
-                    <button type="button" data-id="${escapeHTML(m.id)}" onclick="window.openModal('maintModal', this.dataset.id)" class="text-gray-400 md:text-gray-300 hover:text-teal-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity p-1 rounded" title="Edit Task & Months">
-                        <i class="fa-solid fa-pen text-[10px]"></i>
-                    </button>
-                    <button type="button" data-id="${escapeHTML(m.id)}" onclick="window.markMaintDone(this.dataset.id, event)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[10px] transition-all flex items-center gap-1 shadow-sm" title="Log completion today">
-                        <i class="fa-solid fa-check"></i> Done
-                    </button>
-                `;
-            } else {
-                rightActionsHtml = `
-                    <button type="button" data-id="${escapeHTML(m.id)}" onclick="window.openModal('maintModal', this.dataset.id)" class="text-gray-400 md:text-gray-300 hover:text-teal-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity p-1 rounded" title="Edit Task & Months">
-                        <i class="fa-solid fa-pen text-[10px]"></i>
-                    </button>
-                    <button type="button" data-id="${escapeHTML(m.id)}" onclick="window.markMaintDone(this.dataset.id, event)" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 font-bold rounded-lg text-[10px] transition-all flex items-center gap-1" title="Log another completion today">
-                        <i class="fa-solid fa-check"></i>
-                    </button>
-                `;
-            }
-
-            const statusPillInBody = (colMode === 'Due')
-                ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${evalInfo.badgeClass}">${escapeHTML(evalInfo.badgeText)}</span>`
-                : '';
+            const editBtn = `<button type="button" data-id="${escapeHTML(m.id)}" onclick="window.openModal('maintModal', this.dataset.id)" class="text-gray-400 md:text-gray-300 hover:text-teal-600 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity p-1 rounded" title="Edit Task & Months"><i class="fa-solid fa-pen text-[10px]"></i></button>`;
+            const rightActionsHtml = colMode === 'Registry'
+                ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${evalInfo.badgeClass} shrink-0">${escapeHTML(evalInfo.badgeText)}</span>${editBtn}`
+                : colMode === 'Due'
+                    ? `${editBtn}<button type="button" data-id="${escapeHTML(m.id)}" onclick="window.markMaintDone(this.dataset.id, event)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[10px] transition-all flex items-center gap-1 shadow-sm"><i class="fa-solid fa-check"></i> Done</button>`
+                    : `${editBtn}<button type="button" data-id="${escapeHTML(m.id)}" onclick="window.markMaintDone(this.dataset.id, event)" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 font-bold rounded-lg text-[10px] transition-all flex items-center gap-1"><i class="fa-solid fa-check"></i></button>`;
 
             const nextCycleHint = (colMode === 'Up-To-Date' && evalInfo.nextLabel)
-                ? `<span class="text-teal-700 font-semibold shrink-0">Next: ${escapeHTML(evalInfo.nextLabel)}</span>`
-                : '';
+                ? `<span class="text-teal-700 font-semibold shrink-0">Next: ${escapeHTML(evalInfo.nextLabel)}</span>` : '';
 
             return `
-                <div id="${domIdPrefix}${escapeHTML(m.id)}"
-                     data-id="${escapeHTML(m.id)}"
-                     draggable="${isMobile ? 'false' : 'true'}"
+                <div id="${domIdPrefix}${escapeHTML(m.id)}" data-id="${escapeHTML(m.id)}" draggable="${isMobile ? 'false' : 'true'}"
                      ondblclick="window.openModal('maintModal', this.dataset.id)"
-                     ondragstart="window.handleDragStart(event, 'maint', this.dataset.id, '${colMode}')"
-                     ondragend="window.handleDragEnd(event)"
-                     title="Double-click to edit schedule or notes"
+                     ondragstart="window.handleDragStart(event, 'maint', this.dataset.id, '${colMode}')" ondragend="window.handleDragEnd(event)"
                      class="maint-card bg-white px-3 py-2.5 rounded-xl shadow-sm border ${cardBorderAccent} hover:border-teal-400 hover:shadow transition-all duration-150 group relative">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap mb-1">
                                 ${m.category ? `<span class="text-[9px] font-bold uppercase tracking-wider text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">${escapeHTML(m.category)}</span>` : ''}
                                 <div class="flex items-center gap-1 flex-wrap">${monthPillsHtml}</div>
-                                ${statusPillInBody}
+                                ${colMode === 'Due' ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${evalInfo.badgeClass}">${escapeHTML(evalInfo.badgeText)}</span>` : ''}
                             </div>
                             <h4 class="text-xs font-bold text-gray-900 leading-snug break-words md:truncate" title="${escapeHTML(m.name)}">${escapeHTML(m.name)}</h4>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">${rightActionsHtml}</div>
                     </div>
-
                     <div class="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-gray-50 text-[10px] text-gray-400">
-                        <span class="shrink-0">
-                            ${m.lastDone
-                                ? `<i class="fa-solid fa-clock-rotate-left text-emerald-500 mr-1"></i>Last: <strong class="text-gray-600">${escapeHTML(m.lastDone)}</strong>`
-                                : `<i class="fa-regular fa-circle mr-1"></i>Never logged`}
-                        </span>
+                        <span class="shrink-0">${m.lastDone ? `<i class="fa-solid fa-clock-rotate-left text-emerald-500 mr-1"></i>Last: <strong class="text-gray-600">${escapeHTML(m.lastDone)}</strong>` : `<i class="fa-regular fa-circle mr-1"></i>Never logged`}</span>
                         ${nextCycleHint || (m.notes ? `<span class="truncate text-gray-400" title="${escapeHTML(m.notes)}">${escapeHTML(m.notes)}</span>` : '')}
                     </div>
                     ${(nextCycleHint && m.notes) ? `<div class="mt-1 text-[10px] text-gray-400 truncate" title="${escapeHTML(m.notes)}">${escapeHTML(m.notes)}</div>` : ''}
-                </div>
-            `;
+                </div>`;
         }
 
         window.renderMaintenance = function() {
@@ -2628,17 +2469,12 @@
             const isMobile = isMobileViewport();
 
             const windowBadge = document.getElementById('maintCurrentWindowBadge');
-            if (windowBadge) {
-                windowBadge.innerHTML = `<i class="fa-regular fa-calendar mr-1"></i> Lookahead: ${SHORT_MONTHS[currM]} &amp; ${SHORT_MONTHS[nextM]}`;
-            }
-
+            if (windowBadge) windowBadge.innerHTML = `<i class="fa-regular fa-calendar mr-1"></i> Lookahead: ${SHORT_MONTHS[currM]} &amp; ${SHORT_MONTHS[nextM]}`;
             const logCountBadge = document.getElementById('maintLogCountBadge');
             if (logCountBadge) logCountBadge.innerText = state.maintenanceLogs.length;
 
             const categories = [...new Set(state.maintenance.map(m => m.category).filter(Boolean))].sort();
-            if (state.currentMaintFilter !== 'All' && !categories.includes(state.currentMaintFilter)) {
-                state.currentMaintFilter = 'All';
-            }
+            if (state.currentMaintFilter !== 'All' && !categories.includes(state.currentMaintFilter)) state.currentMaintFilter = 'All';
 
             const catSelect = document.getElementById('maintCategoryFilter');
             if (catSelect) {
@@ -2646,63 +2482,17 @@
                     categories.map(c => `<option value="${escapeHTML(c)}" ${c === state.currentMaintFilter ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
             }
 
-            const filtered = (state.currentMaintFilter === 'All'
-                ? [...state.maintenance]
-                : state.maintenance.filter(m => m.category === state.currentMaintFilter)
-            ).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
+            const filtered = (state.currentMaintFilter === 'All' ? [...state.maintenance] : state.maintenance.filter(m => m.category === state.currentMaintFilter))
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
             const evaluated = filtered.map(m => ({ task: m, evalInfo: evaluateMaintSchedule(m, now) }));
-
-            const directoryList = evaluated;
-            const dueList = evaluated
-                .filter(entry => entry.evalInfo.status === 'Due')
-                .sort((a, b) => (a.evalInfo.urgency - b.evalInfo.urgency) || ((a.task.order ?? 0) - (b.task.order ?? 0)));
-            const upToDateList = evaluated.filter(entry => entry.evalInfo.status === 'Up-To-Date');
-
+            const dueList = evaluated.filter(e => e.evalInfo.status === 'Due').sort((a, b) => (a.evalInfo.urgency - b.evalInfo.urgency) || ((a.task.order ?? 0) - (b.task.order ?? 0)));
+            const upToDateList = evaluated.filter(e => e.evalInfo.status === 'Up-To-Date');
             const hasOverdue = dueList.some(e => e.evalInfo.focusType === 'overdue');
+
             const columns = [
-                {
-                    id: 'Registry',
-                    shortName: 'Directory',
-                    name: '1) Master Home Directory',
-                    subtitle: 'Permanent inventory of all recurring tasks',
-                    dot: 'bg-slate-500',
-                    activeTab: 'bg-white text-slate-800 shadow-sm ring-1 ring-slate-200',
-                    bg: 'bg-gray-50',
-                    header: 'text-gray-700',
-                    badge: 'bg-gray-200 text-gray-700',
-                    icon: 'fa-book-bookmark',
-                    entries: directoryList,
-                    emptyMsg: 'No recurring tasks added yet — click New Task above'
-                },
-                {
-                    id: 'Due',
-                    shortName: 'Due / Overdue',
-                    name: '2) Due Soon & Overdue',
-                    subtitle: `${SHORT_MONTHS[currM]}–${SHORT_MONTHS[nextM]} window + any missed cycles`,
-                    dot: hasOverdue ? 'bg-red-500' : 'bg-amber-500',
-                    activeTab: 'bg-white text-amber-900 shadow-sm ring-1 ring-amber-200',
-                    bg: 'bg-amber-50/50',
-                    header: 'text-amber-800',
-                    badge: hasOverdue ? 'bg-red-100 text-red-800' : 'bg-amber-200 text-amber-800',
-                    icon: 'fa-bell',
-                    entries: dueList,
-                    emptyMsg: 'All scheduled tasks are caught up!'
-                },
-                {
-                    id: 'Up-To-Date',
-                    shortName: 'Up-To-Date',
-                    name: '3) Completed / Up-To-Date',
-                    subtitle: 'Satisfied for the current cycle',
-                    dot: 'bg-emerald-500',
-                    activeTab: 'bg-white text-emerald-800 shadow-sm ring-1 ring-emerald-200',
-                    bg: 'bg-emerald-50/50',
-                    header: 'text-emerald-800',
-                    badge: 'bg-emerald-200 text-emerald-800',
-                    icon: 'fa-circle-check',
-                    entries: upToDateList,
-                    emptyMsg: 'No completed cycles yet'
-                }
+                { id: 'Registry', shortName: 'Directory', name: '1) Master Home Directory', subtitle: 'Permanent inventory of all recurring tasks', dot: 'bg-slate-500', activeTab: 'bg-white text-slate-800 shadow-sm ring-1 ring-slate-200', bg: 'bg-gray-50', header: 'text-gray-700', badge: 'bg-gray-200 text-gray-700', icon: 'fa-book-bookmark', entries: evaluated, emptyMsg: 'No recurring tasks added yet — click New Task above' },
+                { id: 'Due', shortName: 'Due / Overdue', name: '2) Due Soon & Overdue', subtitle: `${SHORT_MONTHS[currM]}–${SHORT_MONTHS[nextM]} window + any missed cycles`, dot: hasOverdue ? 'bg-red-500' : 'bg-amber-500', activeTab: 'bg-white text-amber-900 shadow-sm ring-1 ring-amber-200', bg: 'bg-amber-50/50', header: 'text-amber-800', badge: hasOverdue ? 'bg-red-100 text-red-800' : 'bg-amber-200 text-amber-800', icon: 'fa-bell', entries: dueList, emptyMsg: 'All scheduled tasks are caught up!' },
+                { id: 'Up-To-Date', shortName: 'Up-To-Date', name: '3) Completed / Up-To-Date', subtitle: 'Satisfied for the current cycle', dot: 'bg-emerald-500', activeTab: 'bg-white text-emerald-800 shadow-sm ring-1 ring-emerald-200', bg: 'bg-emerald-50/50', header: 'text-emerald-800', badge: 'bg-emerald-200 text-emerald-800', icon: 'fa-circle-check', entries: upToDateList, emptyMsg: 'No completed cycles yet' }
             ];
 
             if (mobileTabs) {
@@ -2714,25 +2504,18 @@
                             <span class="w-1.5 h-1.5 rounded-full ${col.dot} shrink-0"></span>
                             <span class="truncate">${col.shortName}</span>
                             <span class="text-[10px] ${isActive ? 'opacity-90 font-extrabold' : 'opacity-60'}">${col.entries.length}</span>
-                        </button>
-                    `;
+                        </button>`;
                 }).join('');
             }
 
             columns.forEach(col => {
-                const cardsHtml = col.entries
-                    .map(entry => buildMaintCardHtml(entry.task, entry.evalInfo, col.id, currM, nextM, isMobile))
-                    .join('');
-
+                const cardsHtml = col.entries.map(entry => buildMaintCardHtml(entry.task, entry.evalInfo, col.id, currM, nextM, isMobile)).join('');
                 const mobileVisCls = (state.mobileMaintTab === col.id) ? 'flex' : 'hidden md:flex';
-
                 board.innerHTML += `
                     <div class="min-w-0 ${mobileVisCls} flex-col bg-white rounded-2xl p-1 border border-gray-200 shadow-sm">
                         <div class="${col.bg} mb-1.5 px-3.5 py-2.5 flex justify-between items-center rounded-t-xl border-b border-gray-100">
                             <div>
-                                <h3 class="font-bold text-xs ${col.header} flex items-center gap-1.5">
-                                    <i class="fa-solid ${col.icon} opacity-80"></i> ${col.name}
-                                </h3>
+                                <h3 class="font-bold text-xs ${col.header} flex items-center gap-1.5"><i class="fa-solid ${col.icon} opacity-80"></i> ${col.name}</h3>
                                 <p class="text-[10px] font-medium text-gray-400">${col.subtitle}</p>
                             </div>
                             <span class="${col.badge} text-xs px-2 py-0.5 rounded-full font-bold shadow-sm">${col.entries.length}</span>
@@ -2741,8 +2524,7 @@
                             ${cardsHtml}
                             ${col.entries.length === 0 ? `<div class="text-center text-xs text-gray-400 italic py-6">${col.emptyMsg}</div>` : ''}
                         </div>
-                    </div>
-                `;
+                    </div>`;
             });
         };
 
@@ -2759,10 +2541,8 @@
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                const overlay = document.getElementById('modalOverlay');
-                if (overlay && !overlay.classList.contains('hidden')) window.closeModals();
-                const dropdown = document.getElementById('gearDropdown');
-                if (dropdown && !dropdown.classList.contains('hidden')) dropdown.classList.add('hidden');
+                if (!document.getElementById('modalOverlay')?.classList.contains('hidden')) window.closeModals();
+                document.getElementById('gearDropdown')?.classList.add('hidden');
             }
         });
 
@@ -2773,7 +2553,7 @@
             if (headerBox) headerBox.innerHTML = HOME_SVG;
 
             initMonthPills();
-            attachHorizontalSwipe('todoActiveBoard', TODO_COLUMN_ORDER, () => state.mobileTodoTab, window.setMobileTodoTab);
+            attachHorizontalSwipe('todoActiveBoard', TODO_TAB_ORDER, () => state.mobileTodoTab, window.setMobileTodoTab);
             attachHorizontalSwipe('maintenanceBoard', MAINT_COLUMN_ORDER, () => state.mobileMaintTab, window.setMobileMaintTab);
 
             const mq = window.matchMedia('(max-width: 767.98px)');
@@ -2787,10 +2567,7 @@
             window.renderTodos();
 
             let savedWorkspace = null;
-            try {
-                savedWorkspace = localStorage.getItem('juggler_workspace');
-            } catch (e) {}
-
+            try { savedWorkspace = localStorage.getItem('juggler_workspace'); } catch (e) {}
             if (savedWorkspace) {
                 document.getElementById('passcodeInput').value = savedWorkspace;
                 try {
