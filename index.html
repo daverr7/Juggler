@@ -33,9 +33,9 @@
         .todo-card:active, .proposal-card:active, .event-card:active { cursor: grabbing; }
         .dragging { opacity: 0.45; border: 2px dashed #3b82f6 !important; transform: scale(0.98); }
 
-        /* Tag Group Dragging */
-        .tag-group.dragging-tag { opacity: 0.5; border: 2px dashed #3b82f6; border-radius: 12px; padding: 4px; transform: scale(0.99); }
-        .tag-group { transition: transform 0.2s; }
+        /* Tag Group & Library Tag Row Dragging */
+        .tag-group.dragging-tag, .lib-tag-row.dragging-tag { opacity: 0.5; border: 2px dashed #3b82f6; border-radius: 12px; transform: scale(0.99); }
+        .tag-group, .lib-tag-row { transition: transform 0.2s; }
 
         /* Progress Bar Styling */
         progress::-webkit-progress-bar { background-color: #e5e7eb; border-radius: 9999px; }
@@ -60,7 +60,7 @@
             <div id="loginBrandSvg" class="w-28 h-28 mx-auto mb-3 flex items-center justify-center"></div>
 
             <h1 class="text-3xl font-extrabold mb-1 tracking-tight text-gray-900">Juggler</h1>
-            <p class="text-gray-500 mb-6 text-sm font-medium">Proposals, Projects, Pipeline, & Events</p>
+            <p class="text-gray-500 mb-6 text-sm font-medium">Proposals, Projects, Pipeline, Events, &amp; Library</p>
             
             <form id="loginForm" class="space-y-4">
                 <input type="text" id="passcodeInput" required placeholder="e.g., example" 
@@ -90,6 +90,7 @@
                 <button onclick="window.switchSection('proposals')" id="navProposals" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all">Proposals</button>
                 <button onclick="window.switchSection('projects')" id="navProjects" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all">Projects</button>
                 <button onclick="window.switchSection('events')" id="navEvents" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all">Events</button>
+                <button onclick="window.switchSection('library')" id="navLibrary" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all">Library</button>
             </nav>
 
             <div class="flex items-center gap-2">
@@ -341,6 +342,64 @@
 
                 <div class="flex gap-6 flex-1 pb-4 w-full overflow-x-auto" id="eventsBoard"></div>
             </div>
+
+            <!-- SECTION: REFERENCE LIBRARY -->
+            <div id="section-library" class="absolute inset-0 p-6 overflow-y-auto fade-in flex flex-col hidden">
+                <!-- Header Row -->
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Reference Library</h2>
+                        <p class="text-gray-500 text-sm">Quick folder-path pointers to past proposals and project reports.</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="window.openModal('libraryTagsModal')" class="bg-white hover:bg-slate-50 text-slate-700 border border-gray-200 hover:border-blue-300 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-blue-600 text-xs"></i>
+                            <span>Manage Tags</span>
+                            <span id="libraryManageTagsCount" class="bg-slate-100 text-slate-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                        </button>
+                        <button onclick="window.openModal('libraryModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Add Reference
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter & Search Toolbar -->
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-gray-200 mb-4 space-y-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <!-- Segmented Work Type Filter: All / Proposals / Project Work -->
+                        <div id="libraryTypeSegments" class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 shadow-inner"></div>
+
+                        <!-- Instant Search Input -->
+                        <div class="relative flex-1 min-w-[220px]">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                            <input type="text" id="librarySearchInput" oninput="window.handleLibrarySearch(this.value)" placeholder="Search title, folder path, FY, or tag..."
+                                class="w-full pl-9 pr-8 py-2 bg-gray-50 focus:bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition-all">
+                            <button id="btnClearLibrarySearch" onclick="window.handleLibrarySearch('')" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1" title="Clear Search">
+                                <i class="fa-solid fa-circle-xmark text-xs"></i>
+                            </button>
+                        </div>
+
+                        <!-- Fiscal Year Dropdown -->
+                        <div class="flex items-center gap-1.5 bg-gray-50 px-3 py-2 rounded-xl border border-gray-200">
+                            <span class="text-xs font-bold text-gray-500 uppercase">FY:</span>
+                            <select id="libraryFySelect" onchange="window.setLibraryFyFilter(this.value)" class="bg-transparent text-gray-800 text-sm font-bold focus:outline-none cursor-pointer"></select>
+                        </div>
+
+                        <!-- Reset Filters Button -->
+                        <button id="btnResetLibraryFilters" onclick="window.resetLibraryFilters()" class="hidden px-3 py-2 text-xs font-bold text-slate-600 hover:text-red-600 bg-gray-50 hover:bg-red-50 border border-gray-200 hover:border-red-200 rounded-xl transition-colors">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Filters
+                        </button>
+                    </div>
+
+                    <!-- Clickable Tag Filter Pill Strip -->
+                    <div id="libraryTagStrip" class="flex items-center gap-1.5 flex-wrap pt-2.5 border-t border-gray-100"></div>
+                </div>
+
+                <!-- Clean List View Container -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div id="libraryListContainer" class="divide-y divide-gray-100"></div>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -554,6 +613,103 @@
                 </div>
             </form>
         </div>
+
+        <!-- Reference Library Add / Edit Modal -->
+        <div id="libraryModal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-lg w-full mx-4 relative transform transition-all max-h-[90vh] overflow-y-auto">
+            <button onclick="window.closeModals()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full flex items-center justify-center transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-xl font-bold mb-4" id="libraryModalTitle">Add Reference</h3>
+            <form id="formLibrary" class="space-y-4">
+                <input type="hidden" id="libId">
+                <input type="hidden" id="libWorkType" value="Project">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Work Type 2-Button Toggle -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Work Type</label>
+                        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                            <button type="button" id="btnLibTypeProposal" onclick="window.setLibraryModalWorkType('Proposal')" class="py-1.5 px-3 rounded-lg text-xs font-bold transition-all">
+                                Proposal
+                            </button>
+                            <button type="button" id="btnLibTypeProject" onclick="window.setLibraryModalWorkType('Project')" class="py-1.5 px-3 rounded-lg text-xs font-bold transition-all">
+                                Project Work
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fiscal Year -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Fiscal Year</label>
+                        <input type="text" id="libFy" list="libraryFyList" placeholder="e.g., FY27" required
+                            class="w-full px-3.5 py-2 border rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <datalist id="libraryFyList"></datalist>
+                    </div>
+                </div>
+
+                <!-- Reference Title -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                    <input type="text" id="libTitle" placeholder="e.g., NOAA Atlas 15 Extreme Precipitation Report" required
+                        class="w-full px-4 py-2 border rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Folder Path -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Folder Path</label>
+                    <input type="text" id="libPath" placeholder="\\svr-projects\Projects\2026\Kingston-01_TideGate\Final_Report" required
+                        onblur="this.value = window.cleanFolderPath(this.value)"
+                        class="w-full px-3.5 py-2 border rounded-xl font-mono text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-[11px] text-gray-400 mt-1">Tip: In File Explorer, Shift + Right-Click folder &rarr; "Copy as path" and paste here.</p>
+                </div>
+
+                <!-- Interactive Tags Picker -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tags</label>
+                    <div id="libSelectedTagsBox" class="flex flex-wrap gap-1.5 mb-2 min-h-[28px] p-2 bg-slate-50 border border-gray-200 rounded-xl"></div>
+                    <div class="flex gap-2">
+                        <input type="text" id="libNewTagInput" placeholder="Type a tag and press Enter or comma..."
+                            class="flex-1 px-3.5 py-1.5 border rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="button" onclick="window.addTagFromLibraryModalInput()" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
+                            Add Tag
+                        </button>
+                    </div>
+                    <div id="libExistingTagsQuickContainer" class="mt-2.5">
+                        <span class="block text-[11px] font-semibold text-gray-400 mb-1.5">Click existing tags to toggle:</span>
+                        <div id="libExistingTagsQuickList" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                    <button type="button" id="btnDeleteLib" onclick="window.deleteLibraryReference()" class="hidden px-4 py-2 text-red-600 hover:bg-red-50 rounded-xl font-medium mr-auto">Delete</button>
+                    <button type="button" onclick="window.closeModals()" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium text-sm">Cancel</button>
+                    <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-semibold hover:bg-blue-700">Save Reference</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Manage & Reorder Library Tags Modal -->
+        <div id="libraryTagsModal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-lg w-full mx-4 relative transform transition-all max-h-[90vh] flex flex-col">
+            <button onclick="window.closeModals()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full flex items-center justify-center transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            <div class="mb-4 pr-8">
+                <h3 class="text-xl font-bold text-gray-900">Manage Library Tags</h3>
+                <p class="text-xs text-gray-500 mt-1">Drag rows (or use arrows) to rearrange tag order. Rename any tag to update or merge it across every reference immediately.</p>
+            </div>
+
+            <!-- Create New Tag Row -->
+            <form id="formAddLibraryTagGlobal" class="flex gap-2 mb-4">
+                <input type="text" id="newGlobalLibraryTagInput" placeholder="Create a new tag (e.g., Grant Narrative)..."
+                    class="flex-1 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shrink-0">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Tag
+                </button>
+            </form>
+
+            <!-- Draggable & Editable Tag List -->
+            <div id="libraryTagsManagerList" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[160px] max-h-[52vh]"></div>
+
+            <div class="flex justify-end pt-4 mt-4 border-t border-gray-100">
+                <button type="button" onclick="window.closeModals()" class="bg-gray-900 hover:bg-gray-800 text-white px-5 py-2 rounded-xl text-sm font-semibold transition-colors">Done</button>
+            </div>
+        </div>
     </div>
 
     <script type="module">
@@ -588,6 +744,12 @@
             todos: [],
             events: [],
             tagOrder: [],
+            library: [],
+            libraryTagOrder: [],
+            libraryTypeFilter: 'All',
+            libraryFyFilter: 'All',
+            libraryTagFilter: 'All',
+            librarySearch: '',
             currentPasscode: '',
             activeSection: 'todos',
             expandedProjects: new Set(),
@@ -605,6 +767,8 @@
         const projectColors = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef', '#f43f5e'];
         let unsubscribeSnapshot = null;
         let activeDragContext = null;
+        let modalLibraryDraftTags = [];
+        let draggedLibraryTag = null;
 
         // Centralized Juggler Brand SVG
         const JUGGLER_SVG = `
@@ -656,7 +820,12 @@
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
 
-        const WORK_ARRAY_KEYS = ['projects', 'proposals', 'deliverables', 'todos', 'events', 'tagOrder'];
+        window.cleanFolderPath = function(rawPath) {
+            if (!rawPath) return '';
+            return String(rawPath).trim().replace(/^"+|"+$/g, '').trim();
+        };
+
+        const WORK_ARRAY_KEYS = ['projects', 'proposals', 'deliverables', 'todos', 'events', 'tagOrder', 'library', 'libraryTagOrder'];
 
         function extractPersistedData() {
             const payload = { fiscalGoals: state.fiscalGoals || {} };
@@ -835,6 +1004,7 @@
                 setupEventYearSelector();
                 window.renderEvents();
             }
+            if (state.activeSection === 'library') window.renderLibrary();
         }
 
         async function saveDataToFirebase() {
@@ -886,6 +1056,47 @@
                 { id: 'ev3', name: 'APWA PWX Public Works Expo', status: 'Auto', timingMonth: String(laterMonthNum), location: 'Chicago, IL', abstractDue: 'January 15', year: thisCalYear, notes: 'Annual municipal networking' },
                 { id: 'ev4', name: 'ASCE Annual Convention', status: 'Attending', timingMonth: '10', location: 'Orlando, FL', abstractDue: 'March 1', year: thisCalYear - 1, notes: 'Attended technical workshops' }
             ];
+            state.libraryTagOrder = [
+                'Climate Resilience',
+                'Hydraulics / Coastal',
+                'Stormwater',
+                'Scope & Fee',
+                'Water / LCRI'
+            ];
+            state.library = [
+                {
+                    id: 'lib_demo_1',
+                    workType: 'Project',
+                    fy: 'FY27',
+                    title: 'NOAA Atlas 15 Extreme Precipitation Evaluation',
+                    path: '\\\\svr-projects\\Projects\\2026\\25-089_MassDEP_NOAA15\\Final_Report',
+                    tags: ['Climate Resilience', 'Stormwater']
+                },
+                {
+                    id: 'lib_demo_2',
+                    workType: 'Project',
+                    fy: 'FY27',
+                    title: 'Kingston-01 Tussock Brook Tide Gate Hydraulic Report',
+                    path: '\\\\svr-projects\\Projects\\2026\\26-031_Kingston01_TideGate\\Hydraulics',
+                    tags: ['Hydraulics / Coastal', 'Climate Resilience']
+                },
+                {
+                    id: 'lib_demo_3',
+                    workType: 'Proposal',
+                    fy: 'FY27',
+                    title: 'Municipal LSLI & LCRI Statistical Risk-Binning Scope',
+                    path: '\\\\svr-proposals\\Proposals\\FY27\\P27-044_LCRI_Compliance_Scope',
+                    tags: ['Scope & Fee', 'Water / LCRI']
+                },
+                {
+                    id: 'lib_demo_4',
+                    workType: 'Proposal',
+                    fy: 'FY26',
+                    title: 'Watershed Protection Standard Web Calculator Proposal',
+                    path: '\\\\svr-proposals\\Proposals\\FY26\\P26-112_Stormwater_Calculator',
+                    tags: ['Scope & Fee', 'Stormwater']
+                }
+            ];
             refreshAllUI();
         }
 
@@ -932,6 +1143,17 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') window.closeModals();
             });
+
+            // Tag input Enter / comma key handling in Library Add/Edit modal
+            const libNewTagInput = document.getElementById('libNewTagInput');
+            if (libNewTagInput) {
+                libNewTagInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ',') {
+                        e.preventDefault();
+                        window.addTagFromLibraryModalInput();
+                    }
+                });
+            }
 
             // Seamless session pass-through: auto-login if passcode is stored
             let savedWorkspace = null;
@@ -997,7 +1219,7 @@
             const inactiveNavClass = 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-blue-600 hover:bg-white/80 transition-all';
             const activeNavClass = 'px-4 py-2 text-sm font-bold rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 transition-all';
 
-            ['todos', 'proposals', 'projects', 'events'].forEach(id => {
+            ['todos', 'proposals', 'projects', 'events', 'library'].forEach(id => {
                 const sec = document.getElementById(`section-${id}`);
                 if (sec) sec.classList.add('hidden');
                 const navBtn = document.getElementById(`nav${id.charAt(0).toUpperCase() + id.slice(1)}`);
@@ -1013,6 +1235,7 @@
             if (sectionId === 'proposals') window.renderProposals();
             if (sectionId === 'projects') window.renderProjects();
             if (sectionId === 'events') window.renderEvents();
+            if (sectionId === 'library') window.renderLibrary();
         };
 
         window.exportData = function() {
@@ -2211,6 +2434,601 @@
         };
 
         // ==========================================
+        // 10. REFERENCE LIBRARY MODULE
+        // ==========================================
+        function syncLibraryTagOrder() {
+            if (!Array.isArray(state.libraryTagOrder)) state.libraryTagOrder = [];
+            if (!Array.isArray(state.library)) state.library = [];
+
+            const ordered = [];
+            const seenLower = new Set();
+
+            state.libraryTagOrder.forEach(t => {
+                const trimmed = String(t || '').trim();
+                if (trimmed && !seenLower.has(trimmed.toLowerCase())) {
+                    seenLower.add(trimmed.toLowerCase());
+                    ordered.push(trimmed);
+                }
+            });
+
+            state.library.forEach(item => {
+                (item.tags || []).forEach(t => {
+                    const trimmed = String(t || '').trim();
+                    if (trimmed && !seenLower.has(trimmed.toLowerCase())) {
+                        seenLower.add(trimmed.toLowerCase());
+                        ordered.push(trimmed);
+                    }
+                });
+            });
+
+            state.libraryTagOrder = ordered;
+            return ordered;
+        }
+
+        function sortTagsByOrder(tagsArray) {
+            const masterOrder = syncLibraryTagOrder();
+            const lowerMap = new Map(masterOrder.map((t, idx) => [t.toLowerCase(), idx]));
+            return [...(tagsArray || [])].sort((a, b) => {
+                const ia = lowerMap.has(String(a).toLowerCase()) ? lowerMap.get(String(a).toLowerCase()) : 9999;
+                const ib = lowerMap.has(String(b).toLowerCase()) ? lowerMap.get(String(b).toLowerCase()) : 9999;
+                return ia - ib;
+            });
+        }
+
+        window.setLibraryTypeFilter = function(typeVal) {
+            state.libraryTypeFilter = typeVal;
+            window.renderLibrary();
+        };
+
+        window.setLibraryFyFilter = function(fyVal) {
+            state.libraryFyFilter = fyVal;
+            window.renderLibrary();
+        };
+
+        window.toggleLibraryTagFilter = function(idx) {
+            const tags = syncLibraryTagOrder();
+            const clickedTag = idx === -1 ? 'All' : (tags[idx] || 'All');
+            state.libraryTagFilter = (state.libraryTagFilter === clickedTag) ? 'All' : clickedTag;
+            window.renderLibrary();
+        };
+
+        window.filterLibraryByTagName = function(tagName) {
+            state.libraryTagFilter = (state.libraryTagFilter === tagName) ? 'All' : tagName;
+            window.renderLibrary();
+        };
+
+        window.handleLibrarySearch = function(val) {
+            state.librarySearch = val || '';
+            const input = document.getElementById('librarySearchInput');
+            if (input && input.value !== state.librarySearch) {
+                input.value = state.librarySearch;
+            }
+            const clearBtn = document.getElementById('btnClearLibrarySearch');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !state.librarySearch);
+            window.renderLibrary();
+        };
+
+        window.resetLibraryFilters = function() {
+            state.libraryTypeFilter = 'All';
+            state.libraryFyFilter = 'All';
+            state.libraryTagFilter = 'All';
+            state.librarySearch = '';
+            const input = document.getElementById('librarySearchInput');
+            if (input) input.value = '';
+            const clearBtn = document.getElementById('btnClearLibrarySearch');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            window.renderLibrary();
+        };
+
+        window.copyLibraryPath = function(itemId, btnEl) {
+            const item = (state.library || []).find(x => x.id === itemId);
+            if (!item || !item.path) return;
+
+            const showCopiedFeedback = () => {
+                window.showToast('Folder path copied to clipboard');
+                if (btnEl) {
+                    const origHtml = btnEl.dataset.origHtml || btnEl.innerHTML;
+                    btnEl.dataset.origHtml = origHtml;
+                    btnEl.innerHTML = `<i class="fa-solid fa-check"></i><span>Copied!</span>`;
+                    btnEl.classList.add('!bg-emerald-600', '!text-white', '!border-emerald-600');
+                    setTimeout(() => {
+                        btnEl.innerHTML = origHtml;
+                        btnEl.classList.remove('!bg-emerald-600', '!text-white', '!border-emerald-600');
+                    }, 1600);
+                }
+            };
+
+            const fallbackCopy = () => {
+                const ta = document.createElement('textarea');
+                ta.value = item.path;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(ta);
+                showCopiedFeedback();
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(item.path).then(showCopiedFeedback).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        };
+
+        window.renderLibrary = function() {
+            const listContainer = document.getElementById('libraryListContainer');
+            const segContainer = document.getElementById('libraryTypeSegments');
+            const fySelect = document.getElementById('libraryFySelect');
+            const tagStrip = document.getElementById('libraryTagStrip');
+            const manageCount = document.getElementById('libraryManageTagsCount');
+            if (!listContainer || !segContainer || !fySelect || !tagStrip) return;
+
+            const allItems = state.library || [];
+            const orderedTags = syncLibraryTagOrder();
+            if (manageCount) manageCount.innerText = orderedTags.length;
+
+            if (state.libraryTagFilter !== 'All' && !orderedTags.includes(state.libraryTagFilter)) {
+                state.libraryTagFilter = 'All';
+            }
+
+            // 1. Segmented Work Type Filter: All / Proposals / Project Work
+            const propCount = allItems.filter(x => x.workType === 'Proposal').length;
+            const projCount = allItems.filter(x => x.workType !== 'Proposal').length;
+            const segOptions = [
+                { id: 'All', label: 'All', count: allItems.length },
+                { id: 'Proposal', label: 'Proposals', count: propCount },
+                { id: 'Project', label: 'Project Work', count: projCount }
+            ];
+
+            segContainer.innerHTML = segOptions.map(opt => {
+                const isActive = state.libraryTypeFilter === opt.id;
+                const btnCls = isActive
+                    ? 'bg-white text-gray-900 shadow-sm font-bold'
+                    : 'text-slate-600 hover:text-gray-900 font-semibold';
+                const badgeCls = isActive
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'bg-slate-200/80 text-slate-600';
+                return `
+                    <button type="button" onclick="window.setLibraryTypeFilter('${opt.id}')" class="px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 ${btnCls}">
+                        <span>${opt.label}</span>
+                        <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${badgeCls}">${opt.count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 2. Fiscal Year Filter Options
+            const fySet = new Set();
+            allItems.forEach(x => { if (x.fy) fySet.add(x.fy); });
+            const sortedFys = Array.from(fySet).sort().reverse();
+            if (state.libraryFyFilter !== 'All' && !fySet.has(state.libraryFyFilter)) {
+                state.libraryFyFilter = 'All';
+            }
+            fySelect.innerHTML = `<option value="All" ${state.libraryFyFilter === 'All' ? 'selected' : ''}>All FYs</option>` +
+                sortedFys.map(fy => `<option value="${escapeHTML(fy)}" ${state.libraryFyFilter === fy ? 'selected' : ''}>${escapeHTML(fy)}</option>`).join('');
+
+            // 3. Tag Filter Pill Strip (ordered by state.libraryTagOrder)
+            const tagCounts = new Map();
+            orderedTags.forEach(t => tagCounts.set(t, 0));
+            allItems.forEach(item => {
+                (item.tags || []).forEach(t => {
+                    if (tagCounts.has(t)) tagCounts.set(t, tagCounts.get(t) + 1);
+                });
+            });
+
+            if (orderedTags.length === 0) {
+                tagStrip.innerHTML = `
+                    <span class="text-xs text-gray-400 italic">No tags created yet.</span>
+                    <button type="button" onclick="window.openModal('libraryTagsModal')" class="text-xs font-semibold text-blue-600 hover:underline ml-2">
+                        <i class="fa-solid fa-plus mr-0.5"></i>Create tags
+                    </button>
+                `;
+            } else {
+                const allActive = state.libraryTagFilter === 'All';
+                let pillsHtml = `
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mr-1"><i class="fa-solid fa-tags mr-1"></i>Tags:</span>
+                    <button type="button" onclick="window.toggleLibraryTagFilter(-1)" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${allActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                        All
+                    </button>
+                `;
+                pillsHtml += orderedTags.map((tag, idx) => {
+                    const active = state.libraryTagFilter === tag;
+                    const cnt = tagCounts.get(tag) || 0;
+                    const cls = active
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/60';
+                    const cntCls = active ? 'bg-white/25 text-white' : 'bg-slate-200/80 text-slate-600';
+                    return `
+                        <button type="button" onclick="window.toggleLibraryTagFilter(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 ${cls}">
+                            <span>${escapeHTML(tag)}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full ${cntCls}">${cnt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                pillsHtml += `
+                    <button type="button" onclick="window.openModal('libraryTagsModal')" class="ml-auto text-xs font-semibold text-slate-400 hover:text-blue-600 px-2 py-1 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-1" title="Rename or reorder tags">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit Tags
+                    </button>
+                `;
+                tagStrip.innerHTML = pillsHtml;
+            }
+
+            // 4. Reset Button Visibility
+            const hasActiveFilters = state.libraryTypeFilter !== 'All' || state.libraryFyFilter !== 'All' || state.libraryTagFilter !== 'All' || !!state.librarySearch.trim();
+            const resetBtn = document.getElementById('btnResetLibraryFilters');
+            if (resetBtn) resetBtn.classList.toggle('hidden', !hasActiveFilters);
+
+            // 5. Filter & Render Reference Rows
+            const q = state.librarySearch.trim().toLowerCase();
+            const filtered = allItems.filter(item => {
+                const itemType = item.workType === 'Proposal' ? 'Proposal' : 'Project';
+                if (state.libraryTypeFilter !== 'All' && itemType !== state.libraryTypeFilter) return false;
+                if (state.libraryFyFilter !== 'All' && item.fy !== state.libraryFyFilter) return false;
+                if (state.libraryTagFilter !== 'All' && !(item.tags || []).includes(state.libraryTagFilter)) return false;
+
+                if (q) {
+                    const haystack = [
+                        item.title || '',
+                        item.path || '',
+                        item.fy || '',
+                        itemType === 'Proposal' ? 'proposal' : 'project work',
+                        ...(item.tags || [])
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="py-12 px-6 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-regular fa-folder-open text-lg"></i>
+                        </div>
+                        <p class="text-sm font-bold text-gray-700">${allItems.length === 0 ? 'Your Reference Library is empty' : 'No references match the current filters'}</p>
+                        <p class="text-xs text-gray-400 mt-1">${allItems.length === 0 ? 'Click "+ Add Reference" to save folder-path pointers to past proposals and reports.' : 'Try clearing your search or tag filter.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map(item => {
+                const isProposal = item.workType === 'Proposal';
+                const typeBadge = isProposal
+                    ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">Proposal</span>`
+                    : `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 shrink-0">Project Work</span>`;
+
+                const fyBadge = item.fy
+                    ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 shrink-0">${escapeHTML(item.fy)}</span>`
+                    : '';
+
+                const sortedItemTags = sortTagsByOrder(item.tags || []);
+                const tagsHtml = sortedItemTags.map(t => {
+                    const idx = orderedTags.indexOf(t);
+                    const isSelectedTag = state.libraryTagFilter === t;
+                    const tagPillCls = isSelectedTag
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-blue-50/80 text-blue-700 border-blue-100 hover:bg-blue-100';
+                    return `<button type="button" onclick="window.toggleLibraryTagFilter(${idx})" class="text-[11px] font-semibold px-2 py-0.5 rounded-md border transition-colors ${tagPillCls}">${escapeHTML(t)}</button>`;
+                }).join('');
+
+                return `
+                    <div class="px-4 py-3.5 hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 group">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                ${typeBadge}
+                                ${fyBadge}
+                                <span class="font-bold text-sm text-gray-900 leading-snug">${escapeHTML(item.title)}</span>
+                                ${tagsHtml ? `<div class="flex items-center gap-1.5 flex-wrap">${tagsHtml}</div>` : ''}
+                            </div>
+                            <div class="mt-1.5 flex items-center gap-2 text-slate-500 min-w-0" title="${escapeHTML(item.path)}">
+                                <i class="fa-regular fa-folder text-slate-400 text-xs shrink-0"></i>
+                                <span class="font-mono text-xs text-slate-500 truncate">${escapeHTML(item.path)}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <button type="button" onclick="window.copyLibraryPath('${escapeHTML(item.id)}', this)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white border border-slate-200 hover:border-blue-600 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copy Path</span>
+                            </button>
+                            <button type="button" onclick="window.openModal('libraryModal', '${escapeHTML(item.id)}')" class="text-gray-400 hover:text-blue-600 p-2 rounded-xl hover:bg-white border border-transparent hover:border-gray-200 transition-all" title="Edit Reference">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // --- Library Add/Edit Modal Helpers ---
+        window.setLibraryModalWorkType = function(workType) {
+            const normalized = workType === 'Proposal' ? 'Proposal' : 'Project';
+            document.getElementById('libWorkType').value = normalized;
+            const btnProp = document.getElementById('btnLibTypeProposal');
+            const btnProj = document.getElementById('btnLibTypeProject');
+            if (btnProp && btnProj) {
+                btnProp.className = normalized === 'Proposal'
+                    ? 'py-1.5 px-3 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm'
+                    : 'py-1.5 px-3 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-gray-900';
+                btnProj.className = normalized === 'Project'
+                    ? 'py-1.5 px-3 rounded-lg text-xs font-bold transition-all bg-teal-600 text-white shadow-sm'
+                    : 'py-1.5 px-3 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-gray-900';
+            }
+        };
+
+        function populateLibraryFyDatalist() {
+            const dl = document.getElementById('libraryFyList');
+            if (!dl) return;
+            const fys = new Set(['FY28', 'FY27', 'FY26', 'FY25', 'FY24', 'FY23', getCurrentFiscalYear()]);
+            (state.proposals || []).forEach(p => { if (p.year) fys.add(p.year); });
+            (state.projects || []).forEach(p => {
+                const fy = getFiscalYearFromDate(p.completedDate);
+                if (fy) fys.add(fy);
+            });
+            (state.library || []).forEach(item => { if (item.fy) fys.add(item.fy); });
+            const sorted = Array.from(fys).filter(Boolean).sort().reverse();
+            dl.innerHTML = sorted.map(fy => `<option value="${escapeHTML(fy)}">`).join('');
+        }
+
+        function renderLibraryModalTagControls() {
+            const selectedBox = document.getElementById('libSelectedTagsBox');
+            const quickContainer = document.getElementById('libExistingTagsQuickContainer');
+            const quickList = document.getElementById('libExistingTagsQuickList');
+            if (!selectedBox || !quickList || !quickContainer) return;
+
+            const orderedTags = syncLibraryTagOrder();
+
+            if (modalLibraryDraftTags.length === 0) {
+                selectedBox.innerHTML = `<span class="text-xs text-gray-400 italic px-1 py-0.5">No tags selected</span>`;
+            } else {
+                selectedBox.innerHTML = modalLibraryDraftTags.map((t, idx) => `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm">
+                        <span>${escapeHTML(t)}</span>
+                        <button type="button" onclick="window.removeDraftTagAt(${idx})" class="hover:text-blue-200 focus:outline-none" title="Remove tag">
+                            <i class="fa-solid fa-xmark text-[11px]"></i>
+                        </button>
+                    </span>
+                `).join('');
+            }
+
+            if (orderedTags.length === 0) {
+                quickContainer.classList.add('hidden');
+            } else {
+                quickContainer.classList.remove('hidden');
+                quickList.innerHTML = orderedTags.map((t, idx) => {
+                    const isSelected = modalLibraryDraftTags.some(dt => dt.toLowerCase() === t.toLowerCase());
+                    const pillCls = isSelected
+                        ? 'bg-blue-100 text-blue-800 border-blue-300 font-bold'
+                        : 'bg-white text-slate-600 border-gray-200 hover:border-blue-300 hover:text-blue-700 font-medium';
+                    return `
+                        <button type="button" onclick="window.toggleDraftTagFromExisting(${idx})" class="px-2.5 py-1 rounded-lg text-xs border transition-all flex items-center gap-1 ${pillCls}">
+                            <i class="fa-solid ${isSelected ? 'fa-check text-blue-600' : 'fa-plus text-gray-400'} text-[10px]"></i>
+                            <span>${escapeHTML(t)}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function addDraftTagName(rawName) {
+            const cleaned = String(rawName || '').trim();
+            if (!cleaned) return;
+            const orderedTags = syncLibraryTagOrder();
+            const canonical = orderedTags.find(t => t.toLowerCase() === cleaned.toLowerCase()) || cleaned;
+            if (!modalLibraryDraftTags.some(t => t.toLowerCase() === canonical.toLowerCase())) {
+                modalLibraryDraftTags.push(canonical);
+            }
+        }
+
+        window.addTagFromLibraryModalInput = function() {
+            const input = document.getElementById('libNewTagInput');
+            if (!input) return;
+            const parts = input.value.split(',').map(s => s.trim()).filter(Boolean);
+            parts.forEach(addDraftTagName);
+            input.value = '';
+            renderLibraryModalTagControls();
+        };
+
+        window.removeDraftTagAt = function(idx) {
+            modalLibraryDraftTags.splice(idx, 1);
+            renderLibraryModalTagControls();
+        };
+
+        window.toggleDraftTagFromExisting = function(orderIdx) {
+            const orderedTags = syncLibraryTagOrder();
+            const target = orderedTags[orderIdx];
+            if (!target) return;
+            const existingIdx = modalLibraryDraftTags.findIndex(t => t.toLowerCase() === target.toLowerCase());
+            if (existingIdx > -1) {
+                modalLibraryDraftTags.splice(existingIdx, 1);
+            } else {
+                modalLibraryDraftTags.push(target);
+            }
+            renderLibraryModalTagControls();
+        };
+
+        // --- Manage & Rearrange Tags Modal Logic ---
+        window.renderLibraryTagsManager = function() {
+            const listEl = document.getElementById('libraryTagsManagerList');
+            if (!listEl) return;
+            const orderedTags = syncLibraryTagOrder();
+
+            if (orderedTags.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-xs text-gray-400 italic bg-slate-50 rounded-2xl border border-dashed border-gray-200">No tags in your library yet. Add one above!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = orderedTags.map((tag, idx) => {
+                const useCount = (state.library || []).filter(item => (item.tags || []).includes(tag)).length;
+                return `
+                    <div class="lib-tag-row flex items-center gap-2 bg-slate-50 hover:bg-white p-2.5 rounded-xl border border-gray-200 transition-all"
+                         data-tag-idx="${idx}"
+                         draggable="true"
+                         ondragstart="window.dragLibTagStart(event, ${idx})"
+                         ondragend="window.dragLibTagEnd(event)"
+                         ondragover="window.handleDragOver(event)"
+                         ondrop="window.dropLibTag(event, ${idx})">
+                        <span class="cursor-grab text-gray-400 hover:text-blue-600 px-1" title="Drag to reorder">
+                            <i class="fa-solid fa-grip-vertical text-xs"></i>
+                        </span>
+                        <div class="flex flex-col gap-0.5 shrink-0">
+                            <button type="button" onclick="window.moveLibraryTag(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="text-[10px] text-gray-400 hover:text-blue-600 disabled:opacity-25 leading-none p-0.5" title="Move Up">
+                                <i class="fa-solid fa-chevron-up"></i>
+                            </button>
+                            <button type="button" onclick="window.moveLibraryTag(${idx}, 1)" ${idx === orderedTags.length - 1 ? 'disabled' : ''} class="text-[10px] text-gray-400 hover:text-blue-600 disabled:opacity-25 leading-none p-0.5" title="Move Down">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                        </div>
+                        <input type="text" id="libTagEditInput_${idx}" value="${escapeHTML(tag)}"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                            onblur="window.renameLibraryTagAtIndex(${idx}, this.value)"
+                            class="flex-1 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <span class="text-[11px] font-semibold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full shrink-0" title="References using this tag">
+                            ${useCount} ref${useCount === 1 ? '' : 's'}
+                        </span>
+                        <button type="button" onclick="window.deleteLibraryTagAtIndex(${idx})" class="text-gray-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors shrink-0" title="Remove tag from library">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.dragLibTagStart = function(e, idx) {
+            draggedLibraryTag = idx;
+            e.currentTarget.classList.add('dragging-tag');
+            e.dataTransfer.effectAllowed = 'move';
+        };
+
+        window.dragLibTagEnd = function(e) {
+            e.currentTarget.classList.remove('dragging-tag');
+            draggedLibraryTag = null;
+        };
+
+        window.dropLibTag = function(e, targetIdx) {
+            e.preventDefault();
+            if (draggedLibraryTag === null || draggedLibraryTag === targetIdx) return;
+            syncLibraryTagOrder();
+            const [moved] = state.libraryTagOrder.splice(draggedLibraryTag, 1);
+            state.libraryTagOrder.splice(targetIdx, 0, moved);
+            draggedLibraryTag = null;
+            saveDataToFirebase();
+            window.renderLibraryTagsManager();
+            window.renderLibrary();
+        };
+
+        window.moveLibraryTag = function(idx, delta) {
+            syncLibraryTagOrder();
+            const newIdx = idx + delta;
+            if (newIdx < 0 || newIdx >= state.libraryTagOrder.length) return;
+            const [moved] = state.libraryTagOrder.splice(idx, 1);
+            state.libraryTagOrder.splice(newIdx, 0, moved);
+            saveDataToFirebase();
+            window.renderLibraryTagsManager();
+            window.renderLibrary();
+        };
+
+        window.renameLibraryTagAtIndex = function(idx, rawNewName) {
+            syncLibraryTagOrder();
+            const oldName = state.libraryTagOrder[idx];
+            if (!oldName) return;
+            const newName = String(rawNewName || '').trim();
+
+            if (!newName || newName === oldName) {
+                window.renderLibraryTagsManager();
+                return;
+            }
+
+            // Check if renaming merges into an existing tag (case-insensitive)
+            const existingTargetIdx = state.libraryTagOrder.findIndex(
+                (t, i) => i !== idx && t.toLowerCase() === newName.toLowerCase()
+            );
+            const finalTagName = existingTargetIdx > -1 ? state.libraryTagOrder[existingTargetIdx] : newName;
+
+            let updatedRefs = 0;
+            (state.library || []).forEach(item => {
+                if (!Array.isArray(item.tags)) return;
+                let touched = false;
+                const nextTags = [];
+                item.tags.forEach(t => {
+                    const candidate = (t === oldName) ? finalTagName : t;
+                    if (t === oldName) touched = true;
+                    if (!nextTags.some(existing => existing.toLowerCase() === candidate.toLowerCase())) {
+                        nextTags.push(candidate);
+                    }
+                });
+                if (touched) {
+                    item.tags = nextTags;
+                    updatedRefs++;
+                }
+            });
+
+            if (existingTargetIdx > -1) {
+                // Merged into existing tag: remove duplicate slot
+                state.libraryTagOrder.splice(idx, 1);
+            } else {
+                state.libraryTagOrder[idx] = finalTagName;
+            }
+
+            if (state.libraryTagFilter === oldName) {
+                state.libraryTagFilter = finalTagName;
+            }
+
+            saveDataToFirebase();
+            window.renderLibraryTagsManager();
+            window.renderLibrary();
+            window.showToast(`Updated "${oldName}" → "${finalTagName}" across ${updatedRefs} reference${updatedRefs === 1 ? '' : 's'}`);
+        };
+
+        window.deleteLibraryTagAtIndex = function(idx) {
+            syncLibraryTagOrder();
+            const removedTag = state.libraryTagOrder[idx];
+            if (!removedTag) return;
+
+            state.libraryTagOrder.splice(idx, 1);
+            let strippedCount = 0;
+            (state.library || []).forEach(item => {
+                if (Array.isArray(item.tags) && item.tags.includes(removedTag)) {
+                    item.tags = item.tags.filter(t => t !== removedTag);
+                    strippedCount++;
+                }
+            });
+
+            if (state.libraryTagFilter === removedTag) {
+                state.libraryTagFilter = 'All';
+            }
+
+            saveDataToFirebase();
+            window.renderLibraryTagsManager();
+            window.renderLibrary();
+            window.showToast(`Removed tag "${removedTag}" (${strippedCount} reference${strippedCount === 1 ? '' : 's'} updated)`);
+        };
+
+        document.getElementById('formAddLibraryTagGlobal').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('newGlobalLibraryTagInput');
+            const newTag = String(input.value || '').trim();
+            if (!newTag) return;
+
+            syncLibraryTagOrder();
+            if (state.libraryTagOrder.some(t => t.toLowerCase() === newTag.toLowerCase())) {
+                window.showToast(`Tag "${newTag}" already exists`);
+                input.value = '';
+                return;
+            }
+
+            state.libraryTagOrder.push(newTag);
+            input.value = '';
+            saveDataToFirebase();
+            window.renderLibraryTagsManager();
+            window.renderLibrary();
+            window.showToast(`Added tag "${newTag}"`);
+        });
+
+        // ==========================================
         // 11. MODALS MANAGEMENT & FORM SUBMISSIONS
         // ==========================================
         window.openModal = function(modalId, itemId = null, extraData = null) {
@@ -2324,11 +3142,42 @@
                     document.getElementById('eventYear').value = new Date().getFullYear();
                 }
             }
+            else if (modalId === 'libraryModal') {
+                const isEdit = !!itemId;
+                document.getElementById('libraryModalTitle').innerText = isEdit ? 'Edit Reference' : 'Add Reference';
+                document.getElementById('btnDeleteLib').classList.toggle('hidden', !isEdit);
+                populateLibraryFyDatalist();
+
+                if (isEdit) {
+                    const item = (state.library || []).find(x => x.id === itemId);
+                    if (item) {
+                        document.getElementById('libId').value = item.id;
+                        window.setLibraryModalWorkType(item.workType || 'Project');
+                        document.getElementById('libFy').value = item.fy || getCurrentFiscalYear();
+                        document.getElementById('libTitle').value = item.title || '';
+                        document.getElementById('libPath').value = item.path || '';
+                        modalLibraryDraftTags = [...(item.tags || [])];
+                    }
+                } else {
+                    document.getElementById('formLibrary').reset();
+                    document.getElementById('libId').value = '';
+                    const defaultType = state.libraryTypeFilter === 'Proposal' ? 'Proposal' : 'Project';
+                    window.setLibraryModalWorkType(defaultType);
+                    document.getElementById('libFy').value = state.libraryFyFilter !== 'All' ? state.libraryFyFilter : getCurrentFiscalYear();
+                    modalLibraryDraftTags = state.libraryTagFilter !== 'All' ? [state.libraryTagFilter] : [];
+                }
+                document.getElementById('libNewTagInput').value = '';
+                renderLibraryModalTagControls();
+            }
+            else if (modalId === 'libraryTagsModal') {
+                document.getElementById('newGlobalLibraryTagInput').value = '';
+                window.renderLibraryTagsManager();
+            }
         };
 
         window.closeModals = function() {
             document.getElementById('modalOverlay').classList.add('hidden');
-            ['goalModal', 'proposalModal', 'projectModal', 'deliverableModal', 'eventModal'].forEach(id => {
+            ['goalModal', 'proposalModal', 'projectModal', 'deliverableModal', 'eventModal', 'libraryModal', 'libraryTagsModal'].forEach(id => {
                 const m = document.getElementById(id);
                 if (m) m.classList.add('hidden');
             });
@@ -2471,6 +3320,52 @@
             refreshActiveView();
         });
 
+        document.getElementById('formLibrary').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!state.library) state.library = [];
+
+            // Flush any pending text typed into the tag input before saving
+            const pendingTagInput = document.getElementById('libNewTagInput');
+            if (pendingTagInput && pendingTagInput.value.trim()) {
+                window.addTagFromLibraryModalInput();
+            }
+
+            const existingId = document.getElementById('libId').value;
+            const workType = document.getElementById('libWorkType').value === 'Proposal' ? 'Proposal' : 'Project';
+            const fy = document.getElementById('libFy').value.trim().toUpperCase() || getCurrentFiscalYear();
+            const title = document.getElementById('libTitle').value.trim();
+            const cleanedPath = window.cleanFolderPath(document.getElementById('libPath').value);
+
+            // Ensure any new tags get registered into state.libraryTagOrder
+            syncLibraryTagOrder();
+            modalLibraryDraftTags.forEach(t => {
+                if (!state.libraryTagOrder.some(existing => existing.toLowerCase() === t.toLowerCase())) {
+                    state.libraryTagOrder.push(t);
+                }
+            });
+
+            const refData = {
+                id: existingId || ('lib_' + Date.now()),
+                workType,
+                fy,
+                title,
+                path: cleanedPath,
+                tags: [...modalLibraryDraftTags]
+            };
+
+            if (existingId) {
+                const idx = state.library.findIndex(x => x.id === existingId);
+                if (idx > -1) state.library[idx] = refData;
+            } else {
+                state.library.unshift(refData);
+            }
+
+            saveDataToFirebase();
+            window.closeModals();
+            refreshActiveView();
+            window.showToast(existingId ? 'Reference updated' : 'Reference added to Library');
+        });
+
         // Unified Deletions
         window.deleteProposal = function() {
             deleteEntity('proposals', document.getElementById('propId').value);
@@ -2489,6 +3384,10 @@
 
         window.deleteEvent = function() {
             deleteEntity('events', document.getElementById('eventId').value);
+        };
+
+        window.deleteLibraryReference = function() {
+            deleteEntity('library', document.getElementById('libId').value);
         };
 
         document.getElementById('delivStatus').addEventListener('change', function() {
